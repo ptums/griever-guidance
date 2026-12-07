@@ -375,7 +375,7 @@ Here are the main words:
 | Word | What it means |
 |---|---|
 | **Template** | A YAML file that describes resources. It lives in the repo (`infra/aws/*.yml`). |
-| **Stack** | One live copy of a template. We have `gg-github-oidc`. `gg-budgets` and `gg-anomaly` deploy after ticket #1125. |
+| **Stack** | One live copy of a template. We have `gg-app-data`, `gg-artifacts`, `gg-budgets` and `gg-anomaly`. `gg-github-oidc` is in the repo but is not deployed (checked 2026-12-06). |
 | **Parameter** | A value you give at deploy time, like `AlertEmail`. It keeps private data out of the template. |
 | **Change set** | A list of what will change between the live stack and the new template. `deploy` makes one, then runs it. |
 | **Capabilities** | Your OK for IAM changes. Use `CAPABILITY_IAM` when CloudFormation picks the names, and `CAPABILITY_NAMED_IAM` when you pick them. |
