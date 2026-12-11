@@ -148,7 +148,6 @@ describe('PersonSection', () => {
     expect(screen.getByLabelText(/Date they passed/, { selector: 'input' })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('button', { name: /^Date they passed.* Choose date from calendar$/ })).toHaveFocus();
-    await userEvent.tab();
   });
 
   it('holds no hard-coded copy', () => {

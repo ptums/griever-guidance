@@ -71,6 +71,9 @@ describe('computeSections', () => {
     expect(
       sectionStatuses({ personName: '', sectionStatus: { person: 'in_progress' } }).person,
     ).toBeUndefined();
+    // Legacy data: a stored Ready with no name is Not started, and Next points to The person.
+    expect(sectionStatuses({ personName: '', sectionStatus: { person: 'ready' } }).person).toBeUndefined();
+    expect(computeSections({ personName: '', sectionStatus: { person: 'ready' } }).next).toBe('person');
   });
 
   it('keeps person Ready from the name even when old data says in progress', () => {

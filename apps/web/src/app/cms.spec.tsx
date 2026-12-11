@@ -182,6 +182,7 @@ describe('editor on (#395)', () => {
     await user.click(screen.getByRole('button', { name: 'Next: Obituary' }));
     const focused3 = await screen.findByRole('heading', { level: 1, name: 'Obituary' });
     await waitFor(() => expect(focused3).toHaveFocus());
+    expect(screen.queryByRole('button', { name: 'Next: The person' })).toBeNull();
   });
 
   it('Service ready with a named person leads on to Announcement, not back to The person', async () => {
