@@ -1,4 +1,4 @@
-import { clearObituaryStep, readObituaryStep, writeObituaryStep } from './obituaryStepStorage';
+import { readObituaryStep, writeObituaryStep } from './obituaryStepStorage';
 
 const KEYS = ['name', 'life', 'family', 'survivedBy', 'precededBy', 'events', 'service', 'review'];
 
@@ -51,15 +51,4 @@ describe('obituaryStepStorage', () => {
     expect(() => writeObituaryStep('p1', 'life')).not.toThrow();
   });
 
-  it('clears one person only, and does not throw when storage fails', () => {
-    writeObituaryStep('p1', 'life');
-    writeObituaryStep('p2', 'life');
-    clearObituaryStep('p1');
-    expect(window.localStorage.getItem('gg.obituaryStep.v2.p1')).toBeNull();
-    expect(window.localStorage.getItem('gg.obituaryStep.v2.p2')).toBe('life');
-    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
-      throw new Error('blocked');
-    });
-    expect(() => clearObituaryStep('p2')).not.toThrow();
-  });
 });

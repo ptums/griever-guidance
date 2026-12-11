@@ -26,12 +26,3 @@ export function writeObituaryStep(personId: string, stepKey: string): void {
     // Blocked or full storage: nothing to do.
   }
 }
-
-/** Forgets the step for one person (Remove a person). A failure is ignored. */
-export function clearObituaryStep(personId: string): void {
-  try {
-    window.localStorage.removeItem(keyFor(personId));
-  } catch {
-    // Blocked storage: nothing to do.
-  }
-}
