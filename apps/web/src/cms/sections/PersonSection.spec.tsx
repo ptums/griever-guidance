@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { findHardCodedCopy } from '@griever/copy';
@@ -8,9 +7,8 @@ import { PersonSection } from './PersonSection';
 
 function setup(values = {}) {
   const onChange = vi.fn();
-  const onReadyChange = vi.fn();
-  render(<PersonSection values={values} onChange={onChange} onReadyChange={onReadyChange} />);
-  return { onChange, onReadyChange };
+  render(<PersonSection values={values} onChange={onChange} />);
+  return { onChange };
 }
 
 describe('PersonSection', () => {
@@ -77,23 +75,10 @@ describe('PersonSection', () => {
     expect(screen.getByText('Start with their name. The rest can wait.')).toBeInTheDocument();
   });
 
-  it('shows Next only when ready, and calls onNext', async () => {
-    const onNext = vi.fn();
-    const { rerender } = render(
-      <PersonSection values={{}} onChange={vi.fn()} onReadyChange={vi.fn()} nextSection="service" onNext={onNext} />,
-    );
-    expect(screen.queryByRole('button', { name: 'Next: Service' })).toBeNull();
-    rerender(
-      <PersonSection
-        values={{ sectionStatus: { person: 'ready' } }}
-        onChange={vi.fn()}
-        onReadyChange={vi.fn()}
-        nextSection="service"
-        onNext={onNext}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Next: Service' }));
-    expect(onNext).toHaveBeenCalledTimes(1);
+  it('has no Mark as ready or Next control, even with old data that says ready', () => {
+    setup({ personName: 'Margaret Hayes', sectionStatus: { person: 'ready' } } as never);
+    expect(screen.queryByRole('button', { name: 'Mark as ready' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
   });
 
   it('typing calls onChange with only the name', async () => {
@@ -146,37 +131,6 @@ describe('PersonSection', () => {
     expect(onChange).toHaveBeenLastCalledWith({ dateOfPassing: 'May 29, 2020' });
   });
 
-  it('mark as ready follows sectionStatus.person and reports changes', async () => {
-    const { onReadyChange } = setup({ sectionStatus: { person: 'ready' } });
-    const button = screen.getByRole('button', { name: 'Mark as ready' });
-    expect(button).toHaveAttribute('aria-pressed', 'true');
-    await userEvent.click(button);
-    expect(onReadyChange).toHaveBeenCalledWith(false);
-  });
-
-  it('shows no phone nudge after Mark as ready', async () => {
-    function Harness() {
-      const [ready, setReady] = useState(false);
-      return (
-        <PersonSection
-          values={{ sectionStatus: { person: ready ? 'ready' : 'in_progress' } }}
-          onChange={vi.fn()}
-          onReadyChange={setReady}
-        />
-      );
-    }
-    render(<Harness />);
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryByRole('status')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull();
-  });
-
-  it('is not ready when the section is in progress or missing', () => {
-    setup({ sectionStatus: { person: 'in_progress' } });
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAttribute('aria-pressed', 'false');
-  });
-
   it('has no delete or remove control (C9)', () => {
     setup({ personName: 'Margaret Hayes' });
     expect(screen.queryByRole('button', { name: /delete|remove/i })).toBeNull();
@@ -194,8 +148,6 @@ describe('PersonSection', () => {
     expect(screen.getByLabelText(/Date they passed/, { selector: 'input' })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('button', { name: /^Date they passed.* Choose date from calendar$/ })).toHaveFocus();
-    await userEvent.tab();
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveFocus();
   });
 
   it('holds no hard-coded copy', () => {

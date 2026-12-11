@@ -144,6 +144,7 @@ describe('editor on (#395)', () => {
     await expectPeople();
     expect(screen.getByRole('button', { name: 'Harold Price' })).toBeInTheDocument();
     expect(stored()[0].sectionStatus).toEqual({ person: 'in_progress' });
+    expect(stored()[0].personName).toBe('Harold Price');
   });
 
   it('marking Service ready shows Ready on the Overview', async () => {
@@ -158,16 +159,21 @@ describe('editor on (#395)', () => {
     expect(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ })).toHaveTextContent('Ready');
   });
 
-  it('Ready leads on: Next opens Announcement with focus on its h1, then Service, then Obituary', async () => {
+  it('The person has no Mark as ready or Next; the name makes it Ready on the Overview and in the nav', async () => {
     const user = userEvent.setup();
     await openMargaret();
+    expect(within(screen.getByRole('main')).getByRole('button', { name: /^The person/ })).toHaveTextContent('Ready');
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^The person/ }));
     await screen.findByRole('heading', { level: 1, name: 'The person' });
+    expect(screen.queryByRole('button', { name: 'Mark as ready' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
-    await user.click(screen.getByRole('button', { name: 'Next: Announcement' }));
-    const focused1 = await screen.findByRole('heading', { level: 1, name: 'Announcement' });
-    await waitFor(() => expect(focused1).toHaveFocus());
+  });
+
+  it('Ready leads on: Next opens Service with focus on its h1, then Obituary, never back to The person', async () => {
+    const user = userEvent.setup();
+    await openMargaret();
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Announcement/ }));
+    await screen.findByRole('heading', { level: 1, name: 'Announcement' });
     await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
     await user.click(screen.getByRole('button', { name: 'Next: Service' }));
     const focused2 = await screen.findByRole('heading', { level: 1, name: 'Service' });
@@ -176,17 +182,17 @@ describe('editor on (#395)', () => {
     await user.click(screen.getByRole('button', { name: 'Next: Obituary' }));
     const focused3 = await screen.findByRole('heading', { level: 1, name: 'Obituary' });
     await waitFor(() => expect(focused3).toHaveFocus());
+    expect(screen.queryByRole('button', { name: 'Next: The person' })).toBeNull();
   });
 
-  it('Service ready leads back: Next: The person focuses The person h1', async () => {
+  it('Service ready with a named person leads on to Announcement, not back to The person', async () => {
     const user = userEvent.setup();
     await openMargaret();
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
     await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
-    await user.click(screen.getByRole('button', { name: 'Next: The person' }));
-    const focused4 = await screen.findByRole('heading', { level: 1, name: 'The person' });
-    await waitFor(() => expect(focused4).toHaveFocus());
+    expect(screen.queryByRole('button', { name: 'Next: The person' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Next: Announcement' })).toBeInTheDocument();
   });
 
   it('"Who you\'ve lost" in the nav drops an unnamed person', async () => {
@@ -353,7 +359,7 @@ describe('editor on (#395)', () => {
     await user.click(screen.getByRole('link', { name: /^Overview/ }));
     await screen.findByRole('heading', { level: 1, name: 'Overview' });
     await user.click(
-      within(screen.getByRole('main')).getByRole('button', { name: /^The person Not started .*Continue$/ }),
+      within(screen.getByRole('main')).getByRole('button', { name: /^The person Ready/ }),
     );
     const focused7 = await screen.findByRole('heading', { level: 1, name: 'The person' });
     await waitFor(() => expect(focused7).toHaveFocus());
