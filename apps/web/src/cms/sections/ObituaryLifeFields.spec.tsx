@@ -492,9 +492,13 @@ describe('ObituaryLifeFields', () => {
       setup();
       await userEvent.click(button(copy.groupLifeHeading));
       const group = screen.getByRole('group', { name: copy.groupLifeHeading });
-      const grid = group.querySelector('.grid');
-      expect(grid).toHaveClass('grid-cols-1', 'md:grid-cols-2');
-      const labels = Array.from(grid?.children ?? []).map((cell) => ({
+      // One two-column grid per part (Personal, Education, Career, Interests).
+      const grids = Array.from(group.querySelectorAll('.grid'));
+      expect(grids).toHaveLength(4);
+      for (const grid of grids) {
+        expect(grid).toHaveClass('grid-cols-1', 'md:grid-cols-2');
+      }
+      const labels = grids.flatMap((grid) => Array.from(grid.children)).map((cell) => ({
         label: cell.querySelector('label')?.textContent,
         full: cell.classList.contains('md:col-span-2'),
       }));
@@ -1115,7 +1119,9 @@ describe('ObituaryLifeFields shown alone (only)', () => {
       expect(group).not.toHaveAccessibleName(heading);
     }
     expect(screen.getByLabelText(label)).toBeInTheDocument();
-    expect(screen.queryByRole('heading')).toBeNull();
+    // Only the life group has headings of its own: its four parts, at level 3.
+    const headings = screen.queryAllByRole('heading');
+    expect(headings.map((h) => h.tagName)).toEqual(only === 'life' ? ['H3', 'H3', 'H3', 'H3'] : []);
     expect(document.querySelector('[aria-expanded]')).toBeNull();
   });
 
@@ -1124,5 +1130,115 @@ describe('ObituaryLifeFields shown alone (only)', () => {
     expect(screen.queryByLabelText(copy.givenNameLabel)).toBeNull();
     expect(screen.queryByLabelText(copy.jobTitleLabel)).toBeNull();
     expect(screen.queryByLabelText(copy.funeralHomeLabel)).toBeNull();
+  });
+});
+
+describe('ObituaryLifeFields life parts', () => {
+  const none = () => undefined;
+  const renderLife = () =>
+    render(<ObituaryLifeFields only="life" values={{}} onChange={none} onServiceChange={none} onPersonChange={none} />);
+
+  it('splits the life fields into four parts with a level 3 heading each, in order', () => {
+    renderLife();
+    const headings = screen.getAllByRole('heading', { level: 3 });
+    expect(headings.map((h) => h.textContent)).toEqual(['Personal', 'Education', 'Career', 'Interests']);
+  });
+
+  it('puts each field in its part, in the old order', () => {
+    const { container } = render(
+      <ObituaryLifeFields only="life" values={{}} onChange={none} onServiceChange={none} onPersonChange={none} />,
+    );
+    const labelsIn = (part: string) =>
+      Array.from(container.querySelectorAll(`[data-part="${part}"] label`)).map((l) => l.textContent);
+    expect(labelsIn('personal')).toEqual([
+      copy.ageLabel,
+      copy.birthPlaceLabel,
+      copy.cityLabel,
+      copy.stateLabel,
+      copy.deathPlaceLabel,
+    ]);
+    expect(labelsIn('education')).toEqual([
+      copy.highSchoolLabel,
+      copy.graduationYearLabel,
+      copy.collegeLabel,
+      copy.degreeLabel,
+    ]);
+    expect(labelsIn('career')).toEqual([copy.jobTitleLabel, copy.companyLabel, copy.yearsLabel]);
+    expect(labelsIn('interests')).toEqual([copy.hobbiesLabel, copy.awardsLabel, copy.charitiesLabel]);
+  });
+
+  it('puts a divider above every part except the first', () => {
+    const { container } = renderLife();
+    const parts = Array.from(container.querySelectorAll('[data-part]'));
+    expect(parts.map((p) => p.className.includes('border-t'))).toEqual([false, true, true, true]);
+  });
+
+  it('shows the parts in the accordion path too', () => {
+    render(<ObituaryLifeFields values={{}} onChange={none} onServiceChange={none} onPersonChange={none} />);
+    expect(screen.getByRole('heading', { level: 2, name: copy.groupLifeHeading })).toBeInTheDocument();
+  });
+});
+
+describe('ObituaryLifeFields events order', () => {
+  it('shows visitation before the funeral or memorial service', () => {
+    render(<ObituaryLifeFields only="events" values={{}} onChange={() => undefined} onServiceChange={() => undefined} onPersonChange={() => undefined} />);
+    const visitation = screen.getByLabelText('Visitation or calling hours Place');
+    const funeral = screen.getByLabelText('Funeral or memorial service Place');
+    expect(visitation.compareDocumentPosition(funeral) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe('ObituaryLifeFields same as the funeral service place', () => {
+  const sameLabel = copy.samePlaceLabel;
+
+  function setupService(initial: Values) {
+    const patches: ObituaryLifePatch[] = [];
+    function Harness() {
+      const [values, setValues] = useState<Values>(initial);
+      return (
+        <ObituaryLifeFields
+          only="service"
+          values={values}
+          onChange={(patch) => {
+            patches.push(patch);
+            setValues((v) => ({ ...v, ...patch }));
+          }}
+          onServiceChange={() => undefined}
+          onPersonChange={() => undefined}
+        />
+      );
+    }
+    render(<Harness />);
+    return { patches };
+  }
+
+  it('is hidden while the funeral service place is blank', () => {
+    setupService({ servicePlace: '   ' });
+    expect(screen.queryByLabelText(sameLabel)).toBeNull();
+  });
+
+  it('shows one box under each of funeral home and place of worship', () => {
+    setupService({ servicePlace: 'St. Mary' });
+    expect(screen.getAllByRole('checkbox', { name: sameLabel })).toHaveLength(2);
+  });
+
+  it('ticking copies the place into the field, unticking clears it', async () => {
+    const { patches } = setupService({ servicePlace: ' St. Mary ' });
+    const [home, church] = screen.getAllByRole('checkbox', { name: sameLabel });
+    await userEvent.click(church);
+    expect(patches).toEqual([{ obituaryChurch: 'St. Mary' }]);
+    expect(screen.getByLabelText(copy.churchLabel)).toHaveValue('St. Mary');
+    expect(church).toBeChecked();
+    expect(home).not.toBeChecked();
+    await userEvent.click(church);
+    expect(patches[1]).toEqual({ obituaryChurch: '' });
+    expect(screen.getByLabelText(copy.churchLabel)).toHaveValue('');
+  });
+
+  it('is checked when the field already equals the place', () => {
+    setupService({ servicePlace: 'St. Mary', obituaryFuneralHome: 'St. Mary ' });
+    const [home, church] = screen.getAllByRole('checkbox', { name: sameLabel });
+    expect(home).toBeChecked();
+    expect(church).not.toBeChecked();
   });
 });

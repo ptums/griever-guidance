@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { screenCopy } from '@griever/copy';
 import { FLOW_DETAIL_MAX_LENGTH } from '@griever/shared';
 import type { SectionKey } from '@griever/shared';
@@ -42,6 +42,25 @@ export function ObituaryReview({ personName, draft, text, memorial, ready, onCha
   // The text removed by the last switch-off, kept so Undo can restore it.
   const removedMemorial = useRef('');
   const [showUndo, setShowUndo] = useState(false);
+  const shownText = text ?? draft;
+  // Grow the box to its content so it never shows an inner scrollbar. rows={10} is the minimum:
+  // the height is reset first, so scrollHeight is never below ten rows.
+  useLayoutEffect(() => {
+    const box = textRef.current;
+    if (!box) {
+      return;
+    }
+    function fit(el: HTMLTextAreaElement) {
+      el.style.height = 'auto';
+      const border = el.offsetHeight - el.clientHeight;
+      el.style.height = `${el.scrollHeight + border}px`;
+    }
+    fit(box);
+    // A new width wraps the text differently.
+    const onResize = () => fit(box);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [shownText]);
   // Relies on onChange updating state synchronously (useSessions updateSection).
   useEffect(() => {
     if (focusMemorial.current) {
@@ -65,9 +84,9 @@ export function ObituaryReview({ personName, draft, text, memorial, ready, onCha
           id={`${id}-text`}
           ref={textRef}
           aria-describedby={`${id}-text-hint`}
-          className="gg-input"
+          className="gg-input resize-none overflow-y-hidden"
           rows={10}
-          value={text ?? draft}
+          value={shownText}
           onChange={(e) => onChange({ obituaryText: e.target.value })}
         />
         {edited && (

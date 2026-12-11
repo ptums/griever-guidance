@@ -18,6 +18,11 @@
     "pdfFailed",
     "groupNameHeading",
     "groupLifeHeading",
+    "partPersonalHeading",
+    "partEducationHeading",
+    "partCareerHeading",
+    "partInterestsHeading",
+    "samePlaceLabel",
     "groupFamilyHeading",
     "groupEventsHeading",
     "groupServiceHeading",
@@ -118,6 +123,21 @@
       "$ref": "#/$defs/text"
     },
     "groupLifeHeading": {
+      "$ref": "#/$defs/text"
+    },
+    "partPersonalHeading": {
+      "$ref": "#/$defs/text"
+    },
+    "partEducationHeading": {
+      "$ref": "#/$defs/text"
+    },
+    "partCareerHeading": {
+      "$ref": "#/$defs/text"
+    },
+    "partInterestsHeading": {
+      "$ref": "#/$defs/text"
+    },
+    "samePlaceLabel": {
       "$ref": "#/$defs/text"
     },
     "groupFamilyHeading": {

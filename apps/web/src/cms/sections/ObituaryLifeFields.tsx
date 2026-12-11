@@ -137,22 +137,46 @@ const nameFields: FieldSpec[] = [
 ];
 
 // Listed row by row: the DOM order is the visual order, so Tab follows what the user sees.
-const lifeFields: FieldSpec[] = [
-  { key: 'obituaryAge', label: copy.ageLabel, numeric: true },
-  { key: 'obituaryBirthPlace', label: copy.birthPlaceLabel, placeTypes: CITY_PLACE_TYPES, isCity: true },
-  { key: 'obituaryCity', label: copy.cityLabel, placeTypes: CITY_PLACE_TYPES, isCity: true },
-  { key: 'obituaryState', label: copy.stateLabel },
-  { key: 'obituaryDeathPlace', label: copy.deathPlaceLabel, full: true, placeTypes: CITY_PLACE_TYPES, isCity: true },
-  { key: 'obituaryHighSchool', label: copy.highSchoolLabel },
-  { key: 'obituaryGradYear', label: copy.graduationYearLabel, numeric: true },
-  { key: 'obituaryCollege', label: copy.collegeLabel },
-  { key: 'obituaryDegree', label: copy.degreeLabel },
-  { key: 'obituaryJobTitle', label: copy.jobTitleLabel },
-  { key: 'obituaryCompany', label: copy.companyLabel },
-  { key: 'obituaryJobYears', label: copy.yearsLabel, numeric: true },
-  { key: 'obituaryHobbies', label: copy.hobbiesLabel, full: true },
-  { key: 'obituaryAwards', label: copy.awardsLabel, full: true },
-  { key: 'obituaryOrganizations', label: copy.charitiesLabel, full: true },
+const lifeParts: { key: string; heading: string; fields: FieldSpec[] }[] = [
+  {
+    key: 'personal',
+    heading: copy.partPersonalHeading,
+    fields: [
+      { key: 'obituaryAge', label: copy.ageLabel, numeric: true },
+      { key: 'obituaryBirthPlace', label: copy.birthPlaceLabel, placeTypes: CITY_PLACE_TYPES, isCity: true },
+      { key: 'obituaryCity', label: copy.cityLabel, placeTypes: CITY_PLACE_TYPES, isCity: true },
+      { key: 'obituaryState', label: copy.stateLabel },
+      { key: 'obituaryDeathPlace', label: copy.deathPlaceLabel, full: true, placeTypes: CITY_PLACE_TYPES, isCity: true },
+    ],
+  },
+  {
+    key: 'education',
+    heading: copy.partEducationHeading,
+    fields: [
+      { key: 'obituaryHighSchool', label: copy.highSchoolLabel },
+      { key: 'obituaryGradYear', label: copy.graduationYearLabel, numeric: true },
+      { key: 'obituaryCollege', label: copy.collegeLabel },
+      { key: 'obituaryDegree', label: copy.degreeLabel },
+    ],
+  },
+  {
+    key: 'career',
+    heading: copy.partCareerHeading,
+    fields: [
+      { key: 'obituaryJobTitle', label: copy.jobTitleLabel },
+      { key: 'obituaryCompany', label: copy.companyLabel },
+      { key: 'obituaryJobYears', label: copy.yearsLabel, numeric: true },
+    ],
+  },
+  {
+    key: 'interests',
+    heading: copy.partInterestsHeading,
+    fields: [
+      { key: 'obituaryHobbies', label: copy.hobbiesLabel, full: true },
+      { key: 'obituaryAwards', label: copy.awardsLabel, full: true },
+      { key: 'obituaryOrganizations', label: copy.charitiesLabel, full: true },
+    ],
+  },
 ];
 
 const familyFields: FieldSpec[] = [
@@ -217,6 +241,29 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
   const nameHintId = `${id}-name-derived-hint`;
   const derivedAge = ageFrom(values.birthDate ?? '', values.dateOfPassing ?? '');
 
+  const servicePlace = (values.servicePlace ?? '').trim();
+  // Shown under funeral home and place of worship once the funeral service has a place.
+  function renderSamePlace(spec: FieldSpec) {
+    const isFuneralPlace = spec.key === 'obituaryFuneralHome' || spec.key === 'obituaryChurch';
+    if (!isFuneralPlace || servicePlace === '') {
+      return null;
+    }
+    const current = (values[spec.key] ?? '').trim();
+    return (
+      <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
+        <input
+          type="checkbox"
+          className="m-0 h-5 w-5"
+          checked={current === servicePlace}
+          onChange={(e) => {
+            onChange({ [spec.key]: e.target.checked ? servicePlace.slice(0, FLOW_DETAIL_MAX_LENGTH[spec.key]) : '' });
+          }}
+        />
+        {copy.samePlaceLabel}
+      </label>
+    );
+  }
+
   function renderField(spec: FieldSpec) {
     const isAge = spec.key === 'obituaryAge';
     const isNamePart = (nameKeys as readonly string[]).includes(spec.key);
@@ -267,6 +314,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
             value={typed}
             onChange={(text) => onChange({ [spec.key]: text })}
           />
+          {renderSamePlace(spec)}
         </div>
       );
     }
@@ -296,6 +344,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
             onChange(derivedParts ? { ...derivedName, [spec.key]: e.target.value } : { [spec.key]: e.target.value });
           }}
         />
+        {renderSamePlace(spec)}
       </div>
     );
   }
@@ -365,7 +414,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
     key: ObituaryLifeGroup,
     heading: string,
     fields: FieldSpec[],
-    { lead, tail }: { lead?: ReactNode; tail?: ReactNode } = {},
+    { lead, tail, parts }: { lead?: ReactNode; tail?: ReactNode; parts?: typeof lifeParts } = {},
   ) {
     const headingId = `${id}-${key}-heading`;
     const group = (
@@ -375,10 +424,27 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
         className="flex flex-col gap-4"
       >
         {lead}
-        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
-          {fields.map(renderField)}
-          {tail}
-        </div>
+        {parts ? (
+          parts.map((part, index) => (
+            <div
+              key={part.key}
+              data-part={part.key}
+              className={
+                index === 0
+                  ? 'flex flex-col gap-4'
+                  : 'flex flex-col gap-4 border-0 border-t border-solid border-t-[var(--color-v2-card-border)] pt-6'
+              }
+            >
+              <h3 className="m-0">{part.heading}</h3>
+              <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">{part.fields.map(renderField)}</div>
+            </div>
+          ))
+        ) : (
+          <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+            {fields.map(renderField)}
+            {tail}
+          </div>
+        )}
       </div>
     );
     if (only) {
@@ -498,6 +564,14 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
         {copy.serviceSharedHint}
       </p>
       <EventFields
+        legend={serviceCopy.eventVisitation}
+        keys={{ date: 'visitationDate', time: 'visitationTime', place: 'visitationPlace' }}
+        values={values}
+        onChange={onServiceChange}
+        dateOfPassing={values.dateOfPassing}
+        placeTypes={ANY_PLACE_TYPES}
+      />
+      <EventFields
         legend={serviceCopy.eventFuneral}
         keys={{ date: 'serviceDate', time: 'serviceTime', place: 'servicePlace' }}
         values={values}
@@ -505,14 +579,6 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
         dateOfPassing={values.dateOfPassing}
         placeTypes={SERVICE_PLACE_TYPES}
         addressKey="serviceAddress"
-      />
-      <EventFields
-        legend={serviceCopy.eventVisitation}
-        keys={{ date: 'visitationDate', time: 'visitationTime', place: 'visitationPlace' }}
-        values={values}
-        onChange={onServiceChange}
-        dateOfPassing={values.dateOfPassing}
-        placeTypes={ANY_PLACE_TYPES}
       />
     </div>
   );
@@ -544,7 +610,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
       </>
     ),
   });
-  const lifeGroup = renderGroup('life', copy.groupLifeHeading, lifeFields);
+  const lifeGroup = renderGroup('life', copy.groupLifeHeading, [], { parts: lifeParts });
   const familyGroup = renderGroup('family', copy.groupFamilyHeading, familyFields);
   const serviceGroup = renderGroup('service', copy.groupServiceHeading, funeralFields, { tail: serviceTail });
 
