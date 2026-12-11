@@ -97,8 +97,8 @@ describe('legacy data with nobody listable', () => {
     expect(await screen.findByRole('button', { name: "Start with someone I've lost" })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/start');
-    // The pages have no path for this person, so they stay buttons; Who you've lost and Your account are links.
-    expect(nav().getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/people', '/account']);
+    // The pages have no path for this person, so they stay buttons; Who you've lost, What you'll need (the preview) and Your account are links.
+    expect(nav().getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/people', '/start/need', '/account']);
   });
 });
 

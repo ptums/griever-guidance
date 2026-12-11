@@ -505,8 +505,8 @@ describe('editor on, signed in (#395)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What should we call you?' })).not.toBeInTheDocument();
     expectOneEditorLayout();
-    // With nobody saved the nav items have no path yet, so they are buttons.
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    // With nobody saved, What you'll need is a link to its preview page.
+    await user.click(screen.getByRole('link', { name: "What you'll need" }));
     expect(await screen.findByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
     expectOneEditorLayout();
     expect(within(screen.getByRole('main')).getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();

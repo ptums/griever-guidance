@@ -290,4 +290,19 @@ describe('PhaseList', () => {
       expect(findHardCodedCopy(source, 'cmsChecklist')).toEqual([]);
     }
   });
+
+  it('starts with the phase that holds ensureOpen open, besides the current one', () => {
+    const laterId = CHECKLIST_PHASES[1].itemIds[0];
+    render(<PhaseList checklist={{}} onOpen={noop} onChange={noop} ensureOpen={laterId} />);
+    expect(screen.getByRole('button', { name: copy.items[laterId] })).toBeInTheDocument();
+    expect(within(phaseHeading('first-days')).getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+    expect(within(phaseHeading('right-away')).getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+    expect(within(phaseHeading('first-weeks')).getByRole('button')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('level 2 makes every phase and the gather section an h2', () => {
+    render(<PhaseList checklist={{}} onOpen={noop} onChange={noop} level={2} gather={<p>Gather</p>} />);
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(7);
+  });
 });

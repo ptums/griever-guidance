@@ -13,6 +13,7 @@
  *   /account, /join                account; join (the invitation's `#t=` is read and removed at boot, #128)
  */
 
+// `need` is the "What you'll need" page, not one of the five sections.
 export const SECTIONS = ['person', 'announcement', 'service', 'obituary', 'thanks', 'need'] as const;
 export type Section = (typeof SECTIONS)[number];
 

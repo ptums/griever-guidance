@@ -1347,7 +1347,11 @@ function AppBody({
       if (key === 'account') {
         return paths.account();
       }
-      return person ? pagePathFor(person, key) : null;
+      if (person) {
+        return pagePathFor(person, key);
+      }
+      // With nobody saved, What you'll need is still a page: the read-only preview.
+      return key === 'need' ? pathForSpot({ flowId: null, section: 'need', item: null }) : null;
     };
   }
 
@@ -1869,7 +1873,8 @@ function AppBody({
           preview={canCreate ? 'owner' : 'member'}
           checklist={{}}
           onSetItem={() => undefined}
-          currentItem={null}
+          headingLevel={2}
+          ensureOpenItem={itemOpener.current?.id ?? null}
           onOpenItem={(id) => {
             auth?.clearError();
             setAskingName(false);
@@ -1883,7 +1888,8 @@ function AppBody({
       <ChecklistPanel
         checklist={person.checklist ?? {}}
         onSetItem={(id, state) => sessions.setChecklistItem(person.id, id, state)}
-        currentItem={null}
+        headingLevel={2}
+        ensureOpenItem={itemOpener.current?.id ?? null}
         onOpenItem={(id) => {
           auth?.clearError();
           setAskingName(false);

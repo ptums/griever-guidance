@@ -343,10 +343,10 @@ describe('background sync in the app (#520)', () => {
       });
       expect(screen.getByText('Loading…')).toBeInTheDocument();
       const nav = within(screen.getByRole('navigation', { name: /^Sections/ }));
-      // The five pages and What you'll need have no path yet (buttons); Who you've lost and Your account are links.
-      expect(nav.getAllByRole('button')).toHaveLength(6);
-      expect(nav.getAllByRole('link')).toHaveLength(2);
-      expect(nav.getByRole('button', { name: "What you'll need" })).toBeInTheDocument();
+      // The five pages have no path yet (buttons); Who you've lost, What you'll need (the preview) and Your account are links.
+      expect(nav.getAllByRole('button')).toHaveLength(5);
+      expect(nav.getAllByRole('link')).toHaveLength(3);
+      expect(nav.getByRole('link', { name: "What you'll need" })).toBeInTheDocument();
       expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
       await act(async () => {
         nav.getByRole('button', { name: /^Obituary/ }).click();

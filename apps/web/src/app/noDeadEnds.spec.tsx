@@ -114,8 +114,8 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
   }
 
   async function openNeed(user: ReturnType<typeof userEvent.setup>) {
-    // With nobody saved the page items have no path yet, so they are buttons.
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('button', { name: "What you'll need" }));
+    // With nobody saved, What you'll need is a link to /start/need.
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
     await h1("What you'll need");
   }
 
@@ -127,7 +127,7 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     expect(main.querySelector('[data-checklist-item]')).not.toBeNull();
     expect(within(main).getByText(kind === 'owner' ? PREVIEW_LINE : MEMBER_PREVIEW_LINE)).toBeInTheDocument();
     expect(within(main).queryByRole('button', { name: /Done/ })).toBeNull();
-    expect(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('button', { name: "What you'll need" })).toHaveAttribute('aria-current', 'page');
+    expect(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" })).toHaveAttribute('aria-current', 'page');
   });
 
   it('shows the full nav on Who you\'ve lost, with no checklist beside it', async () => {
@@ -268,7 +268,7 @@ describe('an empty owner account starts from a section (#597)', () => {
     const nav = () => within(screen.getByRole('navigation', { name: /^Sections/ }));
     await user.click(nav().getByRole('link', { name: "Who you've lost" }));
     await h1("Who you've lost");
-    await user.click(nav().getByRole('button', { name: "What you'll need" }));
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
     await h1("What you'll need");
     // An item, then another page: the entries behind Start are What you'll need, the item, Obituary.
     const row = screen.getByRole('main').querySelector<HTMLElement>('[data-checklist-item]');

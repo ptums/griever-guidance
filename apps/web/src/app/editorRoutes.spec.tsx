@@ -5,6 +5,8 @@
  */
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { screenCopy } from '@griever/copy';
+import { CHECKLIST_PHASES } from '@griever/shared';
 import { renderApp } from '../test/renderApp';
 
 const mocks = vi.hoisted(() => ({ cms: true }));
@@ -298,6 +300,23 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     expect(panel().getByRole('button', { name: ITEM })).toHaveFocus();
   });
 
+  it('an item in a phase the person opened: Back reopens that phase, and focus is on the item row', async () => {
+    seed();
+    const user = userEvent.setup();
+    renderApp(<App />, { path: `/people/${FLOW}/need` });
+    await h1("What you'll need");
+    // The current phase is the first; open the second, which is closed on load.
+    const laterId = CHECKLIST_PHASES[1].itemIds[0];
+    const laterName = screenCopy('cmsChecklist').items[laterId];
+    expect(panel().queryByRole('button', { name: laterName })).toBeNull();
+    await user.click(panel().getByRole('button', { name: screenCopy('cmsChecklist').phases[CHECKLIST_PHASES[1].key] }));
+    await user.click(panel().getByRole('button', { name: laterName }));
+    await h1(laterName);
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await h1("What you'll need");
+    await waitFor(() => expect(panel().getByRole('button', { name: laterName })).toHaveFocus());
+  });
+
   it('the browser Back button closes the item the same way, and Forward opens it again', async () => {
     seed();
     const user = userEvent.setup();
@@ -387,8 +406,8 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/start' });
     await h1('Overview');
-    // With nobody saved the page items have no path yet, so What you'll need is a button.
-    await user.click(nav().getByRole('button', { name: "What you'll need" }));
+    // With nobody saved, What you'll need is a link to /start/need.
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
     await h1("What you'll need");
     const before = window.location.pathname;
     expect(before).toBe('/start/need');
@@ -406,7 +425,7 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     await h1('Overview');
     await user.click(nav().getByRole('link', { name: 'Your account' }));
     await h1('Account');
-    await user.click(nav().getByRole('button', { name: "What you'll need" }));
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
     await h1("What you'll need");
     expect(screen.getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();
     const before = window.location.pathname;
@@ -563,7 +582,7 @@ describe('Who you\'ve lost and Your account have URLs (#850)', () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/people' });
     await h1("Who you've lost");
-    await user.click(nav().getByRole('button', { name: "What you'll need" }));
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
     await h1("What you'll need");
     expect(window.location.pathname).toBe('/start/need');
     await user.click(screen.getByRole('button', { name: ITEM }));
