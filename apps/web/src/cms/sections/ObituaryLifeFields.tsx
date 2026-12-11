@@ -83,14 +83,38 @@ export type ObituaryLifeValues = Partial<Pick<SectionFields, ObituaryLifeKey | '
   Partial<Pick<SessionDetails, 'personName' | 'dateOfPassing'>> &
   Partial<Pick<ServiceSharedFields, ServiceSharedKey>>;
 
+/** Whether a name part was edited here. Kept by the caller when this component can unmount (a wizard step). */
+export interface NameEditState {
+  edited: boolean;
+  setEdited: (edited: boolean) => void;
+}
+
+/**
+ * Blank name parts show the split person name on arrival or when the person name changes.
+ * After the first edit of a name part the boxes never re-derive: a cleared box stays cleared.
+ */
+export function useNameEdited(personName: string): NameEditState {
+  const [edited, setEdited] = useState(false);
+  const [seenPersonName, setSeenPersonName] = useState(personName);
+  if (seenPersonName !== personName) {
+    setSeenPersonName(personName);
+    setEdited(false);
+  }
+  return { edited, setEdited };
+}
+
 interface Props {
   values: ObituaryLifeValues;
+  /** Set: the name-edited state lives in the caller, so it survives this component unmounting. */
+  nameEdit?: NameEditState;
   /** Gets only the field that changed (a name part typed over the shown person name gives all three parts). */
   onChange: (patch: ObituaryLifePatch) => void;
   /** Gets only the Service field that changed. It writes the same value Service shows. */
   onServiceChange: (patch: ServiceSharedPatch) => void;
   /** Gets only the date that changed. It writes the same value The person shows. */
   onPersonChange: (patch: PersonSharedPatch) => void;
+  /** Set: show only this group, with no accordion and no heading. The caller (a wizard step) shows the heading. */
+  only?: ObituaryLifeGroup;
 }
 
 interface FieldSpec {
@@ -143,7 +167,8 @@ const funeralFields: FieldSpec[] = [
 
 const cemeteryLocationField: FieldSpec = { key: 'obituaryCemeteryLocation', label: copy.cemeteryLabel, full: true };
 
-type GroupKey = 'name' | 'life' | 'family' | 'events' | 'service';
+/** The groups, in the order the accordions show them. */
+export type ObituaryLifeGroup = 'name' | 'life' | 'family' | 'events' | 'service';
 
 const pronounChoices = [
   { value: '', label: copy.pronounNone },
@@ -153,7 +178,7 @@ const pronounChoices = [
 ];
 
 /** The name parts, age, places, school, work, interests and pronoun of the obituary. Controlled; it does not save. */
-export function ObituaryLifeFields({ values, onChange, onServiceChange, onPersonChange }: Props) {
+export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange, onPersonChange, only }: Props) {
   const id = useId();
   const [ageFocused, setAgeFocused] = useState(false);
   // The address the last cemetery pick wrote, so a later pick may replace it but never a typed one.
@@ -163,8 +188,8 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
     return current === '' || current === pickedCemeteryLocation.current;
   };
   // Open on load: the name only. Not remembered across loads.
-  const [open, setOpen] = useState<Set<GroupKey>>(() => new Set<GroupKey>(['name']));
-  function toggle(key: GroupKey) {
+  const [open, setOpen] = useState<Set<ObituaryLifeGroup>>(() => new Set<ObituaryLifeGroup>(['name']));
+  function toggle(key: ObituaryLifeGroup) {
     setOpen((before) => {
       const next = new Set(before);
       if (next.has(key)) {
@@ -177,14 +202,9 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
   }
   const personName = values.personName?.trim() ?? '';
   const nameKeys = ['obituaryGivenName', 'obituaryMiddleName', 'obituarySurname'] as const;
-  // Blank (never saved, or synced back as '') shows the split name on arrival or when the person name changes.
-  // After the first edit of a name part here, the boxes never re-derive: a cleared box stays cleared.
-  const [nameEdited, setNameEdited] = useState(false);
-  const [seenPersonName, setSeenPersonName] = useState(personName);
-  if (seenPersonName !== personName) {
-    setSeenPersonName(personName);
-    setNameEdited(false);
-  }
+  // Blank (never saved, or synced back as '') shows the split name; see useNameEdited.
+  const ownNameEdit = useNameEdited(personName);
+  const { edited: nameEdited, setEdited: setNameEdited } = nameEdit ?? ownNameEdit;
   const allPartsBlank = nameKeys.every((k) => (values[k] ?? '').trim() === '');
   const derivedParts = allPartsBlank && !nameEdited && personName !== '' ? splitPersonName(personName) : null;
   const derivedName: Record<string, string> = derivedParts
@@ -342,12 +362,28 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
   }
 
   function renderGroup(
-    key: GroupKey,
+    key: ObituaryLifeGroup,
     heading: string,
     fields: FieldSpec[],
     { lead, tail }: { lead?: ReactNode; tail?: ReactNode } = {},
   ) {
     const headingId = `${id}-${key}-heading`;
+    const group = (
+      <div
+        role="group"
+        aria-labelledby={only ? undefined : headingId}
+        className="flex flex-col gap-4"
+      >
+        {lead}
+        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+          {fields.map(renderField)}
+          {tail}
+        </div>
+      </div>
+    );
+    if (only) {
+      return group;
+    }
     return (
       <AccordionSection
         title={heading}
@@ -357,13 +393,7 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
         panelId={`${id}-${key}-panel`}
         onToggle={() => toggle(key)}
       >
-        <div role="group" aria-labelledby={headingId} className="flex flex-col gap-4">
-          {lead}
-          <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
-            {fields.map(renderField)}
-            {tail}
-          </div>
-        </div>
+        {group}
       </AccordionSection>
     );
   }
@@ -456,7 +486,39 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
 
   const eventsHintId = `${id}-events-hint`;
   // The same fields and props as on Service, so values and date formats match.
-  const events = (
+  const eventsGroup = (
+    <div
+      role="group"
+      aria-labelledby={only ? undefined : `${id}-events-heading`}
+      aria-describedby={eventsHintId}
+      className="flex flex-col gap-6"
+      data-group="events-shared"
+    >
+      <p id={eventsHintId} className="gg-hint">
+        {copy.serviceSharedHint}
+      </p>
+      <EventFields
+        legend={serviceCopy.eventFuneral}
+        keys={{ date: 'serviceDate', time: 'serviceTime', place: 'servicePlace' }}
+        values={values}
+        onChange={onServiceChange}
+        dateOfPassing={values.dateOfPassing}
+        placeTypes={SERVICE_PLACE_TYPES}
+        addressKey="serviceAddress"
+      />
+      <EventFields
+        legend={serviceCopy.eventVisitation}
+        keys={{ date: 'visitationDate', time: 'visitationTime', place: 'visitationPlace' }}
+        values={values}
+        onChange={onServiceChange}
+        dateOfPassing={values.dateOfPassing}
+        placeTypes={ANY_PLACE_TYPES}
+      />
+    </div>
+  );
+  const events = only ? (
+    eventsGroup
+  ) : (
     <AccordionSection
       title={copy.groupEventsHeading}
       level={2}
@@ -465,56 +527,39 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
       panelId={`${id}-events-panel`}
       onToggle={() => toggle('events')}
     >
-      <div
-        role="group"
-        aria-labelledby={`${id}-events-heading`}
-        aria-describedby={eventsHintId}
-        className="flex flex-col gap-6"
-        data-group="events-shared"
-      >
-        <p id={eventsHintId} className="gg-hint">
-          {copy.serviceSharedHint}
-        </p>
-        <EventFields
-          legend={serviceCopy.eventFuneral}
-          keys={{ date: 'serviceDate', time: 'serviceTime', place: 'servicePlace' }}
-          values={values}
-          onChange={onServiceChange}
-          dateOfPassing={values.dateOfPassing}
-          placeTypes={SERVICE_PLACE_TYPES}
-          addressKey="serviceAddress"
-        />
-        <EventFields
-          legend={serviceCopy.eventVisitation}
-          keys={{ date: 'visitationDate', time: 'visitationTime', place: 'visitationPlace' }}
-          values={values}
-          onChange={onServiceChange}
-          dateOfPassing={values.dateOfPassing}
-          placeTypes={ANY_PLACE_TYPES}
-        />
-      </div>
+      {eventsGroup}
     </AccordionSection>
   );
 
+  const nameGroup = renderGroup('name', copy.groupNameHeading, nameFields, {
+    lead: derivedParts && (
+      <p id={nameHintId} className="gg-hint">
+        {copy.nameFromPersonHint}
+      </p>
+    ),
+    tail: (
+      <>
+        {pronoun}
+        {personDates}
+      </>
+    ),
+  });
+  const lifeGroup = renderGroup('life', copy.groupLifeHeading, lifeFields);
+  const familyGroup = renderGroup('family', copy.groupFamilyHeading, familyFields);
+  const serviceGroup = renderGroup('service', copy.groupServiceHeading, funeralFields, { tail: serviceTail });
+
+  if (only) {
+    const single = { name: nameGroup, life: lifeGroup, family: familyGroup, events, service: serviceGroup };
+    return single[only];
+  }
+
   return (
     <>
-      {renderGroup('name', copy.groupNameHeading, nameFields, {
-        lead: derivedParts && (
-          <p id={nameHintId} className="gg-hint">
-            {copy.nameFromPersonHint}
-          </p>
-        ),
-        tail: (
-          <>
-            {pronoun}
-            {personDates}
-          </>
-        ),
-      })}
-      {renderGroup('life', copy.groupLifeHeading, lifeFields)}
-      {renderGroup('family', copy.groupFamilyHeading, familyFields)}
+      {nameGroup}
+      {lifeGroup}
+      {familyGroup}
       {events}
-      {renderGroup('service', copy.groupServiceHeading, funeralFields, { tail: serviceTail })}
+      {serviceGroup}
     </>
   );
 }

@@ -9,6 +9,7 @@ import { PlacesProvider } from '../../lib/places/PlacesContext';
 import type { PlacesClient } from '../../lib/places/placesClient';
 import {
   ObituaryLifeFields,
+  type ObituaryLifeGroup,
   type ObituaryLifeKey,
   type ObituaryLifePatch,
   type PersonSharedPatch,
@@ -1093,5 +1094,35 @@ describe('ObituaryLifeFields', () => {
   it('holds no hard-coded copy', () => {
     const source = readFileSync(join(import.meta.dirname, 'ObituaryLifeFields.tsx'), 'utf8');
     expect(findHardCodedCopy(source, 'cmsObituary')).toEqual([]);
+  });
+});
+
+describe('ObituaryLifeFields shown alone (only)', () => {
+  const groups: [ObituaryLifeGroup, string, string][] = [
+    ['name', copy.groupNameHeading, copy.givenNameLabel],
+    ['life', copy.groupLifeHeading, copy.jobTitleLabel],
+    ['family', copy.groupFamilyHeading, copy.motherNameLabel],
+    ['events', copy.groupEventsHeading, 'Funeral or memorial service Place'],
+    ['service', copy.groupServiceHeading, copy.funeralHomeLabel],
+  ];
+  const none = () => undefined;
+
+  it.each(groups)('shows only the %s group, with no name, no accordion and no heading of its own', (only, heading, label) => {
+    render(<ObituaryLifeFields only={only} values={{}} onChange={none} onServiceChange={none} onPersonChange={none} />);
+    expect(screen.queryByRole('group', { name: heading })).toBeNull();
+    // The step section around it is named by its heading, so the group has no name of its own.
+    for (const group of screen.getAllByRole('group')) {
+      expect(group).not.toHaveAccessibleName(heading);
+    }
+    expect(screen.getByLabelText(label)).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
+  });
+
+  it('shows no field of another group', () => {
+    render(<ObituaryLifeFields only="family" values={{}} onChange={none} onServiceChange={none} onPersonChange={none} />);
+    expect(screen.queryByLabelText(copy.givenNameLabel)).toBeNull();
+    expect(screen.queryByLabelText(copy.jobTitleLabel)).toBeNull();
+    expect(screen.queryByLabelText(copy.funeralHomeLabel)).toBeNull();
   });
 });

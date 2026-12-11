@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { useState } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FLOW_DETAIL_MAX_LENGTH } from '@griever/shared';
 import { findHardCodedCopy, screenCopy } from '@griever/copy';
@@ -10,7 +10,44 @@ import { resetSessionDismissed } from './PhoneNudge';
 
 type Values = Parameters<typeof ObituarySection>[0]['values'];
 
-function setup(initial: Values = {}) {
+const STEP_NAMES = [
+  "The person's name",
+  'Their life',
+  'Their family',
+  'Survived by',
+  'Preceded by',
+  'Service and visitation',
+  'Funeral home and place of worship',
+  'Review',
+];
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+/** Presses Next until Review shows, for tests that render the section on their own. */
+function toReview() {
+  for (let i = 0; i < STEP_NAMES.length - 1; i += 1) {
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  }
+}
+
+/** The index of the step now shown, from the progress bar. */
+const currentStep = () => Number(screen.getByRole('progressbar').getAttribute('aria-valuenow')) - 1;
+
+/** Goes to a step with the Next and Back buttons, as a person does. */
+async function goTo(name: string) {
+  const target = STEP_NAMES.indexOf(name);
+  while (currentStep() < target) {
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  }
+  while (currentStep() > target) {
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+  }
+}
+
+/** Opens the editor on the Review step (where the text is), or on the step named, by pressing Next. */
+function setup(initial: Values = {}, at = 'Review') {
   const patches: ObituaryPatch[] = [];
   const servicePatches: Record<string, unknown>[] = [];
   const personPatches: Record<string, unknown>[] = [];
@@ -19,6 +56,7 @@ function setup(initial: Values = {}) {
     const [values, setValues] = useState<Values>(initial);
     return (
       <ObituarySection
+        personId="p1"
         values={values}
         onChange={(patch) => {
           patches.push(patch);
@@ -37,6 +75,9 @@ function setup(initial: Values = {}) {
     );
   }
   render(<Harness />);
+  for (let i = 0; i < STEP_NAMES.indexOf(at); i += 1) {
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  }
   return { patches, servicePatches, personPatches, onReadyChange };
 }
 
@@ -52,7 +93,7 @@ describe('ObituarySection', () => {
   });
 
   it('shows the person dates as editable fields and sends only the typed one through onPersonChange', async () => {
-    const { personPatches, patches } = setup(person);
+    const { personPatches, patches } = setup(person, "The person's name");
     expect(screen.getByLabelText('Date of birth (optional)', { selector: 'input' })).toHaveValue('May 2, 1940');
     expect(screen.getByLabelText('Date they passed (optional)', { selector: 'input' })).toHaveValue('June 1, 2026');
     await userEvent.type(screen.getByLabelText('Date of birth (optional)', { selector: 'input' }), '1');
@@ -64,9 +105,13 @@ describe('ObituarySection', () => {
     setup(person);
     expect(text().value).toContain('Ann Lee, 86, of [CITY], [STATE], passed away on June 1, 2026.');
     expect(text().value).toContain('Ann Lee was born in [BIRTH PLACE] to [MOTHER\'S NAME] and [FATHER\'S NAME] on May 2, 1940.');
+    await goTo('Their life');
     await userEvent.type(screen.getByLabelText(/City where they lived/), 'Tulsa');
+    await goTo('Review');
     expect(text().value).toContain('Ann Lee, 86, of Tulsa, [STATE]');
+    await goTo('Their life');
     await userEvent.type(screen.getByLabelText(/Job title/), 'teacher');
+    await goTo('Review');
     expect(text().value).toContain('worked as a teacher');
   });
 
@@ -85,63 +130,53 @@ describe('ObituarySection', () => {
   });
 
   it('shows the saved service and visitation values as editable fields', () => {
-    setup({ ...person, servicePlace: 'Oak Chapel', serviceTime: '2:00 PM', visitationPlace: 'Hall' });
+    setup({ ...person, servicePlace: 'Oak Chapel', serviceTime: '2:00 PM', visitationPlace: 'Hall' }, 'Service and visitation');
     expect(screen.getByLabelText('Funeral or memorial service Place')).toHaveValue('Oak Chapel');
     expect(screen.getByLabelText('Funeral or memorial service Time')).toHaveValue('14:00');
     expect(screen.getByLabelText('Visitation or calling hours Place')).toHaveValue('Hall');
   });
 
-  it('puts the details in order: the life fields, then the people, then the text', () => {
+  it('puts the text, then the memorial, then Mark as ready on the Review step', () => {
     setup({ ...person, servicePlace: 'Oak Chapel' });
-    const top = [
-      screen.getByLabelText(/Given name/),
-      screen.getByText('Survived by'),
-      screen.getByText('Preceded in death by'),
-      text(),
-    ];
-    for (let i = 0; i < top.length - 1; i += 1) {
-      expect(top[i].compareDocumentPosition(top[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const order = [text(), screen.getByRole('switch', { name: 'Add Memorial' }), screen.getByRole('button', { name: 'Mark as ready' })];
+    for (let i = 0; i < order.length - 1; i += 1) {
+      expect(order[i].compareDocumentPosition(order[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
 
-  it('opens only the name section on load, and the six sections open independently', async () => {
-    setup(person);
-    const names = [
-      "The person's name",
-      'Their life',
-      'Their family',
-      'Funeral home and place of worship',
-      'Survived by',
-      'Preceded in death by',
-    ];
-    const buttons = names.map((name) => screen.getByRole('button', { name: new RegExp(`^${name}`) }));
-    expect(buttons.map((b) => b.getAttribute('aria-expanded'))).toEqual([
-      'true', 'false', 'false', 'false', 'false', 'false',
-    ]);
-    await userEvent.click(buttons[1]);
-    expect(buttons[1]).toHaveAttribute('aria-expanded', 'true');
-    expect(buttons[0]).toHaveAttribute('aria-expanded', 'true');
+  it('shows one step at a time, with no accordion buttons, and no text before Review', async () => {
+    setup(person, "The person's name");
+    expect(screen.getByLabelText(/Given name/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Job title/)).toBeNull();
+    expect(screen.queryByLabelText('Obituary')).toBeNull();
+    expect(screen.queryByRole('button', { name: /expanded|^Their life/ })).toBeNull();
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
+    await goTo('Their life');
+    expect(screen.getByLabelText(/Job title/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Given name/)).toBeNull();
   });
 
   it('typing a given name updates the text and saves at once', async () => {
-    const { patches } = setup({ ...person, personName: '' });
+    const { patches } = setup({ ...person, personName: '' }, "The person's name");
     await userEvent.type(screen.getByLabelText(/Given name/), 'Annie');
     expect(patches.at(-1)).toEqual({ obituaryGivenName: 'Annie' });
+    await goTo('Review');
     expect(text().value).toContain('Annie');
   });
 
   it('adding a survivor row updates paragraph 4', async () => {
-    const { patches } = setup(person);
-    await userEvent.click(screen.getByRole('button', { name: 'Survived by' }));
-    await userEvent.click(screen.getAllByRole('button', { name: 'Add a person' })[0]);
+    const { patches } = setup(person, 'Survived by');
+    await userEvent.click(screen.getByRole('button', { name: 'Add a person' }));
     await userEvent.type(screen.getByLabelText('Name, person 1'), 'Sam Lee');
     expect(patches.at(-1)).toHaveProperty('obituarySurvivorList');
+    await goTo('Review');
     expect(text().value.split('\n\n')[3]).toContain('Sam Lee');
   });
 
   it('never saves the worked-out age', async () => {
-    const { patches } = setup(person);
+    const { patches } = setup(person, 'Their life');
     expect(screen.getByLabelText(/^Age/)).toHaveValue('86');
+    await goTo("The person's name");
     await userEvent.type(screen.getByLabelText(/Given name/), 'A');
     expect(patches.some((p) => 'obituaryAge' in p)).toBe(false);
   });
@@ -166,9 +201,11 @@ describe('ObituarySection', () => {
   it('typing the cemetery goes to onServiceChange and removes [CEMETERY NAME] from the unedited text', async () => {
     const { patches, servicePatches } = setup(person);
     expect(text().value).toContain('[CEMETERY NAME]');
+    await goTo('Funeral home and place of worship');
     await userEvent.type(screen.getByLabelText(screenCopy('cmsService').eventCemetery), 'Oak Hill');
     expect(servicePatches.at(-1)).toEqual({ burialPlace: 'Oak Hill' });
     expect(patches).toEqual([]);
+    await goTo('Review');
     expect(text().value).not.toContain('[CEMETERY NAME]');
     expect(text().value).toContain('Oak Hill');
   });
@@ -178,7 +215,9 @@ describe('ObituarySection', () => {
     await userEvent.type(text(), '!');
     expect(patches.at(-1)).toHaveProperty('obituaryText');
     expect(screen.getByText(/You changed the obituary/)).toBeInTheDocument();
+    await goTo('Their life');
     await userEvent.type(screen.getByLabelText(/City where they lived/), 'Tulsa');
+    await goTo('Review');
     expect(text().value).not.toContain('Tulsa');
     await userEvent.click(screen.getByRole('button', { name: 'Use the details above' }));
     expect(patches.at(-1)).toEqual({ obituaryText: undefined });
@@ -271,6 +310,7 @@ describe('ObituarySection', () => {
       const onReadyChange = vi.fn();
       render(
         <ObituarySection
+          personId="p1"
           values={{ ...person, sectionStatus: { obituary: 'ready' } }}
           onChange={() => undefined}
           onServiceChange={() => undefined}
@@ -278,6 +318,7 @@ describe('ObituarySection', () => {
           onReadyChange={onReadyChange}
         />,
       );
+      toReview();
       expect(toggle()).toHaveAttribute('aria-pressed', 'true');
       expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
       expect(screen.queryByText(message)).not.toBeInTheDocument();
@@ -321,10 +362,10 @@ describe('ObituarySection', () => {
 });
 
 describe('ObituarySection layout and groups', () => {
-  it("opens The person's name on first render and leaves the other groups closed", () => {
-    setup(person);
-    expect(screen.getByRole('button', { name: "The person's name" })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('button', { name: 'Their life' })).toHaveAttribute('aria-expanded', 'false');
+  it("opens on The person's name on first render, as step 1 of 8", () => {
+    setup(person, "The person's name");
+    expect(screen.getByText("Step 1 of 8: The person's name")).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: "The person's name" })).toBeInTheDocument();
   });
 
   it('does not block Ready for an empty memorial', () => {
@@ -339,7 +380,7 @@ describe('ObituarySection memorial', () => {
 
   it('has an h2 and an Add Memorial switch that is off on load when blank, with no box', () => {
     setup(person);
-    expect(screen.getByRole('heading', { level: 2, name: 'Memorial (optional)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Memorial (optional)' })).toBeInTheDocument();
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'false');
     expect(memorialSwitch()).toHaveClass('min-h-11');
     expect(screen.queryByLabelText('Memorial')).toBeNull();
@@ -404,10 +445,11 @@ describe('ObituarySection memorial', () => {
       onReadyChange: () => undefined,
     };
     const base = { ...person, obituaryText: 'Ann Lee loved gardens.' };
-    const { rerender } = render(<ObituarySection values={base} {...props} />);
+    const { rerender } = render(<ObituarySection personId="p1" values={base} {...props} />);
+    toReview();
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByRole('region', { name: 'Memorial (optional)' })).toBeInTheDocument();
-    rerender(<ObituarySection values={{ ...base, obituaryMemorial: prefill }} {...props} />);
+    rerender(<ObituarySection personId="p1" values={{ ...base, obituaryMemorial: prefill }} {...props} />);
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByLabelText('Memorial')).toHaveValue(prefill);
     expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAccessibleDescription(
@@ -469,18 +511,20 @@ describe('ObituarySection memorial', () => {
   });
 
   it('does not take focus on load, saved or blank', () => {
-    const { unmount } = render(
-      <ObituarySection
-        values={{ ...person, obituaryMemorial: 'Gifts' }}
-        onChange={() => undefined}
-        onServiceChange={() => undefined}
-        onPersonChange={() => undefined}
-        onReadyChange={() => undefined}
-      />,
-    );
+    // Opened on Review from the saved step, so no step change moves focus.
+    window.localStorage.setItem('gg.obituaryStep.v2.p1', 'review');
+    const props = {
+      personId: 'p1',
+      onChange: () => undefined,
+      onServiceChange: () => undefined,
+      onPersonChange: () => undefined,
+      onReadyChange: () => undefined,
+    };
+    const { unmount } = render(<ObituarySection values={{ ...person, obituaryMemorial: 'Gifts' }} {...props} />);
+    expect(screen.getByLabelText('Memorial')).toBeInTheDocument();
     expect(document.body).toHaveFocus();
     unmount();
-    setup(person);
+    render(<ObituarySection values={person} {...props} />);
     expect(document.body).toHaveFocus();
     expect(memorialSwitch()).not.toHaveFocus();
   });
@@ -503,6 +547,7 @@ describe('ObituarySection phone nudge', () => {
       const [ready, setReady] = useState(false);
       return (
         <ObituarySection
+          personId="p1"
           values={{ obituaryText: 'Ann Lee loved gardens.', sectionStatus: { obituary: ready ? 'ready' : 'in_progress' } }}
           onChange={() => undefined}
           onServiceChange={() => undefined}
@@ -512,6 +557,7 @@ describe('ObituarySection phone nudge', () => {
       );
     }
     render(<Ready />);
+    toReview();
   }
 
   it('shows its own line once marked ready and hides it when un-marked', async () => {
@@ -521,5 +567,13 @@ describe('ObituarySection phone nudge', () => {
     expect(screen.getByRole('region', { name: 'The obituary is ready.' })).toHaveTextContent('begin sharing it with your loved ones');
     await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
     expect(screen.queryByRole('region', { name: 'The obituary is ready.' })).toBeNull();
+  });
+
+  it('keeps every heading on Review below the level 2 step heading', async () => {
+    renderReadyToggle();
+    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    const levels = screen.getAllByRole('heading').map((h) => h.tagName);
+    expect(levels.filter((tag) => tag === 'H2')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 3, name: 'The obituary is ready.' })).toBeInTheDocument();
   });
 });

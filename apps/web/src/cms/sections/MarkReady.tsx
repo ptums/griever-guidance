@@ -18,12 +18,14 @@ interface Props {
   phoneNudge?: PhoneNudgeSection;
   /** Refuses to turn Ready on and says why. Ignored once ready, so the family can always take Ready back. */
   blockedMessage?: string;
+  /** The heading level of the phone nudge. 3 when this sits under a level 2 heading. Default 2. */
+  nudgeHeadingLevel?: 2 | 3;
 }
 
 /** A toggle (the libs/ui Button has no icon slot, so this is a plain button). A check shows when ready;
  * the name never changes and aria-pressed carries the state. A toggle, not a one-way switch: the family can take "ready" back at any time.
  * Once ready, one button leads on: to the next section, or back to the Overview when nothing is left. */
-export function MarkReady({ ready, onChange, nextSection = null, onNext, phoneNudge, blockedMessage }: Props) {
+export function MarkReady({ ready, onChange, nextSection = null, onNext, phoneNudge, blockedMessage, nudgeHeadingLevel }: Props) {
   const hintId = useId();
   const blockedId = useId();
   const blocked = blockedMessage !== undefined && blockedMessage !== '' && !ready;
@@ -119,7 +121,7 @@ export function MarkReady({ ready, onChange, nextSection = null, onNext, phoneNu
           {blocked ? announced : ''}
         </p>
       ) : null}
-      {showNudge && phoneNudge ? <PhoneNudge section={phoneNudge} nudgeRef={nudgeRef} onDismiss={() => dismissNudge(phoneNudge)} /> : null}
+      {showNudge && phoneNudge ? <PhoneNudge section={phoneNudge} nudgeRef={nudgeRef} headingLevel={nudgeHeadingLevel} onDismiss={() => dismissNudge(phoneNudge)} /> : null}
       {ready && onNext ? (
         <button type="button" className={`gg-btn gg-btn-primary gg-enter min-h-[44px]${showNudge ? ' mt-3' : ''}`}
           onClick={onNext}>
