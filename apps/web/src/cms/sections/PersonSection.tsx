@@ -1,14 +1,13 @@
 import { useId } from 'react';
 import { screenCopy } from '@griever/copy';
-import { dateNote, LIFE_YEARS, type SectionFields, SectionKey, SessionDetails } from '@griever/shared';
+import { dateNote, LIFE_YEARS, type SectionFields, SessionDetails } from '@griever/shared';
 import { DateField, todayISO } from '../../lib/DateField';
 import { dateNoteProps as noteProps } from '../../lib/dateNoteProps';
-import { MarkReady } from './MarkReady';
 
 const copy = screenCopy('cmsPerson');
 
 type PersonValues = Partial<Pick<SessionDetails, 'personName' | 'dateOfPassing'>> &
-  Pick<SectionFields, 'birthDate' | 'sectionStatus'>;
+  Pick<SectionFields, 'birthDate'>;
 
 export type PersonPatch = Partial<Pick<PersonValues, 'personName' | 'birthDate' | 'dateOfPassing'>>;
 
@@ -16,14 +15,10 @@ interface Props {
   values: PersonValues;
   /** Gets only the field that changed. There is no Save button; the editor saves as you go. */
   onChange: (patch: PersonPatch) => void;
-  onReadyChange: (ready: boolean) => void;
-  /** The next section still to do, or null when none is left. */
-  nextSection?: SectionKey | null;
-  onNext?: () => void;
 }
 
 /** The person's details, typed once; every message reads them. */
-export function PersonSection({ values, onChange, onReadyChange, nextSection, onNext }: Props) {
+export function PersonSection({ values, onChange }: Props) {
   const id = useId();
   const birthNote = dateNote(values.birthDate, { field: 'birth', dateOfPassing: values.dateOfPassing });
   const passingNote = dateNote(values.dateOfPassing, { field: 'passing' });
@@ -64,12 +59,6 @@ export function PersonSection({ values, onChange, onReadyChange, nextSection, on
           onChange={(dateOfPassing) => onChange({ dateOfPassing })}
         />
       </div>
-      <MarkReady
-        ready={values.sectionStatus?.person === 'ready'}
-        onChange={onReadyChange}
-        nextSection={nextSection}
-        onNext={onNext}
-      />
     </div>
   );
 }

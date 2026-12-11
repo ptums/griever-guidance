@@ -15,6 +15,7 @@ import {
   listableSessionsByRecent,
   latestInProgressDraft,
   computeSections,
+  sectionStatuses,
   useFlowSync,
   readRemovedFlows,
   markIntroSeen,
@@ -1923,7 +1924,7 @@ function AppBody({
           aside={panelFor(person)}
           personName={person?.personName ?? ''}
           section="people"
-          statuses={person?.sectionStatus}
+          statuses={person ? sectionStatuses(person) : undefined}
           hrefFor={navHref(person)}
           // Your people is already here; a section opens that person there, like the Overview card.
           onSelect={(key) => {
@@ -1992,7 +1993,7 @@ function AppBody({
           aside={panelFor(person)}
           personName={person?.personName ?? ''}
           section="account"
-          statuses={person?.sectionStatus}
+          statuses={person ? sectionStatuses(person) : undefined}
           hrefFor={navHref(person)}
           onSelect={(key) => {
             if (key !== 'account' && key !== 'people') {
@@ -2231,7 +2232,7 @@ function AppBody({
           )}
           personName={active.personName}
           section={cmsSection}
-          statuses={active.sectionStatus}
+          statuses={sectionStatuses(active)}
           hrefFor={navHref(active)}
           // The account item goes to onAccount, never here; the check only narrows the type.
           onSelect={(key) => {
@@ -2275,9 +2276,6 @@ function AppBody({
             <PersonSection
               values={active}
               onChange={(patch) => sessions.updateSection(active.id, 'person', patch)}
-              onReadyChange={readyChange('person')}
-              nextSection={nextSection}
-              onNext={goNext}
             />
           ) : cmsSection === 'service' ? (
             <ServiceSection
