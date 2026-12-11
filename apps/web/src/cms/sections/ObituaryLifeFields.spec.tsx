@@ -1107,9 +1107,13 @@ describe('ObituaryLifeFields shown alone (only)', () => {
   ];
   const none = () => undefined;
 
-  it.each(groups)('shows only the %s group, named, with no accordion and no heading of its own', (only, heading, label) => {
+  it.each(groups)('shows only the %s group, with no name, no accordion and no heading of its own', (only, heading, label) => {
     render(<ObituaryLifeFields only={only} values={{}} onChange={none} onServiceChange={none} onPersonChange={none} />);
-    expect(screen.getByRole('group', { name: heading })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: heading })).toBeNull();
+    // The step section around it is named by its heading, so the group has no name of its own.
+    for (const group of screen.getAllByRole('group')) {
+      expect(group).not.toHaveAccessibleName(heading);
+    }
     expect(screen.getByLabelText(label)).toBeInTheDocument();
     expect(screen.queryByRole('heading')).toBeNull();
     expect(document.querySelector('[aria-expanded]')).toBeNull();

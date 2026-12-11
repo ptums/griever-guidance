@@ -3,6 +3,7 @@ import { fill, screenCopy } from '@griever/copy';
 import { PRECEDED_RELATIONS, SURVIVOR_RELATIONS } from '@griever/shared';
 import {
   ObituaryLifeFields,
+  useNameEdited,
   type ObituaryLifeGroup,
   type ObituaryLifePatch,
   type ObituaryLifeValues,
@@ -28,6 +29,8 @@ const STEPS: { key: StepKey; name: string }[] = [
   { key: 'review', name: copy.stepReview },
 ];
 
+const STEP_KEYS = STEPS.map((s) => s.key);
+
 interface Props {
   /** The step is kept on this device for this person. */
   personId: string;
@@ -42,20 +45,25 @@ interface Props {
 /** The obituary fields one step at a time. Every field saves as typed through the same props as before; only the step is kept here. */
 export function ObituaryWizard({ personId, values, onChange, onServiceChange, onPersonChange, review }: Props) {
   const id = useId();
-  const [index, setIndex] = useState(() => readObituaryStep(personId, STEPS.length));
+  const [index, setIndex] = useState(() => readObituaryStep(personId, STEP_KEYS));
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Focus moves only after the person changes the step, never on first load.
   const moved = useRef(false);
+  // The name boxes are kept here: the name step unmounts on every step change, and a cleared box must stay cleared.
+  const nameEdit = useNameEdited(values.personName?.trim() ?? '');
   useEffect(() => {
     if (moved.current) {
-      headingRef.current?.focus({ preventScroll: true });
+      const heading = headingRef.current;
+      // Focus without a jump, then bring the heading to the top. jsdom has no scrollIntoView.
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView?.({ block: 'start' });
     }
   }, [index]);
 
   function go(next: number) {
     moved.current = true;
     setIndex(next);
-    writeObituaryStep(personId, next);
+    writeObituaryStep(personId, STEPS[next].key);
   }
 
   const step = STEPS[index];
@@ -67,7 +75,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
       return (
         <ObituaryPeople
           bare
-          heading={copy.survivedByHeading}
+          heading={copy.stepSurvivedBy}
           relations={SURVIVOR_RELATIONS}
           value={values.obituarySurvivorList ?? ''}
           onChange={(text) => onChange({ obituarySurvivorList: text })}
@@ -78,7 +86,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
       return (
         <ObituaryPeople
           bare
-          heading={copy.precededByHeading}
+          heading={copy.stepPrecededBy}
           relations={PRECEDED_RELATIONS}
           value={values.obituaryPrecededList ?? ''}
           onChange={(text) => onChange({ obituaryPrecededList: text })}
@@ -92,6 +100,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
       <ObituaryLifeFields
         only={step.key}
         values={values}
+        nameEdit={nameEdit}
         onChange={onChange}
         onServiceChange={onServiceChange}
         onPersonChange={onPersonChange}
@@ -102,7 +111,8 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p id={`${id}-progress-text`} className="m-0">
+        {/* The progressbar announces the same words, so this is hidden from screen readers. */}
+        <p aria-hidden="true" className="m-0">
           {label}
         </p>
         <div
@@ -112,7 +122,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
           aria-valuemax={STEPS.length}
           aria-valuenow={index + 1}
           aria-valuetext={label}
-          className="h-2 w-full overflow-hidden rounded-full bg-black/10"
+          className="h-2 w-full overflow-hidden rounded-full border border-v2-field-edge bg-black/10"
         >
           <div className="h-full bg-v2-link" style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} />
         </div>

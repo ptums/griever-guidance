@@ -75,9 +75,9 @@ describe('ObituaryWizard', () => {
     expect(screen.queryByLabelText(/Given name/)).toBeNull();
     await userEvent.click(next());
     expect(screen.getByRole('button', { name: 'Add a person' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Survived by' })).toBeInTheDocument();
+    expect(stepHeading()).toHaveTextContent('Survived by');
     await userEvent.click(next());
-    expect(screen.getByRole('group', { name: 'Preceded in death by' })).toBeInTheDocument();
+    expect(stepHeading()).toHaveTextContent('Preceded by');
     await userEvent.click(next());
     expect(screen.getByLabelText('Funeral or memorial service Place')).toBeInTheDocument();
     await userEvent.click(next());
@@ -102,7 +102,7 @@ describe('ObituaryWizard', () => {
   });
 
   it('Next on the last field step goes to Review', async () => {
-    window.localStorage.setItem('gg.obituaryStep.v1.p1', '6');
+    window.localStorage.setItem('gg.obituaryStep.v2.p1', 'service');
     setup();
     expect(stepHeading()).toHaveTextContent('Funeral home and place of worship');
     await userEvent.click(next());
@@ -114,12 +114,99 @@ describe('ObituaryWizard', () => {
     const bar = () => screen.getByRole('progressbar', { name: 'Obituary steps' });
     expect(bar()).toHaveAttribute('aria-valuemin', '1');
     expect(bar()).toHaveAttribute('aria-valuemax', '8');
+    expect(bar()).toHaveClass('border', 'border-v2-field-edge');
     expect(bar()).toHaveAttribute('aria-valuenow', '1');
     expect(bar()).toHaveAttribute('aria-valuetext', "Step 1 of 8: The person's name");
     await userEvent.click(next());
     expect(bar()).toHaveAttribute('aria-valuenow', '2');
     expect(bar()).toHaveAttribute('aria-valuetext', 'Step 2 of 8: Their life');
-    expect(screen.getByText('Step 2 of 8: Their life')).toBeVisible();
+    // The visible line is hidden from screen readers: the progress bar is the one announcement.
+    const line = screen.getByText('Step 2 of 8: Their life', { selector: 'p' });
+    expect(line).toBeVisible();
+    expect(line).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByText('Step 2 of 8: Their life', { ignore: '[aria-hidden="true"]' })).toBeNull();
+  });
+
+  it('gives a step section one name, its heading, and no named group inside', async () => {
+    setup();
+    expect(screen.getByRole('region', { name: "The person's name" })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: "The person's name" })).toBeNull();
+    for (let i = 0; i < 3; i += 1) {
+      await userEvent.click(next());
+    }
+    expect(screen.getByRole('region', { name: 'Survived by' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Survived by' })).toBeNull();
+    await userEvent.click(next());
+    expect(screen.getByRole('region', { name: 'Preceded by' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Preceded/ })).toBeNull();
+  });
+
+  it('keeps cleared name boxes empty after a step change and back', async () => {
+    setup({ personName: 'Ann Marie Lee' });
+    const given = () => screen.getByLabelText(/Given name/);
+    expect(given()).toHaveValue('Ann');
+    await userEvent.clear(given());
+    await userEvent.clear(screen.getByLabelText(/Middle name/));
+    await userEvent.clear(screen.getByLabelText(/Surname/));
+    for (let i = 0; i < 3; i += 1) {
+      await userEvent.click(next());
+    }
+    expect(stepHeading()).toHaveTextContent('Survived by');
+    for (let i = 0; i < 3; i += 1) {
+      await userEvent.click(back());
+    }
+    expect(stepHeading()).toHaveTextContent("The person's name");
+    expect(given()).toHaveValue('');
+    expect(screen.getByLabelText(/Middle name/)).toHaveValue('');
+    expect(screen.getByLabelText(/Surname/)).toHaveValue('');
+  });
+
+  it('shows the split name again when the person name changes', async () => {
+    function Harness() {
+      const [name, setName] = useState('Ann Lee');
+      return (
+        <>
+          <button type="button" onClick={() => setName('Bo Ray')}>
+            rename
+          </button>
+          <ObituaryWizard
+            personId="p1"
+            values={{ personName: name }}
+            onChange={() => undefined}
+            onServiceChange={() => undefined}
+            onPersonChange={() => undefined}
+            review={<p>Review body</p>}
+          />
+        </>
+      );
+    }
+    render(<Harness />);
+    await userEvent.type(screen.getByLabelText(/Given name/), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'rename' }));
+    expect(screen.getByLabelText(/Given name/)).toHaveValue('Bo');
+  });
+
+  it('Next and Back move the step and call no onChange', async () => {
+    const onChange = vi.fn();
+    const onServiceChange = vi.fn();
+    const onPersonChange = vi.fn();
+    render(
+      <ObituaryWizard
+        personId="p1"
+        values={{ personName: 'Ann Lee' }}
+        onChange={onChange}
+        onServiceChange={onServiceChange}
+        onPersonChange={onPersonChange}
+        review={<p>Review body</p>}
+      />,
+    );
+    for (let i = 0; i < 7; i += 1) {
+      await userEvent.click(next());
+    }
+    await userEvent.click(back());
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onServiceChange).not.toHaveBeenCalled();
+    expect(onPersonChange).not.toHaveBeenCalled();
   });
 
   it('keeps what is typed in a step when moving away and back, and saves it as typed', async () => {
@@ -136,27 +223,27 @@ describe('ObituaryWizard', () => {
       setup();
       await userEvent.click(next());
       await userEvent.click(next());
-      expect(window.localStorage.getItem('gg.obituaryStep.v1.p1')).toBe('2');
+      expect(window.localStorage.getItem('gg.obituaryStep.v2.p1')).toBe('family');
       await userEvent.click(back());
-      expect(window.localStorage.getItem('gg.obituaryStep.v1.p1')).toBe('1');
+      expect(window.localStorage.getItem('gg.obituaryStep.v2.p1')).toBe('life');
     });
 
     it('opens on the saved step', () => {
-      window.localStorage.setItem('gg.obituaryStep.v1.p1', '3');
+      window.localStorage.setItem('gg.obituaryStep.v2.p1', 'survivedBy');
       setup();
       expect(stepHeading()).toHaveTextContent('Survived by');
       expect(screen.getByText('Step 4 of 8: Survived by')).toBeInTheDocument();
     });
 
     it('keeps each person on their own step', () => {
-      window.localStorage.setItem('gg.obituaryStep.v1.p1', '3');
-      window.localStorage.setItem('gg.obituaryStep.v1.p2', '5');
+      window.localStorage.setItem('gg.obituaryStep.v2.p1', 'survivedBy');
+      window.localStorage.setItem('gg.obituaryStep.v2.p2', 'events');
       setup({}, 'p2');
       expect(stepHeading()).toHaveTextContent('Service and visitation');
     });
 
-    it.each(['8', '40', '-1', 'x'])('falls back to step 1 for the saved value "%s"', (raw) => {
-      window.localStorage.setItem('gg.obituaryStep.v1.p1', raw);
+    it.each(['8', '2', 'gone', 'x'])('falls back to step 1 for the saved value "%s"', (raw) => {
+      window.localStorage.setItem('gg.obituaryStep.v2.p1', raw);
       setup();
       expect(stepHeading()).toHaveTextContent("The person's name");
     });
@@ -177,7 +264,7 @@ describe('ObituaryWizard', () => {
 
   describe('focus', () => {
     it('does not move focus on load', () => {
-      window.localStorage.setItem('gg.obituaryStep.v1.p1', '2');
+      window.localStorage.setItem('gg.obituaryStep.v2.p1', 'family');
       setup();
       expect(document.body).toHaveFocus();
     });
@@ -195,11 +282,22 @@ describe('ObituaryWizard', () => {
       expect(stepHeading()).toHaveFocus();
     });
 
-    it('focuses the heading without scrolling', async () => {
+    it('focuses the heading without the browser jump, then scrolls it to the top', async () => {
       const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
       setup();
       await userEvent.click(next());
       expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(stepHeading());
+    });
+
+    it('does not scroll or move focus on load', () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      setup();
+      expect(scrollIntoView).not.toHaveBeenCalled();
     });
   });
 });

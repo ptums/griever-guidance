@@ -380,7 +380,7 @@ describe('ObituarySection memorial', () => {
 
   it('has an h2 and an Add Memorial switch that is off on load when blank, with no box', () => {
     setup(person);
-    expect(screen.getByRole('heading', { level: 2, name: 'Memorial (optional)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Memorial (optional)' })).toBeInTheDocument();
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'false');
     expect(memorialSwitch()).toHaveClass('min-h-11');
     expect(screen.queryByLabelText('Memorial')).toBeNull();
@@ -512,7 +512,7 @@ describe('ObituarySection memorial', () => {
 
   it('does not take focus on load, saved or blank', () => {
     // Opened on Review from the saved step, so no step change moves focus.
-    window.localStorage.setItem('gg.obituaryStep.v1.p1', String(STEP_NAMES.length - 1));
+    window.localStorage.setItem('gg.obituaryStep.v2.p1', 'review');
     const props = {
       personId: 'p1',
       onChange: () => undefined,
@@ -567,5 +567,13 @@ describe('ObituarySection phone nudge', () => {
     expect(screen.getByRole('region', { name: 'The obituary is ready.' })).toHaveTextContent('begin sharing it with your loved ones');
     await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
     expect(screen.queryByRole('region', { name: 'The obituary is ready.' })).toBeNull();
+  });
+
+  it('keeps every heading on Review below the level 2 step heading', async () => {
+    renderReadyToggle();
+    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    const levels = screen.getAllByRole('heading').map((h) => h.tagName);
+    expect(levels.filter((tag) => tag === 'H2')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 3, name: 'The obituary is ready.' })).toBeInTheDocument();
   });
 });

@@ -68,12 +68,15 @@ interface Props {
   onDismiss: () => void;
   /** Lets the parent move focus here when the section turns ready. */
   nudgeRef?: Ref<HTMLDivElement>;
+  /** The heading level. 3 when the card sits under a level 2 heading (the obituary Review step). Default 2. */
+  headingLevel?: 2 | 3;
 }
 
 /** One pastel swirl card for every section: a heading, one line saying where the sending happens, and Got it at the right.
  * A labelled region the parent focuses when it appears, so the heading and line are announced once. The
  * focus moves by script and shows no visible ring (#803, .gg-phone-nudge:focus in styles.css). */
-export function PhoneNudge({ section, onDismiss, nudgeRef }: Props) {
+export function PhoneNudge({ section, onDismiss, nudgeRef, headingLevel = 2 }: Props) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const headingId = useId();
   const lineId = useId();
   return (
@@ -93,9 +96,9 @@ export function PhoneNudge({ section, onDismiss, nudgeRef }: Props) {
       <div className="gg-phone-nudge-row flex min-w-0 flex-1 basis-56 items-start gap-2">
         <span aria-hidden="true" className="gg-phone-nudge-orb" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 id={headingId} className="text-base font-semibold">
+          <Heading id={headingId} className="text-base font-semibold">
             {HEADINGS[section]}
-          </h2>
+          </Heading>
           <p id={lineId}>{LINES[section]}</p>
         </div>
       </div>

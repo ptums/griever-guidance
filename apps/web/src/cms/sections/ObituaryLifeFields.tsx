@@ -83,8 +83,30 @@ export type ObituaryLifeValues = Partial<Pick<SectionFields, ObituaryLifeKey | '
   Partial<Pick<SessionDetails, 'personName' | 'dateOfPassing'>> &
   Partial<Pick<ServiceSharedFields, ServiceSharedKey>>;
 
+/** Whether a name part was edited here. Kept by the caller when this component can unmount (a wizard step). */
+export interface NameEditState {
+  edited: boolean;
+  setEdited: (edited: boolean) => void;
+}
+
+/**
+ * Blank name parts show the split person name on arrival or when the person name changes.
+ * After the first edit of a name part the boxes never re-derive: a cleared box stays cleared.
+ */
+export function useNameEdited(personName: string): NameEditState {
+  const [edited, setEdited] = useState(false);
+  const [seenPersonName, setSeenPersonName] = useState(personName);
+  if (seenPersonName !== personName) {
+    setSeenPersonName(personName);
+    setEdited(false);
+  }
+  return { edited, setEdited };
+}
+
 interface Props {
   values: ObituaryLifeValues;
+  /** Set: the name-edited state lives in the caller, so it survives this component unmounting. */
+  nameEdit?: NameEditState;
   /** Gets only the field that changed (a name part typed over the shown person name gives all three parts). */
   onChange: (patch: ObituaryLifePatch) => void;
   /** Gets only the Service field that changed. It writes the same value Service shows. */
@@ -156,7 +178,7 @@ const pronounChoices = [
 ];
 
 /** The name parts, age, places, school, work, interests and pronoun of the obituary. Controlled; it does not save. */
-export function ObituaryLifeFields({ values, onChange, onServiceChange, onPersonChange, only }: Props) {
+export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange, onPersonChange, only }: Props) {
   const id = useId();
   const [ageFocused, setAgeFocused] = useState(false);
   // The address the last cemetery pick wrote, so a later pick may replace it but never a typed one.
@@ -180,14 +202,9 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
   }
   const personName = values.personName?.trim() ?? '';
   const nameKeys = ['obituaryGivenName', 'obituaryMiddleName', 'obituarySurname'] as const;
-  // Blank (never saved, or synced back as '') shows the split name on arrival or when the person name changes.
-  // After the first edit of a name part here, the boxes never re-derive: a cleared box stays cleared.
-  const [nameEdited, setNameEdited] = useState(false);
-  const [seenPersonName, setSeenPersonName] = useState(personName);
-  if (seenPersonName !== personName) {
-    setSeenPersonName(personName);
-    setNameEdited(false);
-  }
+  // Blank (never saved, or synced back as '') shows the split name; see useNameEdited.
+  const ownNameEdit = useNameEdited(personName);
+  const { edited: nameEdited, setEdited: setNameEdited } = nameEdit ?? ownNameEdit;
   const allPartsBlank = nameKeys.every((k) => (values[k] ?? '').trim() === '');
   const derivedParts = allPartsBlank && !nameEdited && personName !== '' ? splitPersonName(personName) : null;
   const derivedName: Record<string, string> = derivedParts
@@ -355,7 +372,6 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
       <div
         role="group"
         aria-labelledby={only ? undefined : headingId}
-        aria-label={only ? heading : undefined}
         className="flex flex-col gap-4"
       >
         {lead}
@@ -474,7 +490,6 @@ export function ObituaryLifeFields({ values, onChange, onServiceChange, onPerson
     <div
       role="group"
       aria-labelledby={only ? undefined : `${id}-events-heading`}
-      aria-label={only ? copy.groupEventsHeading : undefined}
       aria-describedby={eventsHintId}
       className="flex flex-col gap-6"
       data-group="events-shared"

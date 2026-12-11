@@ -103,7 +103,7 @@ async function fillFieldsAndAddMemorial(page: Page) {
   await page.getByLabel('State where they lived (optional)').fill('Illinois');
 
   await goToStep(page, 'Survived by');
-  const survivors = page.getByRole('group', { name: 'Survived by', exact: true });
+  const survivors = page.getByRole('region', { name: 'Survived by', exact: true });
   await survivors.getByRole('button', { name: 'Add a person' }).click();
   await survivors.getByLabel('Name, person 1', { exact: true }).fill('John Hayes');
   await survivors.getByLabel('City, person 1', { exact: true }).fill('Austin');
@@ -150,7 +150,7 @@ test.describe('Obituary section (WEB-6)', () => {
     // No survivor yet: paragraph 4 keeps its placeholder. One row changes it.
     await expect(obituary(page)).toHaveValue(/Margaret is survived by \[his\/her\] \[RELATION\], \[SURVIVOR NAME\] of \[SURVIVOR CITY\]\./);
     await goToStep(page, 'Survived by');
-    const survivors = page.getByRole('group', { name: 'Survived by', exact: true });
+    const survivors = page.getByRole('region', { name: 'Survived by', exact: true });
     await survivors.getByRole('button', { name: 'Add a person' }).click();
     await expect(survivors.getByLabel('Name, person 1', { exact: true })).toBeFocused();
     await survivors.getByLabel('Name, person 1', { exact: true }).fill('John Hayes');

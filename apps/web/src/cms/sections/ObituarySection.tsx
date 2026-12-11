@@ -114,7 +114,7 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
           )}
         </div>
         <section aria-labelledby={`${id}-memorial-heading`} className="flex flex-col gap-3">
-          <h2 id={`${id}-memorial-heading`} className="m-0">{copy.memorialHeading}</h2>
+          <h3 id={`${id}-memorial-heading`} className="m-0">{copy.memorialHeading}</h3>
           <button
             type="button"
             role="switch"
@@ -188,6 +188,7 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
           nextSection={nextSection}
           onNext={onNext}
           phoneNudge="obituary"
+          nudgeHeadingLevel={3}
           blockedMessage={blanksLeft ? blockedMessage : undefined}
         />
     </div>

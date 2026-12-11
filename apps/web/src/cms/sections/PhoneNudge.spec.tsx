@@ -19,6 +19,12 @@ const CASES = [
 ] as const;
 
 describe('PhoneNudge', () => {
+  it('uses a level 3 heading when asked, for a card under a level 2 heading', () => {
+    render(<PhoneNudge section="obituary" headingLevel={3} onDismiss={() => undefined} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'The obituary is ready.' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+  });
+
   it.each(CASES)('shows the %s heading (level 2) and line in the one blue card', (section, heading, line) => {
     render(<PhoneNudge section={section} onDismiss={() => undefined} />);
     expect(screen.getByRole('heading', { level: 2, name: heading })).toBeInTheDocument();

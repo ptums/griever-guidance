@@ -43,7 +43,7 @@ interface Props {
   /** The list as text (JSON, or ''). */
   value: string;
   onChange: (text: string) => void;
-  /** Set: no accordion. The caller shows the heading (a wizard step), and the list is always open. */
+  /** Set: no accordion and no group name. The caller shows the heading (a wizard step names the section), and the list is always open. */
   bare?: boolean;
 }
 
@@ -134,7 +134,6 @@ export function ObituaryPeople({ heading, relations, value, onChange, bare = fal
       <div
         role="group"
         aria-labelledby={bare ? undefined : `${id}-heading`}
-        aria-label={bare ? heading : undefined}
         className="flex flex-col gap-4 min-w-0"
       >
         {rows.map((row, index) => {

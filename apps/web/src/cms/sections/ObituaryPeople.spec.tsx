@@ -316,9 +316,10 @@ describe('ObituaryPeople', () => {
 });
 
 describe('ObituaryPeople bare', () => {
-  it('shows the list open, named by its heading, with no accordion button', () => {
+  it('shows the list open, with no group name and no accordion button', () => {
     render(<ObituaryPeople bare heading="Survived by" relations={SURVIVOR_RELATIONS} value="" onChange={() => undefined} />);
-    expect(screen.getByRole('group', { name: 'Survived by' })).toBeInTheDocument();
+    expect(screen.getByRole('group')).not.toHaveAccessibleName();
+    expect(screen.queryByRole('group', { name: 'Survived by' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Add a person' })).toBeVisible();
     expect(screen.queryByRole('heading')).toBeNull();
     expect(document.querySelector('[aria-expanded]')).toBeNull();
