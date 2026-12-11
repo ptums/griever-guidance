@@ -17,6 +17,12 @@ export interface WizardCopy {
   progressLabel: string;
 }
 
+/**
+ * Props for the wizard.
+ * - The last step is treated as the review: it has no intro, no Next, and its heading is hidden when printing.
+ * - The step heading is an h2, so step bodies use h3 and below.
+ * - Step bodies unmount on every step change, so keep any UI state above the wizard.
+ */
 interface Props {
   steps: readonly WizardStep[];
   copy: WizardCopy;
@@ -28,14 +34,21 @@ interface Props {
 }
 
 /** A list of steps one at a time, with progress, Back and Next. The last step has Back only. Each section supplies its steps and copy. */
-export function SectionWizard({ steps, copy, personId, storageKeyPrefix, intro }: Props) {
+export function SectionWizard(props: Props) {
+  // A new person or key prefix remounts the wizard, so it re-reads that person's step and never writes under another's key.
+  return <WizardInner key={`${props.storageKeyPrefix}.${props.personId}`} {...props} />;
+}
+
+function WizardInner({ steps, copy, personId, storageKeyPrefix, intro }: Props) {
   const id = useId();
-  const [index, setIndex] = useState(() =>
-    readStep(
-      storageKeyPrefix,
-      personId,
-      steps.map((s) => s.key),
-    ),
+  const [stepKey, setStepKey] = useState(() => {
+    const keys = steps.map((s) => s.key);
+    return keys[readStep(storageKeyPrefix, personId, keys)];
+  });
+  // If the saved step is no longer in the list (the steps changed), show step 1.
+  const index = Math.max(
+    0,
+    steps.findIndex((s) => s.key === stepKey),
   );
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Focus moves only after the person changes the step, never on first load.
@@ -51,7 +64,7 @@ export function SectionWizard({ steps, copy, personId, storageKeyPrefix, intro }
 
   function go(next: number) {
     moved.current = true;
-    setIndex(next);
+    setStepKey(steps[next].key);
     writeStep(storageKeyPrefix, personId, steps[next].key);
   }
 

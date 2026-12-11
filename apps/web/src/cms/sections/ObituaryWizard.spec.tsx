@@ -109,13 +109,14 @@ describe('ObituaryWizard', () => {
     expect(stepHeading()).toHaveTextContent('Review');
   });
 
-  it('shows the obituary progress copy', async () => {
+  it('shows the obituary progress copy and values', async () => {
     setup();
-    expect(screen.getByRole('progressbar', { name: 'Obituary steps' })).toHaveAttribute(
-      'aria-valuetext',
-      "Step 1 of 8: The person's name",
-    );
+    const bar = () => screen.getByRole('progressbar', { name: 'Obituary steps' });
+    expect(bar()).toHaveAttribute('aria-valuemax', '8');
+    expect(bar()).toHaveAttribute('aria-valuenow', '1');
+    expect(bar()).toHaveAttribute('aria-valuetext', "Step 1 of 8: The person's name");
     await userEvent.click(next());
+    expect(bar()).toHaveAttribute('aria-valuenow', '2');
     expect(screen.getByText('Step 2 of 8: Their life', { selector: 'p' })).toHaveAttribute('aria-hidden', 'true');
   });
 
