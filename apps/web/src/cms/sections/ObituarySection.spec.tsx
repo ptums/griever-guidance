@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { useState } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FLOW_DETAIL_MAX_LENGTH } from '@griever/shared';
 import { findHardCodedCopy, screenCopy } from '@griever/copy';
@@ -144,6 +144,14 @@ describe('ObituarySection', () => {
     }
   });
 
+  it('shows the section intro on the field steps and hides it on Review', async () => {
+    setup(person, "The person's name");
+    expect(screen.getByText(/We start the obituary from the details below/)).toBeInTheDocument();
+    await goTo('Review');
+    expect(screen.queryByText(/We start the obituary from the details below/)).toBeNull();
+    expect(screen.getByText(/Read the obituary below/)).toBeInTheDocument();
+  });
+
   it('shows one step at a time, with no accordion buttons, and no text before Review', async () => {
     setup(person, "The person's name");
     expect(screen.getByLabelText(/Given name/)).toBeInTheDocument();
@@ -219,91 +227,39 @@ describe('ObituarySection', () => {
     await userEvent.type(screen.getByLabelText(/City where they lived/), 'Tulsa');
     await goTo('Review');
     expect(text().value).not.toContain('Tulsa');
-    await userEvent.click(screen.getByRole('button', { name: 'Use the details above' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Use the details' }));
     expect(patches.at(-1)).toEqual({ obituaryText: undefined });
     expect(text().value).toContain('Ann Lee, 86, of Tulsa, [STATE]');
     expect(text()).toHaveFocus();
-    expect(screen.queryByRole('button', { name: 'Use the details above' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Use the details' })).toBeNull();
   });
 
-  describe('Mark as ready with placeholders (#779)', () => {
-    const message = 'Some placeholder text is still in [brackets]. Replace it before you mark this ready.';
-    const memorialMessage = 'Some placeholder text is still in [brackets] in the Memorial. Replace it before you mark this ready.';
-    const bothMessage = 'Some placeholder text is still in [brackets] in the obituary and in the Memorial. Replace it before you mark this ready.';
+  describe('Mark as ready with blanks left (#1130)', () => {
     const toggle = () => screen.getByRole('button', { name: 'Mark as ready' });
 
-    it('refuses the untouched template, with the message in the toggle description', async () => {
+    it('is not blocked by the untouched template, and has no placeholder message', async () => {
       const { onReadyChange } = setup(person);
-      expect(toggle()).toHaveAttribute('aria-disabled', 'true');
-      expect(toggle()).toHaveAccessibleDescription(expect.stringContaining(message));
+      expect(text().value).toContain('[STATE]');
+      expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
+      expect(screen.queryByText(/placeholder text is still/)).toBeNull();
       await userEvent.click(toggle());
-      expect(onReadyChange).not.toHaveBeenCalled();
+      expect(onReadyChange).toHaveBeenCalledWith(true);
     });
 
-    it('has no hint line under the text', () => {
-      setup(person);
-      expect(screen.queryByText(/still to fill in/)).toBeNull();
-      expect(text()).not.toHaveAccessibleDescription(expect.stringContaining('brackets'));
-    });
-
-    it('refuses an edited text that still has a legacy Step 1 word', async () => {
-      const { onReadyChange } = setup(person);
-      await userEvent.clear(text());
-      await userEvent.type(text(), 'Ann Lee loved gardens [[SCHOOL NAME].');
-      expect(toggle()).toHaveAttribute('aria-disabled', 'true');
-      await userEvent.click(toggle());
-      expect(onReadyChange).not.toHaveBeenCalled();
-    });
-
-    it('refuses a placeholder in the memorial', async () => {
-      const { onReadyChange } = setup({ ...person, obituaryText: 'Ann Lee loved gardens.', obituaryMemorial: 'Gifts to [CHARITIES/ORGANIZATIONS].' });
-      expect(toggle()).toHaveAttribute('aria-disabled', 'true');
-      await userEvent.click(toggle());
-      expect(onReadyChange).not.toHaveBeenCalled();
-    });
-
-    it('does not block a fully typed text and memorial', async () => {
-      const { onReadyChange } = setup({ ...person, obituaryText: 'Ann Lee loved gardens.', obituaryMemorial: 'Gifts to the garden club.' });
+    it('is not blocked by a bracket word in an edited text or in the memorial', async () => {
+      const { onReadyChange } = setup({ ...person, obituaryText: 'Ann Lee loved gardens [SCHOOL NAME].', obituaryMemorial: 'Gifts to [CHARITIES/ORGANIZATIONS].' });
       expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
       await userEvent.click(toggle());
       expect(onReadyChange).toHaveBeenCalledWith(true);
     });
 
-    it("does not block a family's own brackets", async () => {
-      const { onReadyChange } = setup({ ...person, obituaryText: 'Ann Lee loved gardens [[my note].', obituaryMemorial: 'See [[the club].' });
-      expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
-      await userEvent.click(toggle());
-      expect(onReadyChange).toHaveBeenCalledWith(true);
-    });
-
-    it('refuses once the Add Memorial switch is on, and allows Ready after a real memorial is typed', async () => {
+    it('is not blocked when the Add Memorial switch is on with its template', async () => {
       const { onReadyChange } = setup({ ...person, obituaryText: 'Ann Lee loved gardens.' });
-      expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
       await userEvent.click(screen.getByRole('switch', { name: 'Add Memorial' }));
-      expect(toggle()).toHaveAttribute('aria-disabled', 'true');
-      expect(toggle()).toHaveAccessibleDescription(expect.stringContaining(memorialMessage));
-      await userEvent.click(toggle());
-      expect(onReadyChange).not.toHaveBeenCalled();
-      const memorial = screen.getByLabelText('Memorial');
-      await userEvent.clear(memorial);
-      await userEvent.type(memorial, 'Gifts to the garden club.');
       expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
+      expect(toggle()).not.toHaveAccessibleDescription(expect.stringContaining('placeholder'));
       await userEvent.click(toggle());
       expect(onReadyChange).toHaveBeenCalledWith(true);
-    });
-
-    it('stops naming the Memorial when the switch is turned off, so Ready is allowed', async () => {
-      setup({ ...person, obituaryText: 'Ann Lee loved gardens.' });
-      await userEvent.click(screen.getByRole('switch', { name: 'Add Memorial' }));
-      expect(toggle()).toHaveAccessibleDescription(expect.stringContaining(memorialMessage));
-      await userEvent.click(screen.getByRole('switch', { name: 'Add Memorial' }));
-      expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
-    });
-
-    it('names both when the obituary and the Memorial both have placeholders', async () => {
-      setup(person);
-      await userEvent.click(screen.getByRole('switch', { name: 'Add Memorial' }));
-      expect(toggle()).toHaveAccessibleDescription(expect.stringContaining(bothMessage));
     });
 
     it('always lets Ready be turned off', async () => {
@@ -320,20 +276,16 @@ describe('ObituarySection', () => {
       );
       toReview();
       expect(toggle()).toHaveAttribute('aria-pressed', 'true');
-      expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
-      expect(screen.queryByText(message)).not.toBeInTheDocument();
       await userEvent.click(toggle());
       expect(onReadyChange).toHaveBeenCalledWith(false);
     });
+  });
 
-    it('stays Ready when a bracket comes back', async () => {
-      setup({ ...person, obituaryText: 'Ann Lee loved gardens.', sectionStatus: { obituary: 'ready' } });
-      await userEvent.type(text(), ' [[SCHOOL NAME]');
-      expect(text().value).toContain('[SCHOOL NAME]');
-      expect(toggle()).toHaveAttribute('aria-pressed', 'true');
-      expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
-      expect(screen.queryByText(message)).not.toBeInTheDocument();
-    });
+  it('Back from Review returns to the last field step', async () => {
+    setup(person);
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Funeral home and place of worship' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mark as ready' })).toBeNull();
   });
 
   it('has no where-it-is-published inputs', () => {
@@ -437,7 +389,7 @@ describe('ObituarySection memorial', () => {
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'false');
   });
 
-  it('is named by the h2 and turns on when a memorial arrives from elsewhere, blocking Ready', () => {
+  it('is named by the h3 and turns on when a memorial arrives from elsewhere', () => {
     const props = {
       onChange: () => undefined,
       onServiceChange: () => undefined,
@@ -448,19 +400,17 @@ describe('ObituarySection memorial', () => {
     const { rerender } = render(<ObituarySection personId="p1" values={base} {...props} />);
     toReview();
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByRole('region', { name: 'Memorial (optional)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Memorial (optional)' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Memorial (optional)' })).toBeNull();
     rerender(<ObituarySection personId="p1" values={{ ...base, obituaryMemorial: prefill }} {...props} />);
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByLabelText('Memorial')).toHaveValue(prefill);
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAccessibleDescription(
-      expect.stringContaining('in the Memorial. Replace it'),
-    );
   });
 
   it('off with text shows Memorial removed and Undo, which restores the text, turns on and focuses the box', async () => {
     const { patches } = setup({ ...person, obituaryMemorial: 'Gifts to the library.' });
     await userEvent.click(memorialSwitch());
-    expect(within(screen.getByRole('region', { name: 'Memorial (optional)' })).getByRole('status')).toHaveTextContent('Memorial removed.');
+    expect(screen.getByText('Memorial removed.')).toHaveAttribute('role', 'status');
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(patches.at(-1)).toEqual({ obituaryMemorial: 'Gifts to the library.' });
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'true');
@@ -541,7 +491,6 @@ describe('ObituarySection phone nudge', () => {
     window.localStorage.clear();
   });
 
-  // The text is seeded so the untouched template (which is blocked) does not stop these tests from marking ready.
   function renderReadyToggle() {
     function Ready() {
       const [ready, setReady] = useState(false);

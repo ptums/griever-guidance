@@ -10,6 +10,7 @@
     "textHint",
     "textHintEdited",
     "useDetails",
+    "reviewIntro",
     "groupNameHeading",
     "groupLifeHeading",
     "groupFamilyHeading",
@@ -67,11 +68,10 @@
     "addMemorial",
     "memorialRemoved",
     "undoMemorialRemoved",
+    "textReset",
+    "undoTextReset",
     "memorialLabel",
     "memorialHint",
-    "readyPlaceholders",
-    "readyPlaceholdersMemorial",
-    "readyPlaceholdersBoth",
     "personRowField",
     "peopleLimit",
     "removePersonUnnamed",
@@ -280,19 +280,16 @@
     "undoMemorialRemoved": {
       "$ref": "#/$defs/text"
     },
+    "textReset": {
+      "$ref": "#/$defs/text"
+    },
+    "undoTextReset": {
+      "$ref": "#/$defs/text"
+    },
     "memorialLabel": {
       "$ref": "#/$defs/text"
     },
     "memorialHint": {
-      "$ref": "#/$defs/text"
-    },
-    "readyPlaceholders": {
-      "$ref": "#/$defs/text"
-    },
-    "readyPlaceholdersMemorial": {
-      "$ref": "#/$defs/text"
-    },
-    "readyPlaceholdersBoth": {
       "$ref": "#/$defs/text"
     },
     "personRowField": {
@@ -357,6 +354,9 @@
     "stepNext": {
       "type": "string",
       "minLength": 1
+    },
+    "reviewIntro": {
+      "$ref": "#/$defs/text"
     }
   },
   "$defs": {

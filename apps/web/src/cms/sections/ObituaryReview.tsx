@@ -1,0 +1,182 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { screenCopy } from '@griever/copy';
+import { FLOW_DETAIL_MAX_LENGTH } from '@griever/shared';
+import type { SectionKey } from '@griever/shared';
+import { MarkReady } from './MarkReady';
+
+const copy = screenCopy('cmsObituary');
+const draftCopy = screenCopy('obituaryDraft');
+
+interface Props {
+  /** The obituary built from the saved details. Shown until the family edits the text. */
+  draft: string;
+  /** The family's own text, or undefined while the draft is shown. */
+  text: string | undefined;
+  memorial: string;
+  ready: boolean;
+  /** Gets only the field that changed. Undefined text means: use the details again. */
+  onChange: (patch: { obituaryText?: string; obituaryMemorial?: string }) => void;
+  onReadyChange: (ready: boolean) => void;
+  nextSection?: SectionKey | null;
+  onNext?: () => void;
+  /** Room below the text for actions such as Download PDF and Print. */
+  actions?: ReactNode;
+}
+
+/** The last obituary step: the whole draft to read and change, the memorial, and Mark as ready. Its headings sit below the Review h2. */
+export function ObituaryReview({ draft, text, memorial, ready, onChange, onReadyChange, nextSection, onNext, actions }: Props) {
+  const id = useId();
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const memorialRef = useRef<HTMLTextAreaElement>(null);
+  const focusMemorial = useRef(false);
+  const focusText = useRef(false);
+  // The edited text removed by the last reset, kept so Undo can restore it.
+  const resetText = useRef('');
+  const [showResetUndo, setShowResetUndo] = useState(false);
+  const memorialBlank = memorial.trim() === '';
+  // On whenever a memorial is saved (also one synced from another member), or when the user switched it on and has not typed yet.
+  const [switchedOn, setSwitchedOn] = useState(false);
+  const memorialOn = !memorialBlank || switchedOn;
+  // The text removed by the last switch-off, kept so Undo can restore it.
+  const removedMemorial = useRef('');
+  const [showUndo, setShowUndo] = useState(false);
+  // Relies on onChange updating state synchronously (useSessions updateSection).
+  useEffect(() => {
+    if (focusMemorial.current) {
+      memorialRef.current?.focus();
+    }
+    focusMemorial.current = false;
+    if (focusText.current) {
+      textRef.current?.focus();
+    }
+    focusText.current = false;
+  });
+  const edited = text !== undefined;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="m-0">{copy.reviewIntro}</p>
+      <div className="gg-field">
+        <label htmlFor={`${id}-text`}>{copy.textLabel}</label>
+        <p id={`${id}-text-hint`}>{edited ? copy.textHintEdited : copy.textHint}</p>
+        <textarea
+          id={`${id}-text`}
+          ref={textRef}
+          aria-describedby={`${id}-text-hint`}
+          className="gg-input"
+          rows={10}
+          value={text ?? draft}
+          onChange={(e) => onChange({ obituaryText: e.target.value })}
+        />
+        {edited && (
+          <button
+            type="button"
+            className="gg-btn gg-btn-tertiary"
+            onClick={() => {
+              resetText.current = text ?? '';
+              setShowResetUndo(true);
+              // The button goes away on reset; focus moves after the re-render.
+              focusText.current = true;
+              onChange({ obituaryText: undefined });
+            }}
+          >
+            {copy.useDetails}
+          </button>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <span role="status">{showResetUndo && !edited ? copy.textReset : ''}</span>
+          {showResetUndo && !edited && (
+            <button
+              type="button"
+              className="gg-btn gg-btn-secondary"
+              onClick={() => {
+                setShowResetUndo(false);
+                focusText.current = true;
+                onChange({ obituaryText: resetText.current });
+              }}
+            >
+              {copy.undoTextReset}
+            </button>
+          )}
+        </div>
+      </div>
+      {/* Download PDF and Print go here (#1131). */}
+      {actions}
+      <div className="flex flex-col gap-3">
+        <h3 id={`${id}-memorial-heading`} className="m-0">{copy.memorialHeading}</h3>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={memorialOn}
+          className="flex min-h-11 items-center gap-3 self-start text-left"
+          onClick={() => {
+            if (memorialOn) {
+              // Off: the memorial is left out. Focus stays on this switch.
+              removedMemorial.current = memorial;
+              setShowUndo(removedMemorial.current.trim() !== '');
+              setSwitchedOn(false);
+              onChange({ obituaryMemorial: '' });
+              return;
+            }
+            setShowUndo(false);
+            setSwitchedOn(true);
+            focusMemorial.current = true;
+            if (memorialBlank) {
+              onChange({ obituaryMemorial: draftCopy.memorial });
+            }
+          }}
+        >
+          <span aria-hidden="true" className={`gg-switch ${memorialOn ? 'gg-switch-on' : ''}`}>
+            <span />
+          </span>
+          {copy.addMemorial}
+        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <span role="status">{showUndo ? copy.memorialRemoved : ''}</span>
+          {showUndo && (
+            <button
+              type="button"
+              className="gg-btn gg-btn-secondary"
+              onClick={() => {
+                setShowUndo(false);
+                setSwitchedOn(true);
+                focusMemorial.current = true;
+                onChange({ obituaryMemorial: removedMemorial.current });
+              }}
+            >
+              {copy.undoMemorialRemoved}
+            </button>
+          )}
+        </div>
+        {memorialOn && (
+          <div className="gg-field">
+            <label htmlFor={`${id}-memorial`}>{copy.memorialLabel}</label>
+            <p id={`${id}-memorial-hint`}>{copy.memorialHint}</p>
+            <textarea
+              id={`${id}-memorial`}
+              ref={memorialRef}
+              aria-describedby={`${id}-memorial-hint`}
+              className="gg-input"
+              rows={4}
+              maxLength={FLOW_DETAIL_MAX_LENGTH.obituaryMemorial}
+              value={memorial}
+              onChange={(e) => {
+                // Keep the box open while it is cleared; only the switch closes it.
+                setSwitchedOn(true);
+                onChange({ obituaryMemorial: e.target.value.trim() === '' ? '' : e.target.value });
+              }}
+            />
+          </div>
+        )}
+      </div>
+      <MarkReady
+        ready={ready}
+        onChange={onReadyChange}
+        nextSection={nextSection}
+        onNext={onNext}
+        phoneNudge="obituary"
+        nudgeHeadingLevel={3}
+      />
+    </div>
+  );
+}
