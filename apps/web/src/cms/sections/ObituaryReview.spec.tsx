@@ -148,4 +148,81 @@ describe('ObituaryReview', () => {
     const source = readFileSync(join(import.meta.dirname, 'ObituaryReview.tsx'), 'utf8');
     expect(findHardCodedCopy(source, 'cmsObituary')).toEqual([]);
   });
+
+  describe('text area height', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('sets its height from the content, with at least ten rows', () => {
+      vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockReturnValue(420);
+      setup();
+      expect(text().rows).toBe(10);
+      expect(text().style.height).toBe('420px');
+      expect(text().className).toContain('overflow-y-hidden');
+    });
+
+    it('keeps its height when the box is not rendered (hidden, not printed)', () => {
+      vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockReturnValue(0);
+      setup();
+      expect(text().style.height).toBe('');
+    });
+
+    it('puts the page scroll back after resizing', () => {
+      let scrollY = 500;
+      vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrollY);
+      // Resizing the box moves the page, as a collapsing box does in a browser.
+      vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLTextAreaElement) {
+        if (this.style.height === 'auto') {
+          scrollY = 0;
+        }
+        return 420;
+      });
+      const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+      setup();
+      expect(scrollTo).toHaveBeenCalledWith(window.scrollX, 500);
+    });
+
+    it('refits when the width changes and disconnects on unmount', () => {
+      let callback: () => void = () => undefined;
+      const disconnect = vi.fn();
+      class FakeObserver {
+        constructor(cb: () => void) {
+          callback = cb;
+        }
+        observe() {}
+        disconnect = disconnect;
+      }
+      vi.stubGlobal('ResizeObserver', FakeObserver);
+      let height = 300;
+      let width = 600;
+      vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockImplementation(() => height);
+      vi.spyOn(HTMLTextAreaElement.prototype, 'clientWidth', 'get').mockImplementation(() => width);
+      const { unmount } = render(
+        <ObituaryReview draft={DRAFT} text={undefined} memorial="" ready={false} onChange={() => undefined} onReadyChange={() => undefined} />,
+      );
+      const box = screen.getByLabelText('Obituary') as HTMLTextAreaElement;
+      expect(box.style.height).toBe('300px');
+      height = 500;
+      callback();
+      expect(box.style.height).toBe('300px');
+      width = 400;
+      callback();
+      expect(box.style.height).toBe('500px');
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+      vi.unstubAllGlobals();
+    });
+
+    it('grows when the text gets longer', async () => {
+      vi.spyOn(HTMLTextAreaElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLTextAreaElement) {
+        return this.value.length > 200 ? 900 : 300;
+      });
+      setup();
+      expect(text().style.height).toBe('300px');
+      await userEvent.click(text());
+      await userEvent.paste('x'.repeat(250));
+      expect(text().style.height).toBe('900px');
+    });
+  });
 });
