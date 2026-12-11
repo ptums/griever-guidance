@@ -60,6 +60,7 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
   );
   const review = (
     <ObituaryReview
+      personName={values.personName}
       draft={prefill}
       text={values.obituaryText}
       memorial={values.obituaryMemorial ?? ''}

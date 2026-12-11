@@ -13,6 +13,8 @@
     "reviewIntro",
     "downloadPdf",
     "print",
+    "pdfTitle",
+    "pdfTitleFallback",
     "pdfFailed",
     "groupNameHeading",
     "groupLifeHeading",
@@ -365,6 +367,12 @@
       "$ref": "#/$defs/text"
     },
     "print": {
+      "$ref": "#/$defs/text"
+    },
+    "pdfTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "pdfTitleFallback": {
       "$ref": "#/$defs/text"
     },
     "pdfFailed": {

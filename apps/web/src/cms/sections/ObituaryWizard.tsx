@@ -131,7 +131,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
         </div>
       </div>
       <section aria-labelledby={`${id}-step-heading`} className="flex flex-col gap-4">
-        <h2 id={`${id}-step-heading`} ref={headingRef} tabIndex={-1} className="m-0">
+        <h2 id={`${id}-step-heading`} ref={headingRef} tabIndex={-1} className={`m-0 ${last ? 'gg-print-hide' : ''}`}>
           {step.name}
         </h2>
         {body()}

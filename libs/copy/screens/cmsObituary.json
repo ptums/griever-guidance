@@ -86,5 +86,7 @@
   "reviewIntro": "Read the obituary below. You can change any of it.",
   "downloadPdf": "Download PDF",
   "print": "Print",
+  "pdfTitle": "Obituary for {name}",
+  "pdfTitleFallback": "Obituary",
   "pdfFailed": "We could not make the PDF. You can try again, or use Print."
 }

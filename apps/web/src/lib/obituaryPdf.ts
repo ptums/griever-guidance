@@ -1,4 +1,7 @@
 import type { jsPDF } from 'jspdf';
+import { screenCopy } from '@griever/copy';
+
+const copy = screenCopy('cmsObituary');
 
 export interface ObituaryPdfInput {
   personName: string;
@@ -32,13 +35,19 @@ export async function buildObituaryPdf({
   // Loaded here so jsPDF stays out of the main bundle.
   const { jsPDF: JsPdf } = await import('jspdf');
   const doc = new JsPdf({ unit: 'mm', format: 'letter' });
+  const title = personName.trim();
+  // The title and language let a screen reader and the PDF viewer name the file.
+  doc.setDocumentProperties({
+    title: title === '' ? copy.pdfTitleFallback : copy.pdfTitle.replace('{name}', title),
+  });
+  doc.setLanguage('en-US');
+  doc.viewerPreferences({ DisplayDocTitle: true });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const width = pageWidth - MARGIN * 2;
   const lineMm = BODY_SIZE * LINE_HEIGHT * POINT_TO_MM;
   let y = MARGIN;
 
-  const title = personName.trim();
   if (title !== '') {
     doc.setFont('times', 'bold');
     doc.setFontSize(TITLE_SIZE);

@@ -150,6 +150,33 @@ describe('ObituarySection', () => {
     print.mockRestore();
   });
 
+  it('Download gets the shown prefill when there is no saved obituary text', async () => {
+    download.mockReset();
+    download.mockResolvedValue(undefined);
+    setup(person);
+    const shown = text().value;
+    expect(shown).not.toBe('');
+    await userEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
+    expect(download).toHaveBeenCalledWith({ personName: 'Ann Lee', text: shown, memorial: '' });
+  });
+
+  it('Download gets the text the person typed', async () => {
+    download.mockReset();
+    download.mockResolvedValue(undefined);
+    setup(person);
+    await userEvent.clear(text());
+    await userEvent.type(text(), 'Ann loved to garden.');
+    await userEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
+    expect(download).toHaveBeenCalledWith({ personName: 'Ann Lee', text: 'Ann loved to garden.', memorial: '' });
+  });
+
+  it('prints the name as a heading, and hides the step heading from print', () => {
+    setup(person);
+    const printed = screen.getByTestId('obituary-print');
+    expect(printed.querySelector('h2')).toHaveTextContent('Ann Lee');
+    expect(screen.getByRole('heading', { level: 2, name: 'Review' })).toHaveClass('gg-print-hide');
+  });
+
   it('shows a calm status line when the PDF cannot be built', async () => {
     download.mockRejectedValue(new Error('boom'));
     setup(person);

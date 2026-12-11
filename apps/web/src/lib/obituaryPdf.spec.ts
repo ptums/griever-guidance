@@ -34,13 +34,29 @@ describe('buildObituaryPdf', () => {
   });
 
   it('leaves out a blank memorial', async () => {
-    const doc = await buildObituaryPdf({
+    const without = await buildObituaryPdf({ personName: 'Ann Lee', text: 'Short text.' });
+    const blank = await buildObituaryPdf({
       personName: 'Ann Lee',
       text: 'Short text.',
       memorial: '   ',
     });
-    expect(doc.getNumberOfPages()).toBe(1);
-    expect(doc.output()).not.toContain('Gifts');
+    // A blank memorial adds a gap and a block of spaces; neither may reach the page.
+    const page = (doc: Awaited<ReturnType<typeof buildObituaryPdf>>) =>
+      doc.output().slice(doc.output().indexOf('stream'), doc.output().indexOf('endstream'));
+    expect(page(blank)).toBe(page(without));
+  });
+
+  it('sets the title, the language and shows the title in the viewer', async () => {
+    const doc = await buildObituaryPdf({ personName: 'Ann Lee', text: 'Text.' });
+    const raw = doc.output();
+    expect(raw).toContain('/Title (Obituary for Ann Lee)');
+    expect(raw).toContain('/Lang (en-US)');
+    expect(raw).toContain('/DisplayDocTitle true');
+  });
+
+  it('uses a plain title when there is no name', async () => {
+    const doc = await buildObituaryPdf({ personName: '  ', text: 'Text.' });
+    expect(doc.output()).toContain('/Title (Obituary)');
   });
 
   it('adds pages for long text', async () => {
