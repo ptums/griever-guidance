@@ -2261,6 +2261,8 @@ function AppBody({
             />
           ) : cmsSection === 'service' ? (
             <ServiceSection
+              key={active.id}
+              personId={active.id}
               values={active}
               onChange={(patch) => sessions.updateSection(active.id, 'service', patch)}
               onReadyChange={readyChange('service')}

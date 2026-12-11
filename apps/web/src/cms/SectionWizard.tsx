@@ -76,8 +76,8 @@ function WizardInner({ steps, copy, personId, storageKeyPrefix, intro }: Props) 
     <div className="flex flex-col gap-6">
       {!last && intro}
       <div className="flex flex-col gap-2 gg-print-hide">
-        {/* The progressbar announces the same words, so this is hidden from screen readers. */}
-        <p aria-hidden="true" className="m-0">
+        {/* The step heading points at this line (aria-describedby), so the position is read when focus moves to it. */}
+        <p id={`${id}-step-label`} className="m-0">
           {label}
         </p>
         <div
@@ -93,7 +93,7 @@ function WizardInner({ steps, copy, personId, storageKeyPrefix, intro }: Props) 
         </div>
       </div>
       <section aria-labelledby={`${id}-step-heading`} className="flex flex-col gap-4">
-        <h2 id={`${id}-step-heading`} ref={headingRef} tabIndex={-1} className={`m-0 ${last ? 'gg-print-hide' : ''}`}>
+        <h2 id={`${id}-step-heading`} ref={headingRef} tabIndex={-1} aria-describedby={`${id}-step-label`} className={`m-0 ${last ? 'gg-print-hide' : ''}`}>
           {step.name}
         </h2>
         {step.body()}

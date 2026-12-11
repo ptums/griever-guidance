@@ -85,11 +85,11 @@ describe('SectionWizard', () => {
     await userEvent.click(next());
     expect(bar()).toHaveAttribute('aria-valuenow', '2');
     expect(bar()).toHaveAttribute('aria-valuetext', 'Step 2 of 4: Two');
-    // The visible line is hidden from screen readers: the progress bar is the one announcement.
+    // The visible line describes the step heading, so the position is spoken when focus moves there.
     const line = screen.getByText('Step 2 of 4: Two', { selector: 'p' });
     expect(line).toBeVisible();
-    expect(line).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.queryByText('Step 2 of 4: Two', { ignore: '[aria-hidden="true"]' })).toBeNull();
+    expect(line).not.toHaveAttribute('aria-hidden');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAccessibleDescription('Step 2 of 4: Two');
   });
 
   it('names the step section by its heading', () => {
