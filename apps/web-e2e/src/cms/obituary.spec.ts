@@ -53,44 +53,62 @@ async function pressBlockedMarkReady(page: Page) {
   await expect(page.getByRole('status').filter({ hasText: BLOCKED })).toHaveCount(1);
 }
 
-/** The obituary groups are accordion sections; only the name is open on load. Click the heading button to open one. */
-async function openSection(page: Page, name: string) {
-  const button = page.getByRole('button', { name, exact: true });
-  if ((await button.getAttribute('aria-expanded')) !== 'true') {
-    await button.click();
-  }
-  await expect(button).toHaveAttribute('aria-expanded', 'true');
-}
-
-const SECTIONS = [
+/** The steps in the order the wizard shows them. The text on screen reads "Step N of 8: name". */
+const STEPS = [
   "The person's name",
   'Their life',
   'Their family',
+  'Survived by',
+  'Preceded by',
   'Service and visitation',
   'Funeral home and place of worship',
-  'Survived by',
-  'Preceded in death by',
+  'Review',
 ];
 
-async function openAllSections(page: Page) {
-  for (const name of SECTIONS) {
-    await openSection(page, name);
+const stepText = (page: Page) => page.getByText(/^Step \d+ of \d+: /);
+
+const stepLabel = (name: string) => `Step ${STEPS.indexOf(name) + 1} of ${STEPS.length}: ${name}`;
+
+/** Goes to a named step with Next and Back, as a person does, and waits for the step text to name it. */
+async function goToStep(page: Page, name: string) {
+  const target = STEPS.indexOf(name) + 1;
+  for (let i = 0; i < STEPS.length; i++) {
+    const text = (await stepText(page).textContent()) ?? '';
+    const current = Number(/^Step (\d+) of/.exec(text)?.[1]);
+    if (current === target) {
+      break;
+    }
+    const button = current < target ? 'Next' : 'Back';
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await expect(stepText(page)).not.toHaveText(text);
   }
+  await expect(stepText(page)).toHaveText(stepLabel(name));
+}
+
+/** Runs a check on every step, so each step's fields are covered; ends on Review, where the Ready block is. */
+async function onEveryStep(page: Page, check: (step: string) => Promise<string[]>) {
+  const found: string[] = [];
+  for (const name of STEPS) {
+    await goToStep(page, name);
+    found.push(...(await check(name)).map((v) => `[${name}] ${v}`));
+  }
+  return found;
 }
 
 /** Fills the name, life and survivor fields, adds the memorial, and presses Mark as ready with placeholders left. */
 async function fillFieldsAndAddMemorial(page: Page) {
-  await openSection(page, 'Their life');
+  await goToStep(page, 'Their life');
   await page.getByLabel('Age (optional)').fill('87');
   await page.getByLabel('City where they lived (optional)').fill('Springfield');
   await page.getByLabel('State where they lived (optional)').fill('Illinois');
 
-  await openSection(page, 'Survived by');
+  await goToStep(page, 'Survived by');
   const survivors = page.getByRole('group', { name: 'Survived by', exact: true });
   await survivors.getByRole('button', { name: 'Add a person' }).click();
   await survivors.getByLabel('Name, person 1', { exact: true }).fill('John Hayes');
   await survivors.getByLabel('City, person 1', { exact: true }).fill('Austin');
 
+  await goToStep(page, 'Review');
   await memorialSwitch(page).click();
   await pressBlockedMarkReady(page);
 }
@@ -110,9 +128,11 @@ test.describe('Obituary section (WEB-6)', () => {
   test('fields fill the text, the memorial is added, and Ready is refused until no placeholder is left', async ({ page }) => {
     await openObituary(page);
 
-    // Nothing typed yet: the name from The person is in paragraph 1, the rest are placeholders.
+    // Nothing typed yet: the name from The person is in paragraph 1, the rest are placeholders. The text is on Review.
+    await goToStep(page, 'Review');
     await expect(obituary(page)).toHaveValue(/^Margaret Hayes, \[AGE\], of \[CITY\], \[STATE\], passed away on/);
 
+    await goToStep(page, "The person's name");
     // The name parts show The person's name split, with no button to press.
     await expect(page.getByLabel('Given name (optional)')).toHaveValue('Margaret');
     await expect(page.getByLabel('Middle name or nickname (optional)')).toHaveValue('');
@@ -120,20 +140,22 @@ test.describe('Obituary section (WEB-6)', () => {
     await expect(page.getByRole('button', { name: 'Use the name from The person' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Details from The person' })).toHaveCount(0);
 
-    await openSection(page, 'Their life');
+    await goToStep(page, 'Their life');
     await page.getByLabel('Age (optional)').fill('87');
     await page.getByLabel('City where they lived (optional)').fill('Springfield');
     await page.getByLabel('State where they lived (optional)').fill('Illinois');
+    await goToStep(page, 'Review');
     await expect(obituary(page)).toHaveValue(/^Margaret Hayes, 87, of Springfield, Illinois, passed away on/);
 
     // No survivor yet: paragraph 4 keeps its placeholder. One row changes it.
     await expect(obituary(page)).toHaveValue(/Margaret is survived by \[his\/her\] \[RELATION\], \[SURVIVOR NAME\] of \[SURVIVOR CITY\]\./);
-    await openSection(page, 'Survived by');
+    await goToStep(page, 'Survived by');
     const survivors = page.getByRole('group', { name: 'Survived by', exact: true });
     await survivors.getByRole('button', { name: 'Add a person' }).click();
     await expect(survivors.getByLabel('Name, person 1', { exact: true })).toBeFocused();
     await survivors.getByLabel('Name, person 1', { exact: true }).fill('John Hayes');
     await survivors.getByLabel('City, person 1', { exact: true }).fill('Austin');
+    await goToStep(page, 'Review');
     await expect(obituary(page)).toHaveValue(/Margaret is survived by \[his\/her\] spouse, John Hayes of Austin\./);
 
     // The memorial is its own box, switched on by request.
@@ -171,24 +193,22 @@ test.describe('Obituary section (WEB-6)', () => {
   test('no WCAG A/AA violations with the fields filled, the memorial open and the Ready message showing (contrast checked separately)', async ({ page }) => {
     await openObituary(page);
     await fillFieldsAndAddMemorial(page);
-    await openAllSections(page);
+    expect(await onEveryStep(page, () => violations(page))).toEqual([]);
     await expect(blockedLine(page)).toBeVisible();
-    expect(await violations(page)).toEqual([]);
   });
 
   test('text meets AA contrast with the Ready message showing', async ({ page }) => {
     await openObituary(page);
     await fillFieldsAndAddMemorial(page);
-    await openAllSections(page);
+    expect(await onEveryStep(page, () => violations(page, { contrastOnly: true }))).toEqual([]);
     await expect(blockedLine(page)).toBeVisible();
-    expect(await violations(page, { contrastOnly: true })).toEqual([]);
   });
 
   test('paired fields share a row at 1280px and nothing scrolls sideways at 375px', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openObituary(page);
-    await openSection(page, 'Their life');
-    // The panel slides in when it opens, so wait until both inputs have settled on the same row.
+    await goToStep(page, 'Their life');
+    // Wait until both inputs have settled on the same row.
     const rowGap = async () => {
       const age = await page.getByLabel('Age (optional)').boundingBox();
       const born = await page.getByLabel('Where they were born (optional)').boundingBox();
@@ -201,7 +221,7 @@ test.describe('Obituary section (WEB-6)', () => {
 
     // In Service and visitation, the date and time of the service share a row: the time sits
     // to the right of the date.
-    await openSection(page, 'Service and visitation');
+    await goToStep(page, 'Service and visitation');
     // Find the inputs by their own label inside the event's fieldset, as the unit tests do.
     const serviceGroup = page.locator('fieldset', {
       has: page.getByText('Funeral or memorial service', { exact: true }),
@@ -229,8 +249,32 @@ test.describe('Obituary section (WEB-6)', () => {
         return a && b ? b.y - a.y : null;
       })
       .toBeGreaterThan(0);
-    await openAllSections(page);
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(width).toBeLessThanOrEqual(375);
+    const widths = await onEveryStep(page, async () => {
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      return width <= 375 ? [] : [`scrollWidth ${width}`];
+    });
+    expect(widths).toEqual([]);
+  });
+
+  test('Next moves the step and the progress text, the step is kept when the obituary is left and reopened, and a step has no WCAG A/AA violations', async ({ page }) => {
+    await openObituary(page);
+    await expect(stepText(page)).toHaveText(stepLabel("The person's name"));
+    const bar = page.getByRole('progressbar', { name: 'Obituary steps' });
+    await expect(bar).toHaveAttribute('aria-valuenow', '1');
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(stepText(page)).toHaveText(stepLabel('Their life'));
+    await expect(bar).toHaveAttribute('aria-valuenow', '2');
+    await expect(page.getByRole('heading', { level: 2, name: 'Their life' })).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+
+    // Leave the obituary and come back: the same step is shown.
+    await page.getByRole('navigation').getByRole('link', { name: /^Overview/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+    await page.getByRole('navigation').getByRole('link', { name: /^Obituary/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Obituary' })).toBeVisible();
+    await expect(stepText(page)).toHaveText(stepLabel('Their life'));
+    await expect(bar).toHaveAttribute('aria-valuenow', '2');
   });
 });
