@@ -8,7 +8,8 @@ import { getLive } from '../read.js';
 import { createTables, doc, dropTables, rawPut, table, up } from '../testing/localTable.js';
 import { listMembers, removeMember } from './members.js';
 
-const clock = fixedClock('2026-10-24T12:00:00.000Z');
+// Far future: items get a ttl from this clock, and DynamoDB Local really deletes them once real time passes it (#1146).
+const clock = fixedClock('2099-10-24T12:00:00.000Z');
 const HOUR = 60 * 60 * 1000;
 const at = (offsetMs: number) => new Date(clock.now().getTime() + offsetMs).toISOString();
 const caller = (userId: string) => ({ userId, email: `${userId}@example.test`, emailVerified: true });
