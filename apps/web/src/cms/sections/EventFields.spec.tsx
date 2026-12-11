@@ -26,7 +26,7 @@ describe('EventFields', () => {
     setup();
     const group = screen.getByRole('group', { name: 'Reception' });
     expect(within(group).getByLabelText('Date', { selector: 'input' })).toBeInTheDocument();
-    expect(within(group).getByLabelText('Time')).toBeInTheDocument();
+    expect(within(group).getByLabelText('Time (HH:MM AM/PM)')).toBeInTheDocument();
     expect(within(group).getByLabelText('Place')).toBeInTheDocument();
   });
 
@@ -54,7 +54,7 @@ describe('EventFields', () => {
   it('names each field with the legend and its label', () => {
     setup({ placeLabel: 'Cemetery' });
     expect(screen.getByRole('textbox', { name: 'Reception Date' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Reception Time')).toBeInTheDocument();
+    expect(screen.getByLabelText('Reception Time (HH:MM AM/PM)')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Reception Cemetery' })).toBeInTheDocument();
   });
 
@@ -67,7 +67,7 @@ describe('EventFields', () => {
   it('shows the values it is given', () => {
     setup({ values: { receptionDate: 'May 29, 2026', receptionTime: '2:00 PM', receptionPlace: 'Hall' } });
     expect(screen.getByLabelText('Date', { selector: 'input' })).toHaveValue('May 29, 2026');
-    expect(screen.getByLabelText('Time')).toHaveValue('14:00');
+    expect(screen.getByLabelText('Time (HH:MM AM/PM)')).toHaveValue('14:00');
     expect(screen.getByLabelText('Place')).toHaveValue('Hall');
   });
 
@@ -78,7 +78,7 @@ describe('EventFields', () => {
     await userEvent.type(screen.getByLabelText('Date', { selector: 'input' }), '5');
     expect(onChange).toHaveBeenLastCalledWith({ receptionDate: '5' });
     onChange.mockClear();
-    const time = screen.getByLabelText('Time');
+    const time = screen.getByLabelText('Time (HH:MM AM/PM)');
     time.focus();
     await userEvent.keyboard('0230PM');
     expect(onChange).toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe('EventFields', () => {
     await userEvent.tab();
     expect(screen.getByRole('button', { name: 'Reception Date Choose date from calendar' })).toHaveFocus();
     await userEvent.tab();
-    expect(screen.getByLabelText('Time')).toHaveFocus();
+    expect(screen.getByLabelText('Time (HH:MM AM/PM)')).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByLabelText('Place')).toHaveFocus();
     await userEvent.tab();
@@ -125,7 +125,7 @@ describe('EventFields', () => {
     setup({ hideFields: true, lead: <input aria-label="Lead" />, extra: <input aria-label="Extra" /> });
     expect(screen.getByRole('group', { name: 'Reception' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Date', { selector: 'input' })).toBeNull();
-    expect(screen.queryByLabelText('Time')).toBeNull();
+    expect(screen.queryByLabelText('Time (HH:MM AM/PM)')).toBeNull();
     expect(screen.queryByLabelText('Place')).toBeNull();
     expect(screen.getByLabelText('Lead')).toBeInTheDocument();
     expect(screen.getByLabelText('Extra')).toBeInTheDocument();
