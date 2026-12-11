@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { screenCopy } from '@griever/copy';
 import { FLOW_DETAIL_MAX_LENGTH } from '@griever/shared';
 import type { SectionKey } from '@griever/shared';
@@ -6,6 +6,23 @@ import { MarkReady } from './MarkReady';
 
 const copy = screenCopy('cmsObituary');
 const draftCopy = screenCopy('obituaryDraft');
+
+/** Sets the height from the content. Does nothing while the box is not rendered, and keeps the page where it was. */
+function fitTextHeight(el: HTMLTextAreaElement) {
+  // Hidden or not printed: both sizes are 0, and a height of 0px would stay when it shows again.
+  if (el.clientHeight === 0 && el.scrollHeight === 0) {
+    return;
+  }
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  el.style.height = 'auto';
+  const border = el.offsetHeight - el.clientHeight;
+  el.style.height = `${el.scrollHeight + border}px`;
+  // Collapsing the box for a moment can move the page; put it back.
+  if (window.scrollY !== scrollY) {
+    window.scrollTo(scrollX, scrollY);
+  }
+}
 
 interface Props {
   /** Printed as the heading above the obituary. */
@@ -42,6 +59,43 @@ export function ObituaryReview({ personName, draft, text, memorial, ready, onCha
   // The text removed by the last switch-off, kept so Undo can restore it.
   const removedMemorial = useRef('');
   const [showUndo, setShowUndo] = useState(false);
+  const shownText = text ?? draft;
+  // Grow the box to its content so it never shows an inner scrollbar. rows={10} is the minimum:
+  // the height is reset first, so scrollHeight is never below ten rows.
+  useLayoutEffect(() => {
+    if (textRef.current) {
+      fitTextHeight(textRef.current);
+    }
+  }, [shownText]);
+  // A new width wraps the text differently, and a web font changes its metrics once loaded.
+  useEffect(() => {
+    const box = textRef.current;
+    if (!box) {
+      return undefined;
+    }
+    let lastWidth = box.clientWidth;
+    let stopped = false;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(() => {
+            // Setting the height also resizes the box; only a width change needs a refit.
+            if (box.clientWidth !== lastWidth) {
+              lastWidth = box.clientWidth;
+              fitTextHeight(box);
+            }
+          });
+    observer?.observe(box);
+    void document.fonts?.ready.then(() => {
+      if (!stopped) {
+        fitTextHeight(box);
+      }
+    });
+    return () => {
+      stopped = true;
+      observer?.disconnect();
+    };
+  }, []);
   // Relies on onChange updating state synchronously (useSessions updateSection).
   useEffect(() => {
     if (focusMemorial.current) {
@@ -65,9 +119,9 @@ export function ObituaryReview({ personName, draft, text, memorial, ready, onCha
           id={`${id}-text`}
           ref={textRef}
           aria-describedby={`${id}-text-hint`}
-          className="gg-input"
+          className="gg-input resize-none overflow-y-hidden"
           rows={10}
-          value={text ?? draft}
+          value={shownText}
           onChange={(e) => onChange({ obituaryText: e.target.value })}
         />
         {edited && (
