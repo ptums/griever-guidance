@@ -17,7 +17,6 @@ const names = {
   overview: shell.navOverview,
   sections: shell.navLandmark,
   checklist: checklist.panelTitle,
-  checklistButton: checklist.phoneButton,
   account: shell.navAccount,
 };
 

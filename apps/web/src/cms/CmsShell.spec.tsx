@@ -27,7 +27,7 @@ describe('CmsShell people view', () => {
       </CmsShell>,
     );
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(within(screen.getByRole('navigation')).getAllByRole('button')).toHaveLength(7);
+    expect(within(screen.getByRole('navigation')).getAllByRole('button')).toHaveLength(8);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Your account' }));
     expect(onAccount).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
@@ -78,6 +78,7 @@ describe('CmsShell', () => {
     ['overview', 'Overview'],
     ['person', 'The person'],
     ['service', 'Service'],
+    ['need', "What you'll need"],
     ['account', 'Your account'],
   ])('renders one h1 matching the section %s', (section, title) => {
     setup(section);
@@ -91,6 +92,11 @@ describe('CmsShell', () => {
     expect(screen.getByText(/Saved in this browser as you type/)).toBeInTheDocument();
     cleanup();
     setup('account');
+    expect(screen.queryByText(/Saved in this browser as you type/)).not.toBeInTheDocument();
+  });
+
+  it('shows no save line on What you\'ll need (ticks are saved on the record, not typed)', () => {
+    setup('need');
     expect(screen.queryByText(/Saved in this browser as you type/)).not.toBeInTheDocument();
   });
 

@@ -13,11 +13,20 @@ function setup(props: Partial<Parameters<typeof SideNav>[0]> = {}) {
 }
 
 describe('SideNav', () => {
-  it('lists the 7 items in order, with Overview first, Who you\'ve lost before the account, and no The person link, inside the Sections nav', () => {
+  it('lists the 8 items in order, with Overview first, What you\'ll need right after Who you\'ve lost, then the account, and no The person link, inside the Sections nav', () => {
     setup();
     const nav = screen.getByRole('navigation', { name: /^Sections/ });
     const names = within(nav).getAllByRole('listitem').map((li) => li.textContent?.trim());
-    expect(names).toEqual(['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", 'Your account']);
+    expect(names).toEqual(['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", "What you'll need", 'Your account']);
+  });
+
+  it('opens What you\'ll need with its own key, and marks it as the current page when it is', async () => {
+    const { onSelect } = setup({ section: 'need' });
+    const item = screen.getByRole('button', { name: "What you'll need" });
+    expect(item).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: "Who you've lost" })).not.toHaveAttribute('aria-current');
+    await userEvent.setup().click(item);
+    expect(onSelect).toHaveBeenCalledWith<[CmsNavKey]>('need');
   });
 
   it('has a Who you\'ve lost item and no item named Your people', () => {
@@ -42,7 +51,7 @@ describe('SideNav', () => {
     expect(screen.queryByText('Margaret Hale')).toBeNull();
   });
 
-  it('makes every section and the two ends a button', () => {
+  it('makes every section and the three ends a button', () => {
     setup();
     const nav = screen.getByRole('navigation', { name: /^Sections/ });
     expect(within(nav).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual([
@@ -52,6 +61,7 @@ describe('SideNav', () => {
       'Obituary',
       'Thank-yous',
       "Who you've lost",
+      "What you'll need",
       'Your account',
     ]);
   });
@@ -171,6 +181,7 @@ describe('SideNav', () => {
       'Obituary',
       'Thank-yous',
       "Who you've lost",
+      "What you'll need",
       'Your account',
     ]);
     await userEvent.setup().click(screen.getByRole('button', { name: /^Obituary/ }));
@@ -204,6 +215,7 @@ describe('SideNav', () => {
         '/people/abc/service',
         '/people/abc/obituary',
         '/people/abc/thanks',
+        '/people/abc/need',
       ]);
       expect(nav.getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(["Who you've lost", 'Your account']);
       expect(nav.getByRole('link', { name: /^Service/ })).toHaveAttribute('aria-current', 'page');

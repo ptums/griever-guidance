@@ -6,6 +6,7 @@
   "required": [
     "navOverview",
     "navPeople",
+    "navNeed",
     "navPerson",
     "navAnnouncement",
     "navService",
@@ -82,6 +83,9 @@
       "$ref": "#/$defs/text"
     },
     "navPeople": {
+      "$ref": "#/$defs/text"
+    },
+    "navNeed": {
       "$ref": "#/$defs/text"
     },
     "navPerson": {
