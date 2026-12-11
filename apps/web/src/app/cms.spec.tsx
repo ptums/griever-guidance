@@ -89,6 +89,13 @@ async function expectPeople() {
 }
 
 /** Loading with one saved person lands on their Overview (#448). */
+/** Presses Next in the obituary wizard until the step with this heading shows. */
+async function nextToStep(user: ReturnType<typeof userEvent.setup>, name: string) {
+  while (screen.queryByRole('heading', { level: 2, name }) === null) {
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+  }
+}
+
 async function openMargaret() {
   seed(person('s1', 'Margaret Hayes', '2026-10-10T00:00:00.000Z'));
   renderApp(<App />);
@@ -233,7 +240,7 @@ describe('editor on (#395)', () => {
     const nav = within(screen.getByRole('navigation', { name: /^Sections/ }));
     await user.click(nav.getByRole('link', { name: /^Obituary/ }));
     await screen.findByRole('heading', { level: 1, name: 'Obituary' });
-    await user.click(screen.getByRole('button', { name: "Funeral home and place of worship" }));
+    await nextToStep(user, 'Funeral home and place of worship');
     await user.type(screen.getByLabelText('Cemetery'), 'Oak Hill');
     expect(stored()[0]).toMatchObject({ burialPlace: 'Oak Hill' });
     expect(stored()[0].sectionStatus?.['service']).toBe('in_progress');
@@ -248,10 +255,11 @@ describe('editor on (#395)', () => {
     const nav = within(screen.getByRole('navigation', { name: /^Sections/ }));
     await user.click(nav.getByRole('link', { name: /^Obituary/ }));
     await screen.findByRole('heading', { level: 1, name: 'Obituary' });
-    await user.click(screen.getByRole('button', { name: 'Service and visitation' }));
+    await nextToStep(user, 'Service and visitation');
     fireEvent.change(screen.getByLabelText('Funeral or memorial service Time'), { target: { value: '14:00' } });
     expect(stored()[0]).toMatchObject({ serviceTime: '2:00 PM' });
     expect(stored()[0].sectionStatus?.['service']).toBe('in_progress');
+    await nextToStep(user, 'Review');
     expect((screen.getByLabelText('Obituary') as HTMLTextAreaElement).value).toContain('2:00 PM');
     await user.click(nav.getByRole('link', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
@@ -268,7 +276,7 @@ describe('editor on (#395)', () => {
     await user.type(screen.getByLabelText('Cemetery'), 'Elm Rest');
     await user.click(nav.getByRole('link', { name: /^Obituary/ }));
     await screen.findByRole('heading', { level: 1, name: 'Obituary' });
-    await user.click(screen.getByRole('button', { name: 'Funeral home and place of worship' }));
+    await nextToStep(user, 'Funeral home and place of worship');
     expect(screen.getByLabelText('Cemetery')).toHaveValue('Elm Rest');
   });
 

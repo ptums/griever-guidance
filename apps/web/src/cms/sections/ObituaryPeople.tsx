@@ -43,10 +43,12 @@ interface Props {
   /** The list as text (JSON, or ''). */
   value: string;
   onChange: (text: string) => void;
+  /** Set: no accordion. The caller shows the heading (a wizard step), and the list is always open. */
+  bare?: boolean;
 }
 
 /** One list of people with a name, a city and a relationship. Controlled; stores nothing itself. */
-export function ObituaryPeople({ heading, relations, value, onChange }: Props) {
+export function ObituaryPeople({ heading, relations, value, onChange, bare = false }: Props) {
   const id = useId();
   const nextKey = useRef(0);
   const nameRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -128,18 +130,11 @@ export function ObituaryPeople({ heading, relations, value, onChange }: Props) {
 
   const atLimit = rows.length >= OBITUARY_PEOPLE_MAX_ROWS;
 
-  return (
-    <AccordionSection
-      title={heading}
-      level={2}
-      headingId={`${id}-heading`}
-      open={open}
-      panelId={`${id}-panel`}
-      onToggle={() => setOpen((before) => !before)}
-    >
+  const list = (
       <div
         role="group"
-        aria-labelledby={`${id}-heading`}
+        aria-labelledby={bare ? undefined : `${id}-heading`}
+        aria-label={bare ? heading : undefined}
         className="flex flex-col gap-4 min-w-0"
       >
         {rows.map((row, index) => {
@@ -227,6 +222,22 @@ export function ObituaryPeople({ heading, relations, value, onChange }: Props) {
           </button>
         )}
       </div>
+  );
+
+  if (bare) {
+    return list;
+  }
+
+  return (
+    <AccordionSection
+      title={heading}
+      level={2}
+      headingId={`${id}-heading`}
+      open={open}
+      panelId={`${id}-panel`}
+      onToggle={() => setOpen((before) => !before)}
+    >
+      {list}
     </AccordionSection>
   );
 }

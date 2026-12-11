@@ -71,5 +71,17 @@
   "peopleLimit": "This list holds up to 40 people.",
   "removePersonUnnamed": "Remove person {n}",
   "personRemoved": "{name} removed.",
-  "personRemovedUnnamed": "Person {n} removed."
+  "personRemovedUnnamed": "Person {n} removed.",
+  "stepOf": "Step {n} of {total}: {name}",
+  "progressLabel": "Obituary steps",
+  "stepNameName": "The person's name",
+  "stepLife": "Their life",
+  "stepFamily": "Their family",
+  "stepSurvivedBy": "Survived by",
+  "stepPrecededBy": "Preceded by",
+  "stepEvents": "Service and visitation",
+  "stepService": "Funeral home and place of worship",
+  "stepReview": "Review",
+  "stepBack": "Back",
+  "stepNext": "Next"
 }

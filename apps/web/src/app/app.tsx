@@ -2298,6 +2298,7 @@ function AppBody({
           ) : cmsSection === 'obituary' ? (
             <ObituarySection
               key={active.id}
+              personId={active.id}
               values={active}
               onChange={(patch) => sessions.updateSection(active.id, 'obituary', patch)}
               onServiceChange={(patch) => sessions.updateSection(active.id, 'service', patch)}

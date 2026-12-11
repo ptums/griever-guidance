@@ -314,3 +314,13 @@ describe('ObituaryPeople', () => {
     expect(findHardCodedCopy(source, 'cmsObituary')).toEqual([]);
   });
 });
+
+describe('ObituaryPeople bare', () => {
+  it('shows the list open, named by its heading, with no accordion button', () => {
+    render(<ObituaryPeople bare heading="Survived by" relations={SURVIVOR_RELATIONS} value="" onChange={() => undefined} />);
+    expect(screen.getByRole('group', { name: 'Survived by' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add a person' })).toBeVisible();
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(document.querySelector('[aria-expanded]')).toBeNull();
+  });
+});

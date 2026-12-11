@@ -76,7 +76,19 @@
     "peopleLimit",
     "removePersonUnnamed",
     "personRemoved",
-    "personRemovedUnnamed"
+    "personRemovedUnnamed",
+    "stepOf",
+    "progressLabel",
+    "stepNameName",
+    "stepLife",
+    "stepFamily",
+    "stepSurvivedBy",
+    "stepPrecededBy",
+    "stepEvents",
+    "stepService",
+    "stepReview",
+    "stepBack",
+    "stepNext"
   ],
   "properties": {
     "intro": {
@@ -297,6 +309,54 @@
     },
     "personRemovedUnnamed": {
       "$ref": "#/$defs/text"
+    },
+    "stepOf": {
+      "type": "string",
+      "minLength": 1
+    },
+    "progressLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepNameName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepLife": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepFamily": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepSurvivedBy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepPrecededBy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepEvents": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepService": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepReview": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepBack": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepNext": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "$defs": {
