@@ -1,6 +1,6 @@
 name: data-access stress
 
-# Manual repeat runs of the data-access tests against DynamoDB Local, to find flaky tests (#1146).
+# Repeat runs of the data-access tests against DynamoDB Local, to find flaky tests (#1146).
 # Same setup as the aws-local job in ci.yml. Nx cache is off and each run is a fresh vitest process,
 # so every run uses new random tables. The loop does not stop at the first failure: it counts them.
 
@@ -11,13 +11,18 @@ on:
         description: How many times to run the data-access tests
         type: number
         default: 20
+  # Also on PRs that change data-access, so a flaky DynamoDB Local test is caught before it reaches main.
+  pull_request:
+    paths:
+      - 'libs/data-access/**'
+      - '.github/workflows/data-access-stress.yml'
 
 permissions:
   contents: read
 
 jobs:
   data-access-stress:
-    name: data-access x${{ inputs.runs }} (DynamoDB Local)
+    name: data-access x${{ inputs.runs || 20 }} (DynamoDB Local)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     services:
@@ -41,7 +46,7 @@ jobs:
 
       - name: Run data-access repeatedly
         env:
-          RUNS: ${{ inputs.runs }}
+          RUNS: ${{ inputs.runs || 20 }}
         run: |
           failures=0
           for i in $(seq 1 "$RUNS"); do
