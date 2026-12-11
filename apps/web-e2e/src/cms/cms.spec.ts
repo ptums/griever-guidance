@@ -154,9 +154,11 @@ test('a typed name reaches the Overview, and "Private burial" keeps the Burial g
   await expect(page.getByText('Margaret Hayes', { exact: true }).first()).toBeVisible();
 });
 
-test('Ready leads on: The person ready, Next opens Announcement with its h1; no axe violations after Ready', async ({ page }) => {
+test('Ready leads on: The person has no Mark as ready; Service ready, Next opens Announcement with its h1; no axe violations after Ready (#1128)', async ({ page }) => {
   await startPerson(page);
   await page.getByLabel('Their name').fill('Margaret Hayes');
+  await expect(page.getByRole('button', { name: 'Mark as ready' })).toHaveCount(0);
+  await openSection(page, 'Service', 'Service');
   await page.getByRole('button', { name: 'Mark as ready' }).click();
   const next = page.getByRole('button', { name: 'Next: Announcement' });
   await expect(next).toBeVisible();
