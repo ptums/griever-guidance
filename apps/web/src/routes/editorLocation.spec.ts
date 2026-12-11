@@ -39,12 +39,16 @@ describe('pathForSpot', () => {
   it('builds the person paths', () => {
     expect(pathForSpot({ flowId: FLOW, section: 'overview', item: null })).toBe(`/people/${FLOW}`);
     expect(pathForSpot({ flowId: FLOW, section: 'thanks', item: null })).toBe(`/people/${FLOW}/thanks`);
+    expect(pathForSpot({ flowId: FLOW, section: 'need', item: null })).toBe(`/people/${FLOW}/need`);
     expect(pathForSpot({ flowId: FLOW, section: 'overview', item: 'officiant' })).toBe(`/people/${FLOW}/guide/officiant`);
   });
 
   it('builds the /start paths', () => {
     expect(pathForSpot({ flowId: null, section: 'overview', item: null })).toBe('/start');
     expect(pathForSpot({ flowId: null, section: 'announcement', item: null })).toBe('/start/announcement');
+    expect(pathForSpot({ flowId: null, section: 'need', item: null })).toBe('/start/need');
+    expect(spotFromPath('/start/need')).toEqual({ flowId: null, section: 'need', item: null });
+    expect(spotFromPath(`/people/${FLOW}/need`)).toEqual({ flowId: FLOW, section: 'need', item: null });
     expect(pathForSpot({ flowId: null, section: 'overview', item: 'custody' })).toBe('/start/guide/custody');
   });
 

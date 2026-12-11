@@ -113,12 +113,12 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-/** One banner, one nav, one main and one side panel: the standard layout (#584). */
+/** One banner, one nav and one main, and no side panel: the two-column layout (#584, #1132). */
 function expectOneEditorLayout() {
   expect(screen.getAllByRole('banner')).toHaveLength(1);
   expect(screen.getAllByRole('navigation', { name: /^Sections/ })).toHaveLength(1);
   expect(screen.getAllByRole('main')).toHaveLength(1);
-  expect(screen.getAllByRole('complementary')).toHaveLength(1);
+  expect(screen.queryAllByRole('complementary')).toHaveLength(0);
 }
 
 describe('editor on (#395)', () => {
@@ -505,14 +505,18 @@ describe('editor on, signed in (#395)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What should we call you?' })).not.toBeInTheDocument();
     expectOneEditorLayout();
-    expect(within(screen.getByRole('complementary')).getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();
+    // With nobody saved, What you'll need is a link to its preview page.
+    await user.click(screen.getByRole('link', { name: "What you'll need" }));
+    expect(await screen.findByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
+    expectOneEditorLayout();
+    expect(within(screen.getByRole('main')).getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();
     await user.click(peopleNav());
     expect(await screen.findByRole('heading', { level: 1, name: "Who you've lost" })).toBeInTheDocument();
     expectOneEditorLayout();
-    expect(within(screen.getByRole('complementary')).getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();
+    expect(screen.queryByText('Your ticks are kept once you start with someone.')).not.toBeInTheDocument();
   });
 
-  it('Your account with a person shows the checklist panel and the nav', async () => {
+  it('Your account with a person shows two columns, and What you\'ll need opens their checklist', async () => {
     signedInAs('owner');
     const user = userEvent.setup();
     seed(person('s1', 'Margaret Hayes', '2026-10-10T00:00:00.000Z'));
@@ -521,11 +525,14 @@ describe('editor on, signed in (#395)', () => {
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await screen.findByRole('heading', { level: 1, name: 'Account' });
     expectOneEditorLayout();
-    expect(within(screen.getByRole('complementary')).getByRole('heading', { name: "What you'll need" })).toBeInTheDocument();
-    expect(within(screen.getByRole('complementary')).queryByText('Your ticks are kept once you start with someone.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: "What you'll need" }));
+    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+    expectOneEditorLayout();
+    expect(within(screen.getByRole('main')).getAllByRole('button', { name: /pronouncement/i })[0]).toBeInTheDocument();
+    expect(screen.queryByText('Your ticks are kept once you start with someone.')).not.toBeInTheDocument();
   });
 
-  it('with two people: a panel item on Your account opens that person at the item, and Back returns to Your account', async () => {
+  it('with two people: an item on What you\'ll need, reached from Your account, opens that person at the item, and Back returns to What you\'ll need', async () => {
     signedInAs('owner');
     const user = userEvent.setup();
     seed(person('s1', 'Margaret Hayes', '2026-10-10T00:00:00.000Z'), person('s2', 'Thomas Hale', '2026-10-01T00:00:00.000Z'));
@@ -535,7 +542,9 @@ describe('editor on, signed in (#395)', () => {
     await screen.findByRole('heading', { level: 1, name: "Who you've lost" });
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await screen.findByRole('heading', { level: 1, name: 'Account' });
-    const panel = within(screen.getByRole('complementary'));
+    await user.click(screen.getByRole('link', { name: "What you'll need" }));
+    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+    const panel = within(screen.getByRole('main'));
     const item = panel.getAllByRole('button', { name: /pronouncement/i })[0];
     await user.click(item);
     const h1 = await screen.findByRole('heading', { level: 1 });
@@ -543,7 +552,7 @@ describe('editor on, signed in (#395)', () => {
     expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
     expect(screen.queryByText('Thomas Hale')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Account' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
   });
 
   it('Sign out works from inside the editor', async () => {

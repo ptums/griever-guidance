@@ -311,8 +311,8 @@ describe('landing with the editor on (#448)', () => {
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "Who you've lost" }));
     await h1(PEOPLE);
     const nav = screen.getByRole('navigation', { name: /^Sections/ });
-    // Every item is a link (each has a URL): the five pages, Who you've lost and Your account.
-    expect(within(nav).getAllByRole('link')).toHaveLength(7);
+    // Every item is a link (each has a URL): the five pages, Who you've lost, What you'll need and Your account.
+    expect(within(nav).getAllByRole('link')).toHaveLength(8);
     expect(Array.from(nav.querySelectorAll('a, button')).map((b) => b.textContent?.trim())).toEqual([
       'Overview',
       'Announcement',
@@ -320,6 +320,7 @@ describe('landing with the editor on (#448)', () => {
       'Obituary',
       'Thank-yous',
       "Who you've lost",
+      "What you'll need",
       'Your account',
     ]);
     expect(within(nav).getByRole('link', { name: PEOPLE })).toHaveAttribute('aria-current', 'page');
@@ -342,12 +343,16 @@ describe('landing with the editor on (#448)', () => {
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "Who you've lost" }));
     await h1(PEOPLE);
     const nav = screen.getByRole('navigation', { name: /^Sections/ });
-    expect(nav.querySelectorAll('a, button')).toHaveLength(7);
+    expect(nav.querySelectorAll('a, button')).toHaveLength(8);
     expect(within(nav).getByRole('link', { name: PEOPLE })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'Overview' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
-    const aside = screen.getByRole('complementary', { name: "What you'll need" });
-    expect(aside.querySelector('[data-checklist-item]')).not.toBeNull();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    // What you'll need is the next item after Who you've lost, and opens the most recent person's checklist.
+    await user.click(within(nav).getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
+    expect(screen.getByRole('main').querySelector('[data-checklist-item]')).not.toBeNull();
   });
 
   it('a section chosen from Who you\'ve lost opens that person there', async () => {
@@ -382,7 +387,7 @@ describe('landing with the editor on (#448)', () => {
     expect(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: PEOPLE })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('a checklist item opened from the Who you\'ve lost panel shows the item and names the newest person', async () => {
+  it('a checklist item opened from What you\'ll need shows the item and names the newest person', async () => {
     const user = userEvent.setup();
     seed(
       person('s1', 'Older Person', '2026-10-01T00:00:00.000Z'),
@@ -392,10 +397,12 @@ describe('landing with the editor on (#448)', () => {
     await h1('Overview');
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "Who you've lost" }));
     await h1(PEOPLE);
-    const opener = document.querySelector<HTMLElement>('aside [data-checklist-item]');
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    const opener = document.querySelector<HTMLElement>('main [data-checklist-item]');
     expect(opener).not.toBeNull();
     await user.click(opener as HTMLElement);
-    await waitFor(() => expect(document.querySelector('h1')?.textContent).not.toBe(PEOPLE));
+    await waitFor(() => expect(document.querySelector('h1')?.textContent).not.toBe("What you'll need"));
     expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
   });
 
@@ -741,7 +748,7 @@ describe('navigation (#566)', () => {
     });
     expect(await h1(itemTitle)).toBeInTheDocument();
   });
-  it('an item opened from the panel on Your account does not make a later item return there (#584)', async () => {
+  it('an item opened from What you\'ll need after Your account does not make a later item return to Your account (#584)', async () => {
     signedInAs('owner');
     seed(person('s1', 'Margaret Hayes', '2026-10-10T00:00:00.000Z'));
     const user = userEvent.setup();
@@ -754,15 +761,17 @@ describe('navigation (#566)', () => {
     const titleX = document.querySelector('h1')?.textContent ?? '';
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await h1('Account');
-    const panelItems = Array.from(document.querySelectorAll<HTMLElement>('aside [data-checklist-item]'));
+    await user.click(screen.getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    const panelItems = Array.from(document.querySelectorAll<HTMLElement>('main [data-checklist-item]'));
     const itemY = panelItems.find((node) => node.getAttribute('data-checklist-item') !== itemX);
     expect(itemY).toBeDefined();
     await user.click(itemY as HTMLElement);
     await waitFor(() => expect(document.querySelector('h1')?.textContent).not.toBe('Account'));
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: /^Overview/ }));
     await h1('Overview');
-    // Browser Back: Overview, the panel item Y, Your account, then item X.
-    for (const expected of [() => document.querySelector('h1')?.textContent !== 'Overview', () => document.querySelector('h1')?.textContent === 'Account', () => document.querySelector('h1')?.textContent === titleX]) {
+    // Browser Back: Overview, the item Y, What you'll need, Your account, then item X.
+    for (const expected of [() => document.querySelector('h1')?.textContent !== 'Overview', () => document.querySelector('h1')?.textContent === "What you'll need", () => document.querySelector('h1')?.textContent === 'Account', () => document.querySelector('h1')?.textContent === titleX]) {
       act(() => {
         window.history.back();
       });
@@ -915,17 +924,20 @@ describe('Who you\'ve lost and Your account paths: review fixes (#850)', () => {
     push.mockRestore();
   });
 
-  it('an item opened from Who you\'ve lost, then a reload: closing it still goes Back to Who you\'ve lost', async () => {
+  it('an item opened from What you\'ll need, then a reload: closing it still goes Back to What you\'ll need', async () => {
     seedTwo();
     const user = userEvent.setup();
     const first = renderApp(<App />, { path: '/people' });
     await h1("Who you've lost");
-    await user.click(within(screen.getByRole('complementary', { name: "What you'll need" })).getByRole('button', { name: 'Get a legal pronouncement of death' }));
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    const needPath = window.location.pathname;
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Get a legal pronouncement of death' }));
     await h1('Get a legal pronouncement of death');
     first.unmount();
     renderApp(<App />, { path: window.location.pathname });
     await user.click(await screen.findByRole('button', { name: 'Back' }));
-    await h1("Who you've lost");
-    expect(window.location.pathname).toBe('/people');
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(needPath);
   });
 });

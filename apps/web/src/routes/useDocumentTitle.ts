@@ -17,6 +17,7 @@ const SECTION_TITLES: Record<Section, string> = {
   service: titles.service,
   obituary: titles.obituary,
   thanks: titles.thanks,
+  need: titles.need,
 };
 
 /** The title for a path, or the page-not-found title when the path is not in the table. */

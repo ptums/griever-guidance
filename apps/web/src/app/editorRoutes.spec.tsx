@@ -5,6 +5,8 @@
  */
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { screenCopy } from '@griever/copy';
+import { CHECKLIST_PHASES } from '@griever/shared';
 import { renderApp } from '../test/renderApp';
 
 const mocks = vi.hoisted(() => ({ cms: true }));
@@ -117,6 +119,7 @@ describe('editor URLs (#849)', () => {
       `/people/${FLOW}/obituary`,
       `/people/${FLOW}/thanks`,
       '/people',
+      `/people/${FLOW}/need`,
       '/account',
     ]);
     expect(hrefs.join(' ')).not.toMatch(/s-local-1|Margaret/);
@@ -274,37 +277,56 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     window.localStorage.clear();
   });
 
+  /** The checklist page: What you'll need is a page in the main column (#1132). */
   function panel() {
-    return within(screen.getByRole('complementary', { name: "What you'll need" }));
+    return within(screen.getByRole('main'));
   }
 
-  it('open an item from Service, close it: back on Service, focus on the item that opened it', async () => {
+  it('open an item from What you\'ll need, close it: back on the page, focus on the item that opened it', async () => {
     seed();
     const user = userEvent.setup();
-    renderApp(<App />, { path: `/people/${FLOW}/service` });
-    await h1('Service');
+    renderApp(<App />, { path: `/people/${FLOW}/need` });
+    await h1("What you'll need");
     const opener = panel().getByRole('button', { name: ITEM });
     await user.click(opener);
     await h1(ITEM);
     expect(window.location.pathname).toBe(`/people/${FLOW}/guide/pronouncement`);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1('Service');
-    expect(window.location.pathname).toBe(`/people/${FLOW}/service`);
-    await waitFor(() => expect(opener).toHaveFocus());
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
+    // The page remounts after the item, so the opener is found again by its name.
+    await waitFor(() => expect(panel().getByRole('button', { name: ITEM })).toHaveFocus());
     await act(async () => {});
-    expect(opener).toHaveFocus();
+    expect(panel().getByRole('button', { name: ITEM })).toHaveFocus();
+  });
+
+  it('an item in a phase the person opened: Back reopens that phase, and focus is on the item row', async () => {
+    seed();
+    const user = userEvent.setup();
+    renderApp(<App />, { path: `/people/${FLOW}/need` });
+    await h1("What you'll need");
+    // The current phase is the first; open the second, which is closed on load.
+    const laterId = CHECKLIST_PHASES[1].itemIds[0];
+    const laterName = screenCopy('cmsChecklist').items[laterId];
+    expect(panel().queryByRole('button', { name: laterName })).toBeNull();
+    await user.click(panel().getByRole('button', { name: screenCopy('cmsChecklist').phases[CHECKLIST_PHASES[1].key] }));
+    await user.click(panel().getByRole('button', { name: laterName }));
+    await h1(laterName);
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await h1("What you'll need");
+    await waitFor(() => expect(panel().getByRole('button', { name: laterName })).toHaveFocus());
   });
 
   it('the browser Back button closes the item the same way, and Forward opens it again', async () => {
     seed();
     const user = userEvent.setup();
-    renderApp(<App />, { path: `/people/${FLOW}/service` });
-    await h1('Service');
+    renderApp(<App />, { path: `/people/${FLOW}/need` });
+    await h1("What you'll need");
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     act(() => window.history.back());
-    await h1('Service');
-    expect(window.location.pathname).toBe(`/people/${FLOW}/service`);
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
     act(() => window.history.forward());
     await h1(ITEM);
     expect(window.location.pathname).toBe(`/people/${FLOW}/guide/pronouncement`);
@@ -322,49 +344,49 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     expect(window.history.length).toBe(before);
   });
 
-  it('item A, then item B, then Back, then Back: one Back leaves the items, the next ends where it began, focus on A (#856)', async () => {
+  it('item A, Back, item B, Back: each Back ends on the page, focus on the item that was opened last (#856)', async () => {
     seed();
     const user = userEvent.setup();
-    renderApp(<App />, { path: `/people/${FLOW}/service` });
-    await h1('Service');
-    const rows = Array.from(document.querySelectorAll<HTMLElement>('aside [data-checklist-item]'));
+    renderApp(<App />, { path: `/people/${FLOW}/need` });
+    await h1("What you'll need");
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('main [data-checklist-item]'));
     const [first, second] = rows;
-    expect(first.getAttribute('data-checklist-item')).not.toBe(second.getAttribute('data-checklist-item'));
     const firstId = first.getAttribute('data-checklist-item');
+    const secondId = second.getAttribute('data-checklist-item');
+    expect(firstId).not.toBe(secondId);
     await user.click(first);
-    await screen.findByRole('heading', { level: 1, name: /\S/ });
-    const secondRow = document.querySelector<HTMLElement>(`aside [data-checklist-item="${second.getAttribute('data-checklist-item')}"]`);
-    await user.click(secondRow as HTMLElement);
-    await waitFor(() => expect(window.location.pathname).toBe(`/people/${FLOW}/guide/${second.getAttribute('data-checklist-item')}`));
-    // The second item took the first one's entry: one Back leaves both.
+    await waitFor(() => expect(window.location.pathname).toBe(`/people/${FLOW}/guide/${firstId}`));
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1('Service');
-    expect(window.location.pathname).toBe(`/people/${FLOW}/service`);
-    // Focus goes to the row of the FIRST item, which is still on the page.
-    const firstNow = document.querySelector<HTMLElement>(`aside [data-checklist-item="${firstId}"]`);
-    await waitFor(() => expect(firstNow).toHaveFocus());
-    await act(async () => {});
-    expect(firstNow).toHaveFocus();
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
+    const secondNow = document.querySelector<HTMLElement>(`main [data-checklist-item="${secondId}"]`);
+    await user.click(secondNow as HTMLElement);
+    await waitFor(() => expect(window.location.pathname).toBe(`/people/${FLOW}/guide/${secondId}`));
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
+    const secondBack = document.querySelector<HTMLElement>(`main [data-checklist-item="${secondId}"]`);
+    await waitFor(() => expect(secondBack).toHaveFocus());
   });
 
   it('an item entry that carries our marker (a reload) still closes Back to the page before it', async () => {
     seed();
     const user = userEvent.setup();
-    window.history.replaceState(null, '', `/people/${FLOW}/service`);
+    window.history.replaceState(null, '', `/people/${FLOW}/need`);
     // React Router's own state shape on an entry: `usr` is our state, `key` the entry key, `idx` its position.
     window.history.pushState({ usr: { openedHere: true }, key: 'reloaded', idx: 1 }, '', `/people/${FLOW}/guide/pronouncement`);
     renderApp(<App />, { path: `/people/${FLOW}/guide/pronouncement` });
     await h1(ITEM);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1('Service');
-    expect(window.location.pathname).toBe(`/people/${FLOW}/service`);
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
   });
 
   it('a second tap on Back before the page has changed does not go Back again', async () => {
     seed();
     const user = userEvent.setup();
-    renderApp(<App />, { path: `/people/${FLOW}/service` });
-    await h1('Service');
+    renderApp(<App />, { path: `/people/${FLOW}/need` });
+    await h1("What you'll need");
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     // A slow commit: the history move is held, so the location is still the item's at the second tap.
@@ -380,32 +402,37 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     }
   });
 
-  it('nobody saved: an item opened from Who you\'ve lost closes back to Who you\'ve lost at its own address', async () => {
+  it('nobody saved: an item opened from What you\'ll need closes back to it, at its own address', async () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/start' });
     await h1('Overview');
-    await user.click(nav().getByRole('link', { name: "Who you've lost" }));
-    await h1("Who you've lost");
+    // With nobody saved, What you'll need is a link to /start/need.
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
     const before = window.location.pathname;
+    expect(before).toBe('/start/need');
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     expect(window.location.pathname).toBe('/start/guide/pronouncement');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("Who you've lost");
+    await h1("What you'll need");
     expect(window.location.pathname).toBe(before);
   });
 
-  it('nobody saved: an item opened from Your account closes back to Your account at its own address', async () => {
+  it('nobody saved: What you\'ll need opened from Your account shows the preview, and an item closes back to it', async () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/start' });
     await h1('Overview');
     await user.click(nav().getByRole('link', { name: 'Your account' }));
     await h1('Account');
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    expect(screen.getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();
     const before = window.location.pathname;
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1('Account');
+    await h1("What you'll need");
     expect(window.location.pathname).toBe(before);
   });
 
@@ -433,20 +460,20 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     expect(window.location.pathname).toBe('/start/service');
   });
 
-  it('an item opened from the empty Service page closes back to it, focus on the item', async () => {
+  it('an item opened from the empty What you\'ll need page closes back to it, focus on the item', async () => {
     const user = userEvent.setup();
-    renderApp(<App />, { path: '/start/service' });
-    await h1('Service');
+    renderApp(<App />, { path: '/start/need' });
+    await h1("What you'll need");
     const opener = panel().getByRole('button', { name: ITEM });
     await user.click(opener);
     await h1(ITEM);
     expect(window.location.pathname).toBe('/start/guide/pronouncement');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1('Service');
-    expect(window.location.pathname).toBe('/start/service');
-    await waitFor(() => expect(opener).toHaveFocus());
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe('/start/need');
+    await waitFor(() => expect(screen.getByRole('button', { name: ITEM })).toHaveFocus());
     await act(async () => {});
-    expect(opener).toHaveFocus();
+    expect(screen.getByRole('button', { name: ITEM })).toHaveFocus();
   });
 
   it('an empty page once someone exists is replaced by that person, with no extra entry (#566)', async () => {
@@ -533,31 +560,37 @@ describe('Who you\'ve lost and Your account have URLs (#850)', () => {
     expect(window.location.pathname).toBe('/start/service');
   });
 
-  it('an item opened from the panel on Your account closes back to Account, focus on the item', async () => {
+  it('What you\'ll need opened from Your account shows that person\'s page, and an item closes back to it, focus on the item', async () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/account' });
     await h1('Account');
-    const opener = within(screen.getByRole('complementary', { name: "What you'll need" })).getByRole('button', { name: ITEM });
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
+    const opener = screen.getByRole('button', { name: ITEM });
     await user.click(opener);
     await h1(ITEM);
     expect(window.location.pathname).toBe(`/people/${FLOW}/guide/pronouncement`);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1('Account');
-    expect(window.location.pathname).toBe('/account');
-    await waitFor(() => expect(opener).toHaveFocus());
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
+    await waitFor(() => expect(screen.getByRole('button', { name: ITEM })).toHaveFocus());
   });
 
-  it('an item opened from the preview panel on Who you\'ve lost closes back to Who you\'ve lost (nobody saved)', async () => {
+  it('the preview page from Who you\'ve lost with nobody saved: an item closes back to the preview page', async () => {
     window.localStorage.clear();
     const user = userEvent.setup();
     renderApp(<App />, { path: '/people' });
     await h1("Who you've lost");
-    await user.click(within(screen.getByRole('complementary', { name: "What you'll need" })).getByRole('button', { name: ITEM }));
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe('/start/need');
+    await user.click(screen.getByRole('button', { name: ITEM }));
     await h1(ITEM);
     expect(window.location.pathname).toBe('/start/guide/pronouncement');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("Who you've lost");
-    expect(window.location.pathname).toBe('/people');
+    await h1("What you'll need");
+    expect(window.location.pathname).toBe('/start/need');
   });
 
   it('an item opened by a link, then closed, goes to the Overview rather than leaving the app', async () => {
