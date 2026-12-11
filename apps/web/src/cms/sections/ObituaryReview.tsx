@@ -29,6 +29,10 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
   const textRef = useRef<HTMLTextAreaElement>(null);
   const memorialRef = useRef<HTMLTextAreaElement>(null);
   const focusMemorial = useRef(false);
+  const focusText = useRef(false);
+  // The edited text removed by the last reset, kept so Undo can restore it.
+  const resetText = useRef('');
+  const [showResetUndo, setShowResetUndo] = useState(false);
   const memorialBlank = memorial.trim() === '';
   // On whenever a memorial is saved (also one synced from another member), or when the user switched it on and has not typed yet.
   const [switchedOn, setSwitchedOn] = useState(false);
@@ -42,6 +46,10 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
       memorialRef.current?.focus();
     }
     focusMemorial.current = false;
+    if (focusText.current) {
+      textRef.current?.focus();
+    }
+    focusText.current = false;
   });
   const edited = text !== undefined;
 
@@ -65,18 +73,36 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
             type="button"
             className="gg-btn gg-btn-tertiary"
             onClick={() => {
+              resetText.current = text ?? '';
+              setShowResetUndo(true);
+              // The button goes away on reset; focus moves after the re-render.
+              focusText.current = true;
               onChange({ obituaryText: undefined });
-              // The button goes away on reset, so keep focus on the text.
-              textRef.current?.focus();
             }}
           >
             {copy.useDetails}
           </button>
         )}
+        <div className="flex flex-wrap items-center gap-3">
+          <span role="status">{showResetUndo && !edited ? copy.textReset : ''}</span>
+          {showResetUndo && !edited && (
+            <button
+              type="button"
+              className="gg-btn gg-btn-secondary"
+              onClick={() => {
+                setShowResetUndo(false);
+                focusText.current = true;
+                onChange({ obituaryText: resetText.current });
+              }}
+            >
+              {copy.undoTextReset}
+            </button>
+          )}
+        </div>
       </div>
       {/* Download PDF and Print go here (#1131). */}
       {actions}
-      <section aria-labelledby={`${id}-memorial-heading`} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <h3 id={`${id}-memorial-heading`} className="m-0">{copy.memorialHeading}</h3>
         <button
           type="button"
@@ -105,23 +131,21 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
           </span>
           {copy.addMemorial}
         </button>
-        <div role="status" className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span role="status">{showUndo ? copy.memorialRemoved : ''}</span>
           {showUndo && (
-            <>
-              <span>{copy.memorialRemoved}</span>
-              <button
-                type="button"
-                className="gg-btn gg-btn-secondary"
-                onClick={() => {
-                  setShowUndo(false);
-                  setSwitchedOn(true);
-                  focusMemorial.current = true;
-                  onChange({ obituaryMemorial: removedMemorial.current });
-                }}
-              >
-                {copy.undoMemorialRemoved}
-              </button>
-            </>
+            <button
+              type="button"
+              className="gg-btn gg-btn-secondary"
+              onClick={() => {
+                setShowUndo(false);
+                setSwitchedOn(true);
+                focusMemorial.current = true;
+                onChange({ obituaryMemorial: removedMemorial.current });
+              }}
+            >
+              {copy.undoMemorialRemoved}
+            </button>
           )}
         </div>
         {memorialOn && (
@@ -144,7 +168,7 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
             />
           </div>
         )}
-      </section>
+      </div>
       <MarkReady
         ready={ready}
         onChange={onReadyChange}

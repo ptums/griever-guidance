@@ -62,6 +62,8 @@
   "addMemorial": "Add Memorial",
   "memorialRemoved": "Memorial removed.",
   "undoMemorialRemoved": "Undo",
+  "textReset": "The obituary text now uses the details.",
+  "undoTextReset": "Undo",
   "memorialLabel": "Memorial",
   "memorialHint": "Replace the placeholder text with the memorial details.",
   "personRowField": "{field}, person {n}",

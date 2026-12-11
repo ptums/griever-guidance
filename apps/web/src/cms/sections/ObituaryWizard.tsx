@@ -40,10 +40,12 @@ interface Props {
   onPersonChange: (patch: PersonSharedPatch) => void;
   /** What the Review step shows. */
   review: ReactNode;
+  /** Shown above the progress on every step except Review. */
+  intro?: ReactNode;
 }
 
 /** The obituary fields one step at a time. Every field saves as typed through the same props as before; only the step is kept here. */
-export function ObituaryWizard({ personId, values, onChange, onServiceChange, onPersonChange, review }: Props) {
+export function ObituaryWizard({ personId, values, onChange, onServiceChange, onPersonChange, review, intro }: Props) {
   const id = useId();
   const [index, setIndex] = useState(() => readObituaryStep(personId, STEP_KEYS));
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -110,6 +112,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
 
   return (
     <div className="flex flex-col gap-6">
+      {!last && intro}
       <div className="flex flex-col gap-2">
         {/* The progressbar announces the same words, so this is hidden from screen readers. */}
         <p aria-hidden="true" className="m-0">

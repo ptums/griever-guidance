@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { useState } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { findHardCodedCopy, screenCopy } from '@griever/copy';
 import { ObituaryReview } from './ObituaryReview';
@@ -75,6 +75,21 @@ describe('ObituaryReview', () => {
     expect(screen.queryByRole('button', { name: 'Use the details' })).toBeNull();
   });
 
+  it('Use the details shows a calm status, and Undo outside it restores the edited text and focuses the text', async () => {
+    const { patches } = setup({ text: 'Our words.' });
+    await userEvent.click(screen.getByRole('button', { name: 'Use the details' }));
+    expect(text()).toHaveFocus();
+    const status = screen.getByText('The obituary text now uses the details.');
+    expect(status).toHaveAttribute('role', 'status');
+    const undo = screen.getByRole('button', { name: 'Undo' });
+    expect(status).not.toContainElement(undo);
+    await userEvent.click(undo);
+    expect(patches.at(-1)).toEqual({ obituaryText: 'Our words.' });
+    expect(text().value).toBe('Our words.');
+    expect(text()).toHaveFocus();
+    expect(screen.queryByText('The obituary text now uses the details.')).toBeNull();
+  });
+
   it('memorial on saves the template and focuses the box; off clears it; Undo restores it', async () => {
     const { patches } = setup();
     expect(screen.queryByLabelText('Memorial')).toBeNull();
@@ -88,8 +103,11 @@ describe('ObituaryReview', () => {
     expect(patches.at(-1)).toEqual({ obituaryMemorial: '' });
     expect(screen.queryByLabelText('Memorial')).toBeNull();
     expect(memorialSwitch()).toHaveFocus();
-    expect(within(screen.getByRole('region', { name: 'Memorial (optional)' })).getByRole('status')).toHaveTextContent('Memorial removed.');
-    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    const removed = screen.getByText('Memorial removed.');
+    expect(removed).toHaveAttribute('role', 'status');
+    const undo = screen.getByRole('button', { name: 'Undo' });
+    expect(removed).not.toContainElement(undo);
+    await userEvent.click(undo);
     expect(patches.at(-1)).toEqual({ obituaryMemorial: typed });
     expect(screen.getByLabelText('Memorial')).toHaveValue(typed);
   });

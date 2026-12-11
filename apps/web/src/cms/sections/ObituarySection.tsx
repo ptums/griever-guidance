@@ -71,7 +71,6 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
   );
   return (
     <div className="flex flex-col gap-6">
-      <p>{copy.intro}</p>
       <ObituaryWizard
         personId={personId}
         values={values}
@@ -79,6 +78,7 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
         onServiceChange={onServiceChange}
         onPersonChange={onPersonChange}
         review={review}
+        intro={<p className="m-0">{copy.intro}</p>}
       />
     </div>
   );

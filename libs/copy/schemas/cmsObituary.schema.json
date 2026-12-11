@@ -68,6 +68,8 @@
     "addMemorial",
     "memorialRemoved",
     "undoMemorialRemoved",
+    "textReset",
+    "undoTextReset",
     "memorialLabel",
     "memorialHint",
     "personRowField",
@@ -276,6 +278,12 @@
       "$ref": "#/$defs/text"
     },
     "undoMemorialRemoved": {
+      "$ref": "#/$defs/text"
+    },
+    "textReset": {
+      "$ref": "#/$defs/text"
+    },
+    "undoTextReset": {
       "$ref": "#/$defs/text"
     },
     "memorialLabel": {

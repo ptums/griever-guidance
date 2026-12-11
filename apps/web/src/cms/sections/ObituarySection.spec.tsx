@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { useState } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FLOW_DETAIL_MAX_LENGTH } from '@griever/shared';
 import { findHardCodedCopy, screenCopy } from '@griever/copy';
@@ -142,6 +142,14 @@ describe('ObituarySection', () => {
     for (let i = 0; i < order.length - 1; i += 1) {
       expect(order[i].compareDocumentPosition(order[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+  });
+
+  it('shows the section intro on the field steps and hides it on Review', async () => {
+    setup(person, "The person's name");
+    expect(screen.getByText(/We start the obituary from the details below/)).toBeInTheDocument();
+    await goTo('Review');
+    expect(screen.queryByText(/We start the obituary from the details below/)).toBeNull();
+    expect(screen.getByText(/Read the obituary below/)).toBeInTheDocument();
   });
 
   it('shows one step at a time, with no accordion buttons, and no text before Review', async () => {
@@ -392,7 +400,8 @@ describe('ObituarySection memorial', () => {
     const { rerender } = render(<ObituarySection personId="p1" values={base} {...props} />);
     toReview();
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByRole('region', { name: 'Memorial (optional)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Memorial (optional)' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Memorial (optional)' })).toBeNull();
     rerender(<ObituarySection personId="p1" values={{ ...base, obituaryMemorial: prefill }} {...props} />);
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByLabelText('Memorial')).toHaveValue(prefill);
@@ -401,7 +410,7 @@ describe('ObituarySection memorial', () => {
   it('off with text shows Memorial removed and Undo, which restores the text, turns on and focuses the box', async () => {
     const { patches } = setup({ ...person, obituaryMemorial: 'Gifts to the library.' });
     await userEvent.click(memorialSwitch());
-    expect(within(screen.getByRole('region', { name: 'Memorial (optional)' })).getByRole('status')).toHaveTextContent('Memorial removed.');
+    expect(screen.getByText('Memorial removed.')).toHaveAttribute('role', 'status');
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(patches.at(-1)).toEqual({ obituaryMemorial: 'Gifts to the library.' });
     expect(memorialSwitch()).toHaveAttribute('aria-checked', 'true');
