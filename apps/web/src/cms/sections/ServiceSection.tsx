@@ -1,5 +1,4 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
-import { Plus } from '@phosphor-icons/react/Plus';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { screenCopy } from '@griever/copy';
 import {
   defaultServiceEventsMessage,
@@ -11,8 +10,31 @@ import {
 import { ANY_PLACE_TYPES, BURIAL_PLACE_TYPES, SERVICE_PLACE_TYPES } from '../../lib/places/placesClient';
 import { EventFields } from './EventFields';
 import { MarkReady } from './MarkReady';
+import { SectionWizard, type WizardStep } from '../SectionWizard';
 
 const copy = screenCopy('cmsService');
+
+/** The step is kept under this key prefix, per person on this device. */
+const STORAGE_PREFIX = 'gg.serviceStep.v1';
+
+const WIZARD_COPY = {
+  stepOf: copy.stepOf,
+  back: copy.stepBack,
+  next: copy.stepNext,
+  progressLabel: copy.progressLabel,
+};
+
+type StepKey = 'visitation' | 'funeral' | 'burial' | 'reception' | 'notes' | 'review';
+
+/** In the order the family goes through them. Review is last. */
+const STEPS: { key: StepKey; name: string }[] = [
+  { key: 'visitation', name: copy.stepVisitation },
+  { key: 'funeral', name: copy.stepFuneral },
+  { key: 'burial', name: copy.stepBurial },
+  { key: 'reception', name: copy.stepReception },
+  { key: 'notes', name: copy.stepNotes },
+  { key: 'review', name: copy.stepReview },
+];
 
 type ServiceValues = Partial<
   Pick<SessionDetails, 'personName' | 'serviceDate' | 'obituaryUrl' | 'dateOfPassing'> &
@@ -24,6 +46,8 @@ type ServiceValues = Partial<
 export type ServicePatch = Partial<Omit<ServiceValues, 'sectionStatus' | 'personName' | 'obituaryUrl' | 'dateOfPassing'>>;
 
 interface Props {
+  /** Who the service is for. The wizard keeps its step per person on this device. */
+  personId: string;
   values: ServiceValues;
   /** Gets only the field that changed. There is no Save button; the editor saves as you go. */
   onChange: (patch: ServicePatch) => void;
@@ -74,10 +98,8 @@ function GroupText({
 const sameAs = (serviceValue: string | undefined, label: string, use: (v: string) => void) =>
   serviceValue ? { label, onUse: () => use(serviceValue) } : undefined;
 
-const hasText = (...vs: (string | boolean | undefined)[]) => vs.some((v) => v === true || (typeof v === 'string' && v !== ''));
-
-/** Service events, notes and the message. The message follows the details until the family edits it. */
-export function ServiceSection({ values, onChange, onReadyChange, nextSection, onNext }: Props) {
+/** Service events, notes and the message, one step at a time. The message follows the details until the family edits it. */
+export function ServiceSection({ personId, values, onChange, onReadyChange, nextSection, onNext }: Props) {
   const id = useId();
   const prefill = defaultServiceEventsMessage({
     personName: values.personName ?? '',
@@ -100,7 +122,6 @@ export function ServiceSection({ values, onChange, onReadyChange, nextSection, o
   });
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const changeRef = useRef<HTMLButtonElement>(null);
-  const previewRef = useRef<HTMLElement>(null);
   // The textarea only shows while the family changes the words; otherwise the preview does.
   const [editing, setEditing] = useState(false);
   // Each request bumps the counter, so focus moves even when `editing` does not change.
@@ -114,191 +135,130 @@ export function ServiceSection({ values, onChange, onReadyChange, nextSection, o
     }
   }, [focusRequest]);
   const edited = values.serviceMessage !== undefined;
-  // A group with data opens on its own; one the family opened stays open.
-  const [opened, setOpened] = useState({ visitation: false, burial: false, reception: false });
-  const withData = {
-    visitation: hasText(values.visitationDate, values.visitationTime, values.visitationPlace),
-    burial: hasText(values.burialDate, values.burialTime, values.burialPlace, values.burialPrivate),
-    reception: hasText(values.receptionDate, values.receptionTime, values.receptionPlace),
-  };
-  // Remember data-opened groups too, so clearing a field never closes the group under the cursor.
-  const open = {
-    visitation: opened.visitation || withData.visitation,
-    burial: opened.burial || withData.burial,
-    reception: opened.reception || withData.reception,
-  };
-  if (
-    (withData.visitation && !opened.visitation) ||
-    (withData.burial && !opened.burial) ||
-    (withData.reception && !opened.reception)
-  ) {
-    setOpened(open);
-  }
-  // Focus goes to the fieldset of the group just opened (named by its legend), not an input, so the
-  // phone keyboard does not open. The Add chip is gone by then.
-  const focusGroup = useRef<keyof typeof opened | null>(null);
-  const panelsRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (focusGroup.current) {
-      panelsRef.current?.querySelector<HTMLElement>(`[data-group="${focusGroup.current}"] fieldset`)?.focus();
-      focusGroup.current = null;
-    }
-  }, [opened]);
-  // One way: a chip opens its group and never closes it, so nothing the family typed is hidden.
-  const openGroup = (g: keyof typeof opened) => {
-    focusGroup.current = g;
-    setOpened((o) => ({ ...o, [g]: true }));
-  };
-  const chips = [
-    { key: 'visitation', label: copy.addVisitation },
-    { key: 'burial', label: copy.addBurial },
-    { key: 'reception', label: copy.addReception },
-  ] as const;
-  const closed = chips.filter((c) => !open[c.key]);
   const panel = 'gg-panel gg-enter';
   const messageText = (values.serviceMessage ?? prefill).trim();
-  const previewId = `${id}-preview`;
   const hintId = `${id}-message-hint`;
-  const seeMessage = (e: MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    const smooth =
-      typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-    previewRef.current?.scrollIntoView?.({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    previewRef.current?.focus({ preventScroll: true });
-  };
   const useDetails = () => {
     onChange({ serviceMessage: undefined });
     requestFocus('change');
     setEditing(false);
   };
 
-  return (
-    <div className="flex flex-col gap-6">
-      <p>{copy.intro}</p>
-      <a href={`#${previewId}`} className="gg-btn gg-btn-secondary md:hidden self-start" onClick={seeMessage}>
-        {copy.seeMessage}
-      </a>
-      <div className="gg-panel">
-        <EventFields
-          legend={copy.eventFuneral}
-          keys={{ date: 'serviceDate', time: 'serviceTime', place: 'servicePlace' }}
-          values={values}
-          onChange={onChange}
-          dateOfPassing={values.dateOfPassing}
-          placeTypes={SERVICE_PLACE_TYPES}
-          addressKey="serviceAddress"
-          extra={(legendId) => (
-            <>
-              <GroupText
-                id={`${id}-type`}
-                legendId={legendId}
-                label={copy.typeLabel}
-                placeholder={copy.typePlaceholder}
-                value={values.serviceType}
-                onChange={(serviceType) => onChange({ serviceType })}
-              />
-              <GroupText
-                id={`${id}-address`}
-                legendId={legendId}
-                label={copy.addressLabel}
-                autoComplete="street-address"
-                value={values.serviceAddress}
-                onChange={(serviceAddress) => onChange({ serviceAddress })}
-              />
-              <GroupText
-                id={`${id}-officiant`}
-                legendId={legendId}
-                label={copy.eventOfficiant}
-                value={values.serviceOfficiant}
-                onChange={(serviceOfficiant) => onChange({ serviceOfficiant })}
-              />
-            </>
-          )}
-        />
-      </div>
-      {closed.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <p className="gg-hint">{copy.alsoHaving}</p>
-          <div className="flex flex-wrap gap-2">
-            {closed.map((c) => (
-              <button key={c.key} type="button" className="gg-chip min-h-[44px] text-v2-link" onClick={() => openGroup(c.key)}>
-                <Plus aria-hidden="true" weight="bold" size={16} data-testid="add-icon" />
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </div>
+  const funeral = (
+    <EventFields
+      legend={copy.eventFuneral}
+      legendHidden
+      keys={{ date: 'serviceDate', time: 'serviceTime', place: 'servicePlace' }}
+      values={values}
+      onChange={onChange}
+      dateOfPassing={values.dateOfPassing}
+      placeTypes={SERVICE_PLACE_TYPES}
+      addressKey="serviceAddress"
+      extra={(legendId) => (
+        <>
+          <GroupText
+            id={`${id}-type`}
+            legendId={legendId}
+            label={copy.typeLabel}
+            placeholder={copy.typePlaceholder}
+            value={values.serviceType}
+            onChange={(serviceType) => onChange({ serviceType })}
+          />
+          <GroupText
+            id={`${id}-address`}
+            legendId={legendId}
+            label={copy.addressLabel}
+            autoComplete="street-address"
+            value={values.serviceAddress}
+            onChange={(serviceAddress) => onChange({ serviceAddress })}
+          />
+          <GroupText
+            id={`${id}-officiant`}
+            legendId={legendId}
+            label={copy.eventOfficiant}
+            value={values.serviceOfficiant}
+            onChange={(serviceOfficiant) => onChange({ serviceOfficiant })}
+          />
+        </>
       )}
-      <div ref={panelsRef} className="flex flex-col gap-6">
-        {open.visitation && (
-          <div className={panel} data-group="visitation">
-            <EventFields
-              legend={copy.eventVisitation}
-              keys={{ date: 'visitationDate', time: 'visitationTime', place: 'visitationPlace' }}
-              values={values}
-              onChange={onChange}
-              dateOfPassing={values.dateOfPassing}
-              placeTypes={ANY_PLACE_TYPES}
-              dateSuggestion={sameAs(values.serviceDate, copy.sameDay, (visitationDate) => onChange({ visitationDate }))}
-              placeSuggestion={sameAs(values.servicePlace, copy.samePlace, (visitationPlace) => onChange({ visitationPlace }))}
-            />
-          </div>
-        )}
-        {open.burial && (
-          <div className={panel} data-group="burial">
-            <EventFields
-              legend={copy.eventBurial}
-              keys={{ date: 'burialDate', time: 'burialTime', place: 'burialPlace' }}
-              values={values}
-              onChange={onChange}
-              dateOfPassing={values.dateOfPassing}
-              placeLabel={copy.eventCemetery}
-              placeTypes={BURIAL_PLACE_TYPES}
-              dateSuggestion={sameAs(values.serviceDate, copy.sameDay, (burialDate) => onChange({ burialDate }))}
-              hideFields={values.burialPrivate === true}
-              lead={
-                <label className="flex items-center gap-3 min-h-[44px] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="h-5 w-5 m-0"
-                    checked={values.burialPrivate === true}
-                    onChange={(e) => onChange({ burialPrivate: e.target.checked })}
-                  />
-                  {copy.eventPrivateFamily}
-                </label>
-              }
-            />
-          </div>
-        )}
-        {open.reception && (
-          <div className={panel} data-group="reception">
-            <EventFields
-              legend={copy.eventReception}
-              keys={{ date: 'receptionDate', time: 'receptionTime', place: 'receptionPlace' }}
-              values={values}
-              onChange={onChange}
-              dateOfPassing={values.dateOfPassing}
-              placeTypes={ANY_PLACE_TYPES}
-              dateSuggestion={sameAs(values.serviceDate, copy.sameDay, (receptionDate) => onChange({ receptionDate }))}
-              placeSuggestion={sameAs(values.servicePlace, copy.samePlace, (receptionPlace) => onChange({ receptionPlace }))}
-            />
-          </div>
-        )}
-      </div>
-      <div className="gg-field">
-        <label htmlFor={`${id}-notes`}>{copy.notesLabel}</label>
-        <textarea
-          id={`${id}-notes`}
-          className="gg-input"
-          rows={3}
-          value={values.serviceNotes ?? ''}
-          onChange={(e) => onChange({ serviceNotes: e.target.value })}
-        />
-      </div>
-      <section id={previewId} ref={previewRef} tabIndex={-1} aria-labelledby={`${id}-preview-title`} className="gg-panel flex flex-col gap-3 scroll-mt-4">
-        <h2 id={`${id}-preview-title`} className="text-base font-semibold">
+    />
+  );
+
+  // The suggestions read the funeral service's values, which are saved, so they work from any step.
+  const visitation = (
+    <EventFields
+      legend={copy.eventVisitation}
+      legendHidden
+      keys={{ date: 'visitationDate', time: 'visitationTime', place: 'visitationPlace' }}
+      values={values}
+      onChange={onChange}
+      dateOfPassing={values.dateOfPassing}
+      placeTypes={ANY_PLACE_TYPES}
+      dateSuggestion={sameAs(values.serviceDate, copy.sameDay, (visitationDate) => onChange({ visitationDate }))}
+      placeSuggestion={sameAs(values.servicePlace, copy.samePlace, (visitationPlace) => onChange({ visitationPlace }))}
+    />
+  );
+
+  const burial = (
+    <EventFields
+      legend={copy.eventBurial}
+      legendHidden
+      keys={{ date: 'burialDate', time: 'burialTime', place: 'burialPlace' }}
+      values={values}
+      onChange={onChange}
+      dateOfPassing={values.dateOfPassing}
+      placeLabel={copy.eventCemetery}
+      placeTypes={BURIAL_PLACE_TYPES}
+      dateSuggestion={sameAs(values.serviceDate, copy.sameDay, (burialDate) => onChange({ burialDate }))}
+      hideFields={values.burialPrivate === true}
+      lead={
+        <label className="flex items-center gap-3 min-h-[44px] cursor-pointer">
+          <input
+            type="checkbox"
+            className="h-5 w-5 m-0"
+            checked={values.burialPrivate === true}
+            onChange={(e) => onChange({ burialPrivate: e.target.checked })}
+          />
+          {copy.eventPrivateFamily}
+        </label>
+      }
+    />
+  );
+
+  const reception = (
+    <EventFields
+      legend={copy.eventReception}
+      legendHidden
+      keys={{ date: 'receptionDate', time: 'receptionTime', place: 'receptionPlace' }}
+      values={values}
+      onChange={onChange}
+      dateOfPassing={values.dateOfPassing}
+      placeTypes={ANY_PLACE_TYPES}
+      dateSuggestion={sameAs(values.serviceDate, copy.sameDay, (receptionDate) => onChange({ receptionDate }))}
+      placeSuggestion={sameAs(values.servicePlace, copy.samePlace, (receptionPlace) => onChange({ receptionPlace }))}
+    />
+  );
+
+  const notes = (
+    <div className="gg-field">
+      <label htmlFor={`${id}-notes`}>{copy.notesLabel}</label>
+      <textarea
+        id={`${id}-notes`}
+        className="gg-input"
+        rows={3}
+        value={values.serviceNotes ?? ''}
+        onChange={(e) => onChange({ serviceNotes: e.target.value })}
+      />
+    </div>
+  );
+
+  // Level 3 headings sit under the step's level 2 heading.
+  const review = (
+    <>
+      <section aria-labelledby={`${id}-preview-title`} className="gg-panel flex flex-col gap-3">
+        <h3 id={`${id}-preview-title`} className="text-base font-semibold m-0">
           {copy.previewTitle}
-        </h2>
+        </h3>
         {editing ? (
           <div className="gg-field">
             <label htmlFor={`${id}-message`}>{copy.messageLabel}</label>
@@ -359,7 +319,28 @@ export function ServiceSection({ values, onChange, onReadyChange, nextSection, o
         nextSection={nextSection}
         onNext={onNext}
         phoneNudge="service"
+        nudgeHeadingLevel={3}
       />
-    </div>
+    </>
+  );
+
+  const bodies: Record<StepKey, ReactNode> = {
+    visitation: <div className={panel}>{visitation}</div>,
+    funeral: <div className={panel}>{funeral}</div>,
+    burial: <div className={panel}>{burial}</div>,
+    reception: <div className={panel}>{reception}</div>,
+    notes,
+    review,
+  };
+  const steps: WizardStep[] = STEPS.map((step) => ({ ...step, body: () => bodies[step.key] }));
+
+  return (
+    <SectionWizard
+      steps={steps}
+      copy={WIZARD_COPY}
+      personId={personId}
+      storageKeyPrefix={STORAGE_PREFIX}
+      intro={<p>{copy.intro}</p>}
+    />
   );
 }

@@ -27,6 +27,8 @@ export interface EventKeys<K extends EventKey = EventKey> {
 interface Props<K extends EventKey> {
   /** Names the group for a screen reader, the event name. */
   legend: string;
+  /** Shows the legend to screen readers only. For a wizard step whose heading already says the same words. */
+  legendHidden?: boolean;
   /** The place key must also be a saved text key, so its length limit is known. */
   keys: EventKeys<K> & { place: FlowDetailTextKey };
   values: Partial<Record<K, string>>;
@@ -92,6 +94,7 @@ function SuggestionButton({
 /** Date, time and where, for one event. There is no delete control. */
 export function EventFields<K extends EventKey>({
   legend,
+  legendHidden = false,
   keys,
   values,
   onChange,
@@ -119,7 +122,7 @@ export function EventFields<K extends EventKey>({
   const legendId = `${id}-legend`;
   return (
     <fieldset tabIndex={-1} className="flex flex-col gap-4 border-0 p-0 m-0 min-w-0">
-      <legend id={legendId} className="mb-2 p-0 font-semibold">{legend}</legend>
+      <legend id={legendId} className={legendHidden ? 'sr-only' : 'mb-2 p-0 font-semibold'}>{legend}</legend>
       {typeof lead === 'function' ? lead(legendId) : lead}
       {!hideFields && (
         <>

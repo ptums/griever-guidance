@@ -3,8 +3,8 @@ import type { Page } from '@playwright/test';
 
 /**
  * #852: a new page starts at the top, and Back puts the page where it was. Editor on (the person
- * pages have URLs), through playwright.cms.config.ts. A short window, so the Service page is taller
- * than the view and there is somewhere to scroll.
+ * pages have URLs), through playwright.cms.config.ts. A short window, so the Service (Funeral) step is
+ * taller than the view and there is somewhere to scroll.
  *
  * Chromium restores scroll on Back by itself, so the scroll checks alone would pass without the
  * feature. The router's own signs are checked too: `history.scrollRestoration` is "manual" (the
@@ -45,6 +45,9 @@ test('Back restores the scroll position, and a new page starts at the top', asyn
   await openSection(page, 'Service', 'Service');
   // The tab title names the page, never the person (#852).
   await expect(page).toHaveTitle('Service · Grievers Guidance');
+  // The Funeral step is the tallest Service step. The wizard keeps the step, so Back returns to it.
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByText('Step 2 of 6: Funeral or memorial service')).toBeVisible();
   // The router, not the browser, owns scroll restoration.
   expect(await page.evaluate(() => window.history.scrollRestoration)).toBe('manual');
 

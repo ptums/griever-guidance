@@ -89,7 +89,7 @@ async function expectPeople() {
 }
 
 /** Loading with one saved person lands on their Overview (#448). */
-/** Presses Next in the obituary wizard until the step with this heading shows. */
+/** Presses Next in a section wizard (Obituary or Service) until the step with this heading shows. */
 async function nextToStep(user: ReturnType<typeof userEvent.setup>, name: string) {
   while (screen.queryByRole('heading', { level: 2, name }) === null) {
     await user.click(screen.getByRole('button', { name: 'Next' }));
@@ -159,6 +159,7 @@ describe('editor on (#395)', () => {
     await openMargaret();
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
+    await nextToStep(user, 'Review');
     await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
     expect(stored()[0].sectionStatus).toEqual({ service: 'ready' });
     await user.click(screen.getByRole('link', { name: /^Overview/ }));
@@ -185,6 +186,7 @@ describe('editor on (#395)', () => {
     await user.click(screen.getByRole('button', { name: 'Next: Service' }));
     const focused2 = await screen.findByRole('heading', { level: 1, name: 'Service' });
     await waitFor(() => expect(focused2).toHaveFocus());
+    await nextToStep(user, 'Review');
     await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
     await user.click(screen.getByRole('button', { name: 'Next: Obituary' }));
     const focused3 = await screen.findByRole('heading', { level: 1, name: 'Obituary' });
@@ -197,6 +199,7 @@ describe('editor on (#395)', () => {
     await openMargaret();
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
+    await nextToStep(user, 'Review');
     await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
     expect(screen.queryByRole('button', { name: 'Next: The person' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Next: Announcement' })).toBeInTheDocument();
@@ -233,6 +236,7 @@ describe('editor on (#395)', () => {
     await openMargaret();
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
+    await nextToStep(user, 'Review');
     await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
     expect(stored()[0]).toMatchObject({ serviceReady: true });
     await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
@@ -252,6 +256,7 @@ describe('editor on (#395)', () => {
     expect(stored()[0].sectionStatus?.['service']).toBe('in_progress');
     await user.click(nav.getByRole('link', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
+    await nextToStep(user, 'Burial');
     expect(screen.getByLabelText('Cemetery')).toHaveValue('Oak Hill');
   });
 
@@ -269,6 +274,7 @@ describe('editor on (#395)', () => {
     expect((screen.getByLabelText('Obituary') as HTMLTextAreaElement).value).toContain('2:00 PM');
     await user.click(nav.getByRole('link', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
+    await nextToStep(user, 'Funeral or memorial service');
     expect(screen.getByLabelText('Funeral or memorial service Time')).toHaveValue('14:00');
   });
 
@@ -278,7 +284,7 @@ describe('editor on (#395)', () => {
     const nav = within(screen.getByRole('navigation', { name: /^Sections/ }));
     await user.click(nav.getByRole('link', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
-    await user.click(screen.getByRole('button', { name: /Add burial/ }));
+    await nextToStep(user, 'Burial');
     await user.type(screen.getByLabelText('Cemetery'), 'Elm Rest');
     await user.click(nav.getByRole('link', { name: /^Obituary/ }));
     await screen.findByRole('heading', { level: 1, name: 'Obituary' });

@@ -35,6 +35,32 @@ async function openSection(page: Page, name: string, heading: string) {
   await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
 }
 
+/** The Service steps in the order the wizard shows them. The text on screen reads "Step N of 6: name". */
+const SERVICE_STEPS = [
+  'Visitation or calling hours',
+  'Funeral or memorial service',
+  'Burial',
+  'Reception',
+  'Anything else people should know',
+  'Review',
+];
+
+/** Goes to a named Service step with Next and Back, as a person does, and waits for the step text to name it. */
+async function goToServiceStep(page: Page, name: string) {
+  const target = SERVICE_STEPS.indexOf(name) + 1;
+  const stepText = page.getByText(/^Step \d+ of \d+: /);
+  for (let i = 0; i < SERVICE_STEPS.length; i++) {
+    const text = (await stepText.textContent()) ?? '';
+    const current = Number(/^Step (\d+) of/.exec(text)?.[1]);
+    if (current === target) {
+      break;
+    }
+    await page.getByRole('button', { name: current < target ? 'Next' : 'Back', exact: true }).click();
+    await expect(stepText).not.toHaveText(text);
+  }
+  await expect(stepText).toHaveText(`Step ${target} of ${SERVICE_STEPS.length}: ${name}`);
+}
+
 /** With the editor on and nobody saved, loading the app opens the Overview (#603); starting a person opens The person. Auth is off in this build. */
 async function startPerson(page: Page) {
   await page.goto('/');
@@ -53,16 +79,25 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
     await startPerson(page);
     await openSection(page, 'Service', 'Service');
   },
-  'Service, all groups open': async (page) => {
+  'Service, funeral step': async (page) => {
     await startPerson(page);
     await openSection(page, 'Service', 'Service');
-    for (const add of ['Add visitation or calling hours', 'Add burial', 'Add reception']) {
-      await page.getByRole('button', { name: add }).click();
-    }
+    await goToServiceStep(page, 'Funeral or memorial service');
+  },
+  'Service, burial step': async (page) => {
+    await startPerson(page);
+    await openSection(page, 'Service', 'Service');
+    await goToServiceStep(page, 'Burial');
+  },
+  'Service, review': async (page) => {
+    await startPerson(page);
+    await openSection(page, 'Service', 'Service');
+    await goToServiceStep(page, 'Review');
   },
   'Service, changing the words': async (page) => {
     await startPerson(page);
     await openSection(page, 'Service', 'Service');
+    await goToServiceStep(page, 'Review');
     await page.getByRole('button', { name: 'Change the words', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toBeFocused();
   },
@@ -132,7 +167,7 @@ test('a typed name reaches the Overview, and "Private burial" keeps the Burial g
   await expect(page.getByLabel('Their name')).toHaveValue('Margaret Hayes');
 
   await openSection(page, 'Service', 'Service');
-  await page.getByRole('button', { name: 'Add burial' }).click();
+  await goToServiceStep(page, 'Burial');
   const burial = page.getByRole('group', { name: 'Burial', exact: true });
   const privateBurial = burial.getByRole('checkbox', { name: 'Private burial, family only' });
   await expect(burial.getByLabel(/Cemetery/)).toBeVisible();
@@ -146,6 +181,8 @@ test('a typed name reaches the Overview, and "Private burial" keeps the Burial g
   // The choice is saved as you go. A reload keeps the page (#849): Service has its own address.
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Service' })).toBeVisible();
+  // The wizard reopens on the saved step.
+  await expect(page.getByText('Step 3 of 6: Burial')).toBeVisible();
   await expect(
     page.getByRole('group', { name: 'Burial', exact: true }).getByRole('checkbox', { name: 'Private burial, family only' }),
   ).toBeChecked();
@@ -159,6 +196,7 @@ test('Ready leads on: The person has no Mark as ready; Service ready, Next opens
   await page.getByLabel('Their name').fill('Margaret Hayes');
   await expect(page.getByRole('button', { name: 'Mark as ready' })).toHaveCount(0);
   await openSection(page, 'Service', 'Service');
+  await goToServiceStep(page, 'Review');
   await page.getByRole('button', { name: 'Mark as ready' }).click();
   const next = page.getByRole('button', { name: 'Next: Announcement' });
   await expect(next).toBeVisible();

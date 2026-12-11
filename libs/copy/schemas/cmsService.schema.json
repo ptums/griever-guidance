@@ -18,7 +18,6 @@
     "previewEmpty",
     "changeWords",
     "doneEditing",
-    "seeMessage",
     "useDetails",
     "eventVisitation",
     "eventFuneral",
@@ -28,10 +27,6 @@
     "eventPrivateFamily",
     "eventReception",
     "intro",
-    "alsoHaving",
-    "addVisitation",
-    "addBurial",
-    "addReception",
     "sameDay",
     "samePlace",
     "dateUnreadable",
@@ -41,7 +36,17 @@
     "placesMany",
     "placesNone",
     "placesSearching",
-    "placesAddressFilled"
+    "placesAddressFilled",
+    "stepOf",
+    "progressLabel",
+    "stepVisitation",
+    "stepFuneral",
+    "stepBurial",
+    "stepReception",
+    "stepNotes",
+    "stepReview",
+    "stepBack",
+    "stepNext"
   ],
   "properties": {
     "typeLabel": {
@@ -86,9 +91,6 @@
     "doneEditing": {
       "$ref": "#/$defs/text"
     },
-    "seeMessage": {
-      "$ref": "#/$defs/text"
-    },
     "useDetails": {
       "$ref": "#/$defs/text"
     },
@@ -114,18 +116,6 @@
       "$ref": "#/$defs/text"
     },
     "intro": {
-      "$ref": "#/$defs/text"
-    },
-    "alsoHaving": {
-      "$ref": "#/$defs/text"
-    },
-    "addVisitation": {
-      "$ref": "#/$defs/text"
-    },
-    "addBurial": {
-      "$ref": "#/$defs/text"
-    },
-    "addReception": {
       "$ref": "#/$defs/text"
     },
     "sameDay": {
@@ -156,6 +146,36 @@
       "$ref": "#/$defs/text"
     },
     "placesAddressFilled": {
+      "$ref": "#/$defs/text"
+    },
+    "stepOf": {
+      "$ref": "#/$defs/text"
+    },
+    "progressLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "stepVisitation": {
+      "$ref": "#/$defs/text"
+    },
+    "stepFuneral": {
+      "$ref": "#/$defs/text"
+    },
+    "stepBurial": {
+      "$ref": "#/$defs/text"
+    },
+    "stepReception": {
+      "$ref": "#/$defs/text"
+    },
+    "stepNotes": {
+      "$ref": "#/$defs/text"
+    },
+    "stepReview": {
+      "$ref": "#/$defs/text"
+    },
+    "stepBack": {
+      "$ref": "#/$defs/text"
+    },
+    "stepNext": {
       "$ref": "#/$defs/text"
     }
   },
