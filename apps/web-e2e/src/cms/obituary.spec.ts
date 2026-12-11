@@ -212,7 +212,7 @@ test.describe('Obituary section (WEB-6)', () => {
       has: page.getByText('Funeral or memorial service', { exact: true }),
     });
     const serviceDate = serviceGroup.getByRole('textbox', { name: 'Funeral or memorial service Date', exact: true });
-    const serviceTime = serviceGroup.getByLabel('Time', { exact: true });
+    const serviceTime = serviceGroup.getByLabel('Time (HH:MM AM/PM)', { exact: true });
     await expect(serviceDate).toBeVisible();
     await expect(serviceTime).toBeVisible();
     const timeRightOfDate = async () => {

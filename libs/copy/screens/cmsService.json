@@ -2,7 +2,7 @@
   "typeLabel": "Type of service (optional)",
   "typePlaceholder": "e.g. Funeral, memorial, celebration of life",
   "dateLabel": "Date",
-  "timeLabel": "Time",
+  "timeLabel": "Time (HH:MM AM/PM)",
   "placeLabel": "Place",
   "addressLabel": "Address",
   "notesLabel": "Anything else people should know",
