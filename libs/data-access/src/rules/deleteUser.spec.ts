@@ -17,7 +17,8 @@ import {
 } from '../testing/localTable.js';
 import { deleteUser } from './deleteUser.js';
 
-const clock = fixedClock('2026-10-24T12:00:00.000Z');
+// Far future: items get a ttl from this clock, and DynamoDB Local really deletes them once real time passes it (#1146).
+const clock = fixedClock('2099-10-24T12:00:00.000Z');
 const NOW = clock.now().toISOString();
 const facts = {
   personName: 'Pat',
