@@ -83,5 +83,8 @@
   "stepReview": "Review",
   "stepBack": "Back",
   "stepNext": "Next",
-  "reviewIntro": "Read the obituary below. You can change any of it."
+  "reviewIntro": "Read the obituary below. You can change any of it.",
+  "downloadPdf": "Download PDF",
+  "print": "Print",
+  "pdfFailed": "We could not make the PDF. You can try again, or use Print."
 }

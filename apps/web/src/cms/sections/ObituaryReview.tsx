@@ -55,8 +55,8 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="m-0">{copy.reviewIntro}</p>
-      <div className="gg-field">
+      <p className="m-0 gg-print-hide">{copy.reviewIntro}</p>
+      <div className="gg-field gg-print-hide">
         <label htmlFor={`${id}-text`}>{copy.textLabel}</label>
         <p id={`${id}-text-hint`}>{edited ? copy.textHintEdited : copy.textHint}</p>
         <textarea
@@ -100,9 +100,8 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
           )}
         </div>
       </div>
-      {/* Download PDF and Print go here (#1131). */}
       {actions}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 gg-print-hide">
         <h3 id={`${id}-memorial-heading`} className="m-0">{copy.memorialHeading}</h3>
         <button
           type="button"
@@ -169,14 +168,21 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
           </div>
         )}
       </div>
-      <MarkReady
-        ready={ready}
-        onChange={onReadyChange}
-        nextSection={nextSection}
-        onNext={onNext}
-        phoneNudge="obituary"
-        nudgeHeadingLevel={3}
-      />
+      {/* Print only: a textarea does not print its whole content, so the text is repeated as plain paragraphs. */}
+      <div className="gg-print-only" data-testid="obituary-print">
+        <p>{text ?? draft}</p>
+        {memorialOn && memorial.trim() !== '' && <p>{memorial}</p>}
+      </div>
+      <div className="gg-print-hide">
+        <MarkReady
+          ready={ready}
+          onChange={onReadyChange}
+          nextSection={nextSection}
+          onNext={onNext}
+          phoneNudge="obituary"
+          nudgeHeadingLevel={3}
+        />
+      </div>
     </div>
   );
 }

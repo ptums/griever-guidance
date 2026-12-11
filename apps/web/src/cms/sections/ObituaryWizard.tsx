@@ -113,7 +113,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
   return (
     <div className="flex flex-col gap-6">
       {!last && intro}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 gg-print-hide">
         {/* The progressbar announces the same words, so this is hidden from screen readers. */}
         <p aria-hidden="true" className="m-0">
           {label}

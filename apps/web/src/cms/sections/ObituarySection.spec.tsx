@@ -8,6 +8,9 @@ import { findHardCodedCopy, screenCopy } from '@griever/copy';
 import { ObituarySection, type ObituaryPatch } from './ObituarySection';
 import { resetSessionDismissed } from './PhoneNudge';
 
+const download = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/obituaryPdf', () => ({ downloadObituaryPdf: download }));
+
 type Values = Parameters<typeof ObituarySection>[0]['values'];
 
 const STEP_NAMES = [
@@ -134,6 +137,24 @@ describe('ObituarySection', () => {
     expect(screen.getByLabelText('Funeral or memorial service Place')).toHaveValue('Oak Chapel');
     expect(screen.getByLabelText('Funeral or memorial service Time')).toHaveValue('14:00');
     expect(screen.getByLabelText('Visitation or calling hours Place')).toHaveValue('Hall');
+  });
+
+  it('shows Download PDF and Print on Review; Print calls window.print, Download builds the PDF from the shown text', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    download.mockResolvedValue(undefined);
+    setup({ ...person, obituaryText: 'Ann passed.', obituaryMemorial: 'Gifts.' });
+    await userEvent.click(screen.getByRole('button', { name: 'Print' }));
+    expect(print).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
+    expect(download).toHaveBeenCalledWith({ personName: 'Ann Lee', text: 'Ann passed.', memorial: 'Gifts.' });
+    print.mockRestore();
+  });
+
+  it('shows a calm status line when the PDF cannot be built', async () => {
+    download.mockRejectedValue(new Error('boom'));
+    setup(person);
+    await userEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
+    expect(await screen.findByText(/could not make the PDF/)).toBeInTheDocument();
   });
 
   it('puts the text, then the memorial, then Mark as ready on the Review step', () => {

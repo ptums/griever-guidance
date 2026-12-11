@@ -11,6 +11,9 @@
     "textHintEdited",
     "useDetails",
     "reviewIntro",
+    "downloadPdf",
+    "print",
+    "pdfFailed",
     "groupNameHeading",
     "groupLifeHeading",
     "groupFamilyHeading",
@@ -356,6 +359,15 @@
       "minLength": 1
     },
     "reviewIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "downloadPdf": {
+      "$ref": "#/$defs/text"
+    },
+    "print": {
+      "$ref": "#/$defs/text"
+    },
+    "pdfFailed": {
       "$ref": "#/$defs/text"
     }
   },

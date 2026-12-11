@@ -756,3 +756,12 @@ button[data-gg-btn='secondary'][aria-disabled='true'] { border-style: dashed; ba
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Print (#1131): the obituary text and the memorial only, as plain text. The textarea is replaced by .gg-print-only paragraphs. */
+.gg-print-only { display: none; }
+@media print {
+  header, aside, nav, button, textarea, [role='progressbar'], .gg-print-hide { display: none !important; }
+  .gg-print-only { display: block !important; }
+  .gg-print-only p { margin: 0 0 1em; white-space: pre-wrap; color: #000; font-size: 12pt; line-height: 1.5; }
+  body, main { background: #fff !important; }
+}

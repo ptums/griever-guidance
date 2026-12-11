@@ -130,6 +130,20 @@ describe('ObituaryReview', () => {
     expect(slot.compareDocumentPosition(memorialSwitch()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('repeats the text and the memorial as plain paragraphs for printing', () => {
+    setup({ text: 'Ann passed away.\n\nShe loved gardens.', memorial: 'Gifts to the library.' });
+    const print = screen.getByTestId('obituary-print');
+    expect(print).toHaveClass('gg-print-only');
+    expect(print.textContent).toContain('Ann passed away.');
+    expect(print.textContent).toContain('She loved gardens.');
+    expect(print.textContent).toContain('Gifts to the library.');
+  });
+
+  it('leaves the memorial out of the print copy when it is off', () => {
+    setup({ text: 'Ann passed away.' });
+    expect(screen.getByTestId('obituary-print').querySelectorAll('p')).toHaveLength(1);
+  });
+
   it('holds no hard-coded copy', () => {
     const source = readFileSync(join(import.meta.dirname, 'ObituaryReview.tsx'), 'utf8');
     expect(findHardCodedCopy(source, 'cmsObituary')).toEqual([]);
