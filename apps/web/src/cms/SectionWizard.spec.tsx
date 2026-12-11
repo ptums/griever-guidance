@@ -13,7 +13,7 @@ const STEPS: WizardStep[] = NAMES.map((name) => ({
 }));
 
 function setup(personId = 'p1', intro?: string) {
-  render(
+  return render(
     <SectionWizard
       steps={STEPS}
       copy={COPY}
@@ -95,6 +95,43 @@ describe('SectionWizard', () => {
   it('names the step section by its heading', () => {
     setup();
     expect(screen.getByRole('region', { name: 'One' })).toBeInTheDocument();
+  });
+
+  it('hides the progress block when printing, and the last step heading but not a middle one', async () => {
+    setup();
+    expect(screen.getByText('Step 1 of 4: One', { selector: 'p' }).parentElement).toHaveClass('gg-print-hide');
+    expect(stepHeading()).not.toHaveClass('gg-print-hide');
+    await userEvent.click(next());
+    await userEvent.click(next());
+    expect(stepHeading()).not.toHaveClass('gg-print-hide');
+    await userEvent.click(next());
+    expect(stepHeading()).toHaveTextContent('Four');
+    expect(stepHeading()).toHaveClass('gg-print-hide');
+  });
+
+  it('shows step 1 and does not throw when the steps shrink under the current step', async () => {
+    const view = setup();
+    await userEvent.click(next());
+    await userEvent.click(next());
+    await userEvent.click(next());
+    expect(stepHeading()).toHaveTextContent('Four');
+    view.rerender(
+      <SectionWizard steps={STEPS.slice(0, 2)} copy={COPY} personId="p1" storageKeyPrefix={PREFIX} />,
+    );
+    expect(stepHeading()).toHaveTextContent('One');
+    expect(screen.getByText('Step 1 of 2: One')).toBeInTheDocument();
+  });
+
+  it('opens the new person\'s saved step when personId changes, and writes under the new key', async () => {
+    window.localStorage.setItem('gg.testStep.v1.p2', 'three');
+    const view = setup('p1');
+    await userEvent.click(next());
+    expect(window.localStorage.getItem('gg.testStep.v1.p1')).toBe('two');
+    view.rerender(<SectionWizard steps={STEPS} copy={COPY} personId="p2" storageKeyPrefix={PREFIX} />);
+    expect(stepHeading()).toHaveTextContent('Three');
+    await userEvent.click(next());
+    expect(window.localStorage.getItem('gg.testStep.v1.p2')).toBe('four');
+    expect(window.localStorage.getItem('gg.testStep.v1.p1')).toBe('two');
   });
 
   describe('keeping the step on this device', () => {
