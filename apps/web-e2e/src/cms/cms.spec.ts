@@ -154,9 +154,11 @@ test('a typed name reaches the Overview, and "Private burial" keeps the Burial g
   await expect(page.getByText('Margaret Hayes', { exact: true }).first()).toBeVisible();
 });
 
-test('Ready leads on: The person ready, Next opens Announcement with its h1; no axe violations after Ready', async ({ page }) => {
+test('Ready leads on: The person has no Mark as ready; Service ready, Next opens Announcement with its h1; no axe violations after Ready (#1128)', async ({ page }) => {
   await startPerson(page);
   await page.getByLabel('Their name').fill('Margaret Hayes');
+  await expect(page.getByRole('button', { name: 'Mark as ready' })).toHaveCount(0);
+  await openSection(page, 'Service', 'Service');
   await page.getByRole('button', { name: 'Mark as ready' }).click();
   const next = page.getByRole('button', { name: 'Next: Announcement' });
   await expect(next).toBeVisible();
@@ -167,25 +169,19 @@ test('Ready leads on: The person ready, Next opens Announcement with its h1; no 
   await expect(heading).toBeFocused();
 });
 
-test("What you'll need in the header closes and reopens the panel, aria-expanded flips, focus stays on it; axe clean", async ({ page }) => {
+test("What you'll need is a page in the side nav after Who you've lost; two columns, no panel or header button; axe clean (#1132)", async ({ page }) => {
   await startPerson(page);
   await openSection(page, 'Overview', 'Overview');
-  const toggle = page.getByRole('banner').getByRole('button', { name: "What you'll need" });
-  const panel = page.getByRole('complementary', { name: "What you'll need" });
-  await expect(toggle).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(panel).toBeVisible();
+  await expect(page.getByRole('complementary')).toHaveCount(0);
+  await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0);
+  const items = await nav(page).getByRole('listitem').allTextContents();
+  const people = items.findIndex((text) => text.trim() === "Who you've lost");
+  expect(items[people + 1]?.trim()).toBe("What you'll need");
+  await openSection(page, "What you'll need", "What you'll need");
+  expect(new URL(page.url()).pathname).toMatch(/^\/people\/[A-Za-z0-9-]+\/need$/);
+  await expect(page.getByRole('complementary')).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('button', { name: 'Get a legal pronouncement of death' })).toBeVisible();
   expect(await violations(page)).toEqual([]);
-  await toggle.click();
-  await expect(panel).toHaveCount(0);
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(toggle).toBeFocused();
-  expect(await violations(page)).toEqual([]);
-  await toggle.click();
-  await expect(panel).toBeVisible();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(toggle).toBeFocused();
-  await expect(page.getByRole('button', { name: /(show|hide) checklist/i })).toHaveCount(0);
 });
 
 test('Announcement phone nudge: shows when Ready with focus on it, Got it keeps focus on the toggle and stays hidden after reload; axe clean (WEB-13)', async ({ page }) => {
@@ -354,17 +350,17 @@ test.describe('editor URLs (#849)', () => {
 });
 
 test.describe('checklist item URLs (#856)', () => {
-  test('open an item from Service, close it: back on Service, focus on the item', async ({ page }) => {
+  test("open an item from What you'll need, close it: back on the page, focus on the item", async ({ page }) => {
     await startPerson(page);
     await page.getByLabel('Their name').fill('Margaret Hayes');
-    await openSection(page, 'Service', 'Service');
+    await openSection(page, "What you'll need", "What you'll need");
     const servicePath = new URL(page.url()).pathname;
-    const opener = page.getByRole('complementary', { name: "What you'll need" }).getByRole('button', { name: 'Get a legal pronouncement of death' });
+    const opener = page.getByRole('main').getByRole('button', { name: 'Get a legal pronouncement of death' });
     await opener.click();
     await expect(page.getByRole('heading', { level: 1, name: 'Get a legal pronouncement of death' })).toBeFocused();
     expect(new URL(page.url()).pathname).toMatch(/^\/people\/[A-Za-z0-9-]+\/guide\/pronouncement$/);
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Service' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: "What you'll need" })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(servicePath);
     await expect(opener).toBeFocused();
   });

@@ -24,6 +24,10 @@ interface Props {
   gather?: ReactNode;
   /** A preview with nobody saved: no ticks. */
   readOnly?: boolean;
+  /** The heading level of every phase: h3 by default, 2 on a page whose h1 sits right above. */
+  level?: 2 | 3;
+  /** An item to come back to: its phase starts open, so its row can take focus. */
+  ensureOpen?: ChecklistItemId | null;
 }
 
 /** Every phase with its items: time phases, Gather, then the Obituary and Planning checklists. No counts, no percentages, no delete. */
@@ -34,12 +38,20 @@ export function PhaseList({
   current,
   gather,
   readOnly = false,
+  level = 3,
+  ensureOpen = null,
 }: Props) {
   const { phases, currentPhase } = computeChecklist({ checklist });
   // Open on load: the current phase only. Not remembered across loads.
-  const [open, setOpen] = useState<Set<string>>(
-    () => new Set(currentPhase ? [currentPhase] : []),
-  );
+  // Also the phase holding `ensureOpen`, which the person had opened before leaving the page.
+  const [open, setOpen] = useState<Set<string>>(() => {
+    const start = new Set(currentPhase ? [currentPhase] : []);
+    const holder = phases.find((phase) => phase.items.some((item) => item.id === ensureOpen));
+    if (holder) {
+      start.add(holder.key);
+    }
+    return start;
+  });
   const panelId = useId();
   // When the current phase moves on (its last item handled), open the new one.
   // The finished phase stays as the user left it, and focus does not move.
@@ -65,6 +77,7 @@ export function PhaseList({
     <AccordionSection
       key={phase.key}
       title={copy.phases[phase.key]}
+      level={level}
       open={open.has(phase.key)}
       panelId={`${panelId}-${phase.key}`}
       onToggle={() => toggle(phase.key)}
@@ -95,6 +108,7 @@ export function PhaseList({
       {gather && (
         <AccordionSection
           title={copy.gatherHeading}
+          level={level}
           open={open.has(GATHER_KEY)}
           panelId={`${panelId}-${GATHER_KEY}`}
           onToggle={() => toggle(GATHER_KEY)}

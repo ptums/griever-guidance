@@ -50,6 +50,8 @@ describe('titleForPath', () => {
     [`/people/${FLOW}/service`, 'Service · Grievers Guidance'],
     [`/people/${FLOW}/obituary`, 'Obituary · Grievers Guidance'],
     [`/people/${FLOW}/thanks`, 'Thank-yous · Grievers Guidance'],
+    [`/people/${FLOW}/need`, "What you'll need · Grievers Guidance"],
+    ['/start/need', "What you'll need · Grievers Guidance"],
     [`/people/${FLOW}/guide/officiant`, 'Checklist · Grievers Guidance'],
     ['/start', 'Overview · Grievers Guidance'],
     ['/start/service', 'Service · Grievers Guidance'],

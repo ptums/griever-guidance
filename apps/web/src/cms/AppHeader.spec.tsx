@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { renderApp } from '../test/renderApp';
 import { PRODUCT_NAME } from '@griever/shared';
 import { AppHeader } from './AppHeader';
@@ -70,31 +69,11 @@ describe('AppHeader layout', () => {
   });
 });
 
-describe('AppHeader checklist button', () => {
-  it('closed: a secondary "What you\'ll need" button with aria-expanded false, an up caret, that calls onToggle', async () => {
-    const onToggle = vi.fn();
-    renderApp(<AppHeader checklist={{ open: false, onToggle, panelId: 'panel-1' }} />);
-    const button = within(screen.getByRole('banner')).getByRole('button', { name: "What you'll need" });
-    expect(button).toHaveClass('gg-btn', 'gg-btn-secondary');
-    expect(button).toHaveAttribute('aria-expanded', 'false');
-    expect(button).toHaveAttribute('aria-controls', 'panel-1');
-    expect(button.className).toContain('hidden lg:inline-flex');
-    expect(within(button).getByTestId('checklist-caret')).toHaveAttribute('data-caret', 'up');
-    expect(within(button).getByTestId('checklist-caret')).toHaveAttribute('aria-hidden', 'true');
-    await userEvent.click(button);
-    expect(onToggle).toHaveBeenCalledTimes(1);
-  });
-
-  it('open: the same button stays, with aria-expanded true and a down caret', () => {
-    renderApp(<AppHeader checklist={{ open: true, onToggle: vi.fn(), panelId: 'panel-1' }} />);
-    const button = within(screen.getByRole('banner')).getByRole('button', { name: "What you'll need" });
-    expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(within(button).getByTestId('checklist-caret')).toHaveAttribute('data-caret', 'down');
-  });
-
-  it('draws no button without a checklist', () => {
+describe('AppHeader without a checklist toggle (#1132)', () => {
+  it('draws the wordmark only: no button of any kind', () => {
     renderApp(<AppHeader />);
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(within(screen.getByRole('banner')).queryByRole('button')).toBeNull();
+    expect(screen.queryByText("What you'll need")).toBeNull();
   });
 });
 

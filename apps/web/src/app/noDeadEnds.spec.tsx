@@ -1,5 +1,5 @@
 /**
- * #597: an account with nobody saved still has the full side nav and the checklist panel (as a preview).
+ * #597, #1132: an account with nobody saved still has the full side nav and the What you'll need page (as a preview).
  * Each section opens a calm page with one next step. Real localStorage; the flags and Clerk are mocked.
  */
 import { screen, waitFor, within } from '@testing-library/react';
@@ -38,7 +38,7 @@ vi.mock('@griever/api-client', async (importOriginal) => {
 
 import { App } from './app';
 
-const NAV = ['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", 'Your account'];
+const NAV = ['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", "What you'll need", 'Your account'];
 const CREATE = "Start with someone I've lost";
 const MEMBER_LINE = 'This page fills in when someone shares a person with you.';
 const MEMBER_PREVIEW_LINE = 'Your ticks are kept once someone shares a person with you.';
@@ -82,7 +82,7 @@ function expectOneEditorLayout() {
   expect(screen.getAllByRole('banner')).toHaveLength(1);
   expect(screen.getAllByRole('navigation', { name: /^Sections/ })).toHaveLength(1);
   expect(screen.getAllByRole('main')).toHaveLength(1);
-  expect(screen.getAllByRole('complementary')).toHaveLength(1);
+  expect(screen.queryAllByRole('complementary')).toHaveLength(0);
 }
 
 function expectFullNav() {
@@ -113,20 +113,31 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     return user;
   }
 
-  async function openPeople(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "Who you've lost" }));
-    await h1("Who you've lost");
+  async function openNeed(user: ReturnType<typeof userEvent.setup>) {
+    // With nobody saved, What you'll need is a link to /start/need.
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
   }
 
-  it('shows the full nav and the checklist preview on Who you\'ve lost', async () => {
-    await openPeople(await open());
+  it('shows the full nav and the checklist preview on What you\'ll need', async () => {
+    await openNeed(await open());
     expectFullNav();
     expectOneEditorLayout();
-    const aside = screen.getByRole('complementary', { name: "What you'll need" });
-    expect(aside.querySelector('[data-checklist-item]')).not.toBeNull();
-    expect(within(aside).getByText(kind === 'owner' ? PREVIEW_LINE : MEMBER_PREVIEW_LINE)).toBeInTheDocument();
-    expect(within(aside).queryByRole('button', { name: /Done/ })).toBeNull();
-    expect(within(screen.getByRole('main')).getByRole('button', { name: "What you'll need" })).toBeInTheDocument();
+    const main = screen.getByRole('main');
+    expect(main.querySelector('[data-checklist-item]')).not.toBeNull();
+    expect(within(main).getByText(kind === 'owner' ? PREVIEW_LINE : MEMBER_PREVIEW_LINE)).toBeInTheDocument();
+    expect(within(main).queryByRole('button', { name: /Done/ })).toBeNull();
+    expect(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows the full nav on Who you\'ve lost, with no checklist beside it', async () => {
+    const user = await open();
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "Who you've lost" }));
+    await h1("Who you've lost");
+    expectFullNav();
+    expectOneEditorLayout();
+    expect(screen.queryByText(PREVIEW_LINE)).toBeNull();
+    expect(screen.queryByText(MEMBER_PREVIEW_LINE)).toBeNull();
   });
 
   it.each(['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous'])(
@@ -151,12 +162,10 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     },
   );
 
-  it('opens a checklist item from the panel, shows its guidance, and Back returns to the empty page', async () => {
+  it('opens a checklist item from What you\'ll need, shows its guidance, and Back returns to the page', async () => {
     const user = await open();
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('button', { name: /^Service/ }));
-    await h1('Service');
-    const aside = screen.getByRole('complementary', { name: "What you'll need" });
-    const opener = aside.querySelector<HTMLElement>('[data-checklist-item]');
+    await openNeed(user);
+    const opener = screen.getByRole('main').querySelector<HTMLElement>('[data-checklist-item]');
     expect(opener).not.toBeNull();
     // The first phase is open on load; the item's name is its heading once opened.
     const label = opener?.textContent ?? '';
@@ -166,25 +175,27 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     expect(within(main).queryByRole('button', { name: /Done|Doesn't apply/ })).toBeNull();
     expectOneEditorLayout();
     await user.click(within(main).getByRole('button', { name: 'Back' }));
-    await h1('Service');
+    await h1("What you'll need");
     expect(stored()).toHaveLength(0);
   });
 
-  it('Back from an item opened in the panel on the Overview or Your account returns there', async () => {
+  it('Back from an item opened on What you\'ll need returns there, also when it was reached from Your account', async () => {
     const user = await open();
-    const firstItem = () => screen.getByRole('complementary', { name: "What you'll need" }).querySelector<HTMLElement>('[data-checklist-item]') as HTMLElement;
+    const firstItem = () => screen.getByRole('main').querySelector<HTMLElement>('[data-checklist-item]') as HTMLElement;
+    await openNeed(user);
     let label = firstItem().textContent ?? '';
     await user.click(firstItem());
     await h1(label);
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Back' }));
-    await h1('Overview');
+    await h1("What you'll need");
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await h1('Account');
+    await openNeed(user);
     label = firstItem().textContent ?? '';
     await user.click(firstItem());
     await h1(label);
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Back' }));
-    await h1('Account');
+    await h1("What you'll need");
     expectFullNav();
   });
 
@@ -208,7 +219,7 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     await h1('Account');
     expectFullNav();
     expectOneEditorLayout();
-    expect(screen.getByRole('complementary', { name: "What you'll need" }).querySelector('[data-checklist-item]')).not.toBeNull();
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('button', { name: /^Thank-yous/ }));
     await h1('Thank-yous');
   });
@@ -225,8 +236,7 @@ describe('an empty owner account starts from a section (#597)', () => {
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: CREATE }));
     await h1('The person');
     expect(stored()).toHaveLength(1);
-    const aside = screen.getByRole('complementary', { name: "What you'll need" });
-    expect(within(aside).queryByText(PREVIEW_LINE)).toBeNull();
+    expect(screen.queryByText(PREVIEW_LINE)).toBeNull();
     expect(screen.queryByRole('button', { name: /Change/ })).not.toBeInTheDocument();
     expect(within(screen.getByRole('main')).queryByRole('button', { name: CREATE })).toBeNull();
   });
@@ -258,10 +268,10 @@ describe('an empty owner account starts from a section (#597)', () => {
     const nav = () => within(screen.getByRole('navigation', { name: /^Sections/ }));
     await user.click(nav().getByRole('link', { name: "Who you've lost" }));
     await h1("Who you've lost");
-    await user.click(nav().getByRole('button', { name: /^Service/ }));
-    await h1('Service');
-    // An item, then another page: the entries behind Start are Service, the item, Obituary.
-    const row = screen.getByRole('complementary', { name: "What you'll need" }).querySelector<HTMLElement>('[data-checklist-item]');
+    await user.click(nav().getByRole('link', { name: "What you'll need" }));
+    await h1("What you'll need");
+    // An item, then another page: the entries behind Start are What you'll need, the item, Obituary.
+    const row = screen.getByRole('main').querySelector<HTMLElement>('[data-checklist-item]');
     await user.click(row as HTMLElement);
     await waitFor(() => expect(window.location.pathname).toMatch(/^\/start\/guide\//));
     await user.click(nav().getByRole('button', { name: /^Obituary/ }));
