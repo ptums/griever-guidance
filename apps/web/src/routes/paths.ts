@@ -7,13 +7,13 @@
  *   /sign-up                       goes to /sign-in
  *   /people                        Your people
  *   /people/:flowId                one person
- *   /people/:flowId/:section       person | announcement | service | obituary | thanks
+ *   /people/:flowId/:section       person | announcement | service | obituary | thanks | need (What you'll need)
  *   /people/:flowId/guide/:itemId  one checklist item
  *   /start, /start/:section, /start/guide/:itemId   the same, before a person exists
  *   /account, /join                account; join (the invitation's `#t=` is read and removed at boot, #128)
  */
 
-export const SECTIONS = ['person', 'announcement', 'service', 'obituary', 'thanks'] as const;
+export const SECTIONS = ['person', 'announcement', 'service', 'obituary', 'thanks', 'need'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export type Route =

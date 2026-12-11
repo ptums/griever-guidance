@@ -149,7 +149,7 @@ function Shell({
 }: {
   children: React.ReactNode;
   notice?: ReactNode;
-  /** The editor lays out nav, editor and panel side by side; its own top space replaces the padding. CmsShell draws the header. */
+  /** The editor lays out the nav and the editor side by side; its own top space replaces the padding. CmsShell draws the header. */
   wide?: boolean;
 }) {
   return (
@@ -751,7 +751,7 @@ function AppBody({
   // Where the open item was opened from, so Back can return to that button.
   // Set once a close has started Back, until the router commits the new entry: a second tap does nothing.
   const closing = useRef(false);
-  const itemOpener = useRef<{ id: ChecklistItemId; region: 'main' | 'panel' | 'sheet' } | null>(null);
+  const itemOpener = useRef<{ id: ChecklistItemId } | null>(null);
   const restoreOpener = useRef(false);
   // Where Back from "Edit person" returns: the form it was opened from, or the path.
   const setupReturn = useRef<AppView>('flow');
@@ -907,7 +907,7 @@ function AppBody({
     { locationKey: location.key, type: navigationType },
   );
   // Must stay declared after the heading hook above: effects run in order, so this one lands
-  // on the opener after the hook has put focus on the h1. The sheet's button is gone, so the h1 stays.
+  // on the opener after the hook has put focus on the h1.
   useEffect(() => {
     if (!restoreOpener.current || cmsItem !== null) {
       return;
@@ -918,19 +918,10 @@ function AppBody({
     if (!opener) {
       return;
     }
-    let target: HTMLElement | null = null;
-    if (opener.region === 'sheet') {
-      // The sheet's own button is gone; its phone button opened it. Hidden from `lg`, where focus stays on the h1.
-      target = document.querySelector<HTMLElement>('[data-checklist-opener]');
-    } else if (opener.region === 'panel') {
-      // CmsShell renders exactly one <main> and one <aside>, so these selectors find one region each.
-      target = document.querySelector<HTMLElement>(`aside [data-checklist-item="${opener.id}"]`);
-    } else {
-      // The item may have moved on (marked done), so the Next button can now name another item.
-      target =
-        document.querySelector<HTMLElement>(`main [data-checklist-item="${opener.id}"]`) ??
-        document.querySelector<HTMLElement>('main [data-checklist-item]');
-    }
+    // The item may have moved on (marked done), so the Next button can now name another item.
+    const target =
+      document.querySelector<HTMLElement>(`main [data-checklist-item="${opener.id}"]`) ??
+      document.querySelector<HTMLElement>('main [data-checklist-item]');
     target?.focus();
   });
   const clearError = auth?.clearError;
@@ -1674,18 +1665,11 @@ function AppBody({
     setView('setup');
   }
 
-  function openCmsItem(id: ChecklistItemId, region: 'main' | 'panel' | 'sheet', target: Spot, closeSheet?: () => void) {
-    // A second item opened while one is open replaces its entry, so one Back still returns to the page the
-    // first one was opened from, and focus goes to the first opener.
-    const replacing = cmsItem !== null;
-    // The first opener keeps focus on return; an item that came from a link had none, so this one is it.
-    if (!replacing || itemOpener.current === null) {
-      itemOpener.current = { id, region };
-    }
-    // Same update as the item opening, so the sheet does not return focus after the heading took it.
-    closeSheet?.();
+  function openCmsItem(id: ChecklistItemId, target: Spot) {
+    // The page that opened the item gets focus back on Back; an item's own screen has no item list to open another from.
+    itemOpener.current = { id };
     // The entry this opens is marked as ours: closing it can go Back to the page it came from (see closeCmsItem).
-    go({ ...target, item: id }, replacing ? { replace: true, mark: openedHere(location.state) } : { mark: true });
+    go({ ...target, item: id }, { mark: true });
   }
 
   /** Back to the page this item was opened from. Once, however many times it is tapped. */
@@ -1874,28 +1858,28 @@ function AppBody({
     }
   });
   /**
-   * The "What you'll need" panel for the screens around the editor (people, account, loading). With a
-   * person it is their checklist; with none it is a read-only preview, so the panel never vanishes (#584, #597).
+   * The "What you'll need" page: the checklist in the main column. With a person it is their checklist;
+   * with none it is a read-only preview, so the page never vanishes (#584, #597, #1132).
    */
-  function panelFor(person: Session | null) {
+  function needPage(person: Session | null) {
     if (!person) {
       // Nobody saved: the same phases and items as a preview, with no ticks to keep.
-      return ({ inSheet, closeSheet }: { inSheet: boolean; closeSheet: () => void }) => (
+      return (
         <ChecklistPanel
           preview={canCreate ? 'owner' : 'member'}
           checklist={{}}
           onSetItem={() => undefined}
-          currentItem={view === 'noOne' ? cmsItem : null}
+          currentItem={null}
           onOpenItem={(id) => {
             auth?.clearError();
             setAskingName(false);
-            // A push: Back is the browser's, so it returns to the screen the panel was used on.
-            openCmsItem(id, inSheet ? 'sheet' : 'panel', { view: 'noOne', section: view === 'noOne' ? cmsSection : 'overview' }, closeSheet);
+            // A push: Back is the browser's, so it returns to this page.
+            openCmsItem(id, { view: 'noOne', section: 'need' });
           }}
         />
       );
     }
-    return ({ inSheet, closeSheet }: { inSheet: boolean; closeSheet: () => void }) => (
+    return (
       <ChecklistPanel
         checklist={person.checklist ?? {}}
         onSetItem={(id, state) => sessions.setChecklistItem(person.id, id, state)}
@@ -1904,8 +1888,8 @@ function AppBody({
           auth?.clearError();
           setAskingName(false);
           sessions.touchSession(person.id);
-          // A push: Back is the browser's, so it returns to Your people or Your account.
-          openCmsItem(id, inSheet ? 'sheet' : 'panel', { view: 'cms', person, section: 'overview' }, closeSheet);
+          // A push: Back is the browser's, so it returns to this page.
+          openCmsItem(id, { view: 'cms', person, section: 'need' });
         }}
       />
     );
@@ -1921,7 +1905,6 @@ function AppBody({
         <CmsShell
           title={cmsShellCopy.peopleTitle}
           nobody={noPerson}
-          aside={panelFor(person)}
           personName={person?.personName ?? ''}
           section="people"
           statuses={person ? sectionStatuses(person) : undefined}
@@ -1990,7 +1973,6 @@ function AppBody({
         <CmsShell
           title={title}
           nobody={noPerson}
-          aside={panelFor(person)}
           personName={person?.personName ?? ''}
           section="account"
           statuses={person ? sectionStatuses(person) : undefined}
@@ -2222,14 +2204,6 @@ function AppBody({
         <CmsShell
           title={cmsItem ? cmsItemLabels[cmsItem] : undefined}
           syncOn={syncOn}
-          aside={({ inSheet, closeSheet }) => (
-            <ChecklistPanel
-              checklist={active.checklist ?? {}}
-              onSetItem={(id, state) => sessions.setChecklistItem(active.id, id, state)}
-              currentItem={cmsItem}
-              onOpenItem={(id) => openCmsItem(id, inSheet ? 'sheet' : 'panel', here, closeSheet)}
-            />
-          )}
           personName={active.personName}
           section={cmsSection}
           statuses={sectionStatuses(active)}
@@ -2262,6 +2236,8 @@ function AppBody({
               // The key hook moves focus to the section's h1.
               onOpenSection={toSection}
             />
+          ) : cmsSection === 'need' ? (
+            needPage(active)
           ) : cmsSection === 'overview' ? (
             <>
               {nameNote}
@@ -2269,7 +2245,7 @@ function AppBody({
                 session={active}
                 checklist={active}
                 onOpen={toSection}
-                onOpenItem={(id) => openCmsItem(id, 'main', here)}
+                onOpenItem={(id) => openCmsItem(id, here)}
               />
             </>
           ) : cmsSection === 'person' ? (
@@ -2520,7 +2496,6 @@ function AppBody({
         <CmsShell
           title={cmsShellCopy.loadingTitle}
           nobody
-          aside={panelFor(null)}
           noCurrent
           personName=""
           hrefFor={navHref(null)}
@@ -2546,7 +2521,6 @@ function AppBody({
         <CmsShell
           title={cmsItem ? cmsItemLabels[cmsItem] : undefined}
           nobody
-          aside={panelFor(null)}
           personName=""
           section={cmsSection}
           hrefFor={navHref(null)}
@@ -2568,6 +2542,8 @@ function AppBody({
               onBack={closeCmsItem}
               onOpenSection={(section) => go({ view: 'noOne', section })}
             />
+          ) : cmsSection === 'need' ? (
+            needPage(null)
           ) : (
             <>
               {cmsSection === 'overview' ? nameNote : null}

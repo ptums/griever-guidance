@@ -316,7 +316,7 @@ describe('background sync in the app (#520)', () => {
       expect(screen.getAllByRole('banner')).toHaveLength(1);
       expect(screen.getAllByRole('navigation', { name: /^Sections/ })).toHaveLength(1);
       expect(screen.getAllByRole('main')).toHaveLength(1);
-      expect(screen.getAllByRole('complementary')).toHaveLength(1);
+      expect(screen.queryAllByRole('complementary')).toHaveLength(0);
       expect(document.querySelector('[aria-current]')).toBeNull();
       await act(async () => {
         await vi.advanceTimersByTimeAsync(200);
@@ -343,9 +343,11 @@ describe('background sync in the app (#520)', () => {
       });
       expect(screen.getByText('Loading…')).toBeInTheDocument();
       const nav = within(screen.getByRole('navigation', { name: /^Sections/ }));
-      expect(nav.getAllByRole('button')).toHaveLength(5);
+      // The five pages and What you'll need have no path yet (buttons); Who you've lost and Your account are links.
+      expect(nav.getAllByRole('button')).toHaveLength(6);
       expect(nav.getAllByRole('link')).toHaveLength(2);
-      expect(screen.getByRole('complementary', { name: "What you'll need" }).querySelector('[data-checklist-item]')).not.toBeNull();
+      expect(nav.getByRole('button', { name: "What you'll need" })).toBeInTheDocument();
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
       await act(async () => {
         nav.getByRole('button', { name: /^Obituary/ }).click();
       });
@@ -417,7 +419,8 @@ describe('background sync in the app (#520)', () => {
     await screen.findByText('Loading…');
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('button', { name: /^Obituary/ }));
     const heading = await screen.findByRole('heading', { level: 1, name: 'Obituary' });
-    const other = within(screen.getByRole('main')).getByRole('button', { name: "What you'll need" });
+    // The narrow-screen menu button stays the same element while the person arrives.
+    const other = screen.getByRole('button', { name: /^Sections · / });
     other.focus();
     await act(async () => {
       answer(new Response(JSON.stringify([record]), { status: 200, headers: { 'Content-Type': 'application/json' } }));
