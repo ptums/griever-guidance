@@ -7,13 +7,14 @@ import { AVAILABLE_SECTIONS } from './Overview';
 
 const copy = screenCopy('cmsShell');
 
-export type CmsNavKey = 'people' | 'overview' | SectionKey | 'account';
+export type CmsNavKey = 'people' | 'need' | 'overview' | SectionKey | 'account';
 
 type CopyKey = keyof typeof copy;
 
 /** The words for each nav item. A new SectionKey fails to compile until it has a row here. */
 const NAV_COPY: Record<CmsNavKey, CopyKey> = {
   people: 'navPeople',
+  need: 'navNeed',
   overview: 'navOverview',
   person: 'navPerson',
   announcement: 'navAnnouncement',
@@ -79,11 +80,12 @@ function StatusMark({ status }: { status: SectionStatus | 'not_started' }) {
   return <NotStartedIcon name={copy.statusNotStarted} />;
 }
 
-/** The nav order: Overview, the sections in their real-world order, Your people (a person's details are reached from Your people), then the account. */
+/** The nav order: Overview, the sections in their real-world order, Your people (a person's details are reached from Your people), What you'll need, then the account. */
 export const NAV_ORDER: readonly CmsNavKey[] = [
   'overview',
   ...SECTION_ORDER.filter((key) => key !== 'person'),
   'people',
+  'need',
   'account',
 ];
 

@@ -33,7 +33,7 @@ describe('Overview', () => {
   });
 
   it('person ready moves the Continue card to Announcement', async () => {
-    const { onOpen } = setup({ sectionStatus: { person: 'ready' } });
+    const { onOpen } = setup({ personName: 'Margaret Hayes' });
     expect(screen.getByRole('button', { name: /^The person Ready/ })).not.toHaveTextContent('Continue');
     await userEvent.click(screen.getByRole('button', { name: /^Announcement Not started .*Continue$/ }));
     expect(onOpen).toHaveBeenCalledWith('announcement');
@@ -41,7 +41,8 @@ describe('Overview', () => {
 
   it('shows no Continue and no separate Next button when every section is ready', () => {
     setup({
-      sectionStatus: { person: 'ready', announcement: 'ready', service: 'ready', obituary: 'ready', thanks: 'ready' },
+      personName: 'Margaret Hayes',
+      sectionStatus: { announcement: 'ready', service: 'ready', obituary: 'ready', thanks: 'ready' },
     });
     expect(screen.queryByText('Continue')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
@@ -54,8 +55,8 @@ describe('Overview', () => {
 
   it('lists the 5 sections in order with status and summary', () => {
     setup({
-      sectionStatus: { person: 'ready', service: 'in_progress' },
       personName: 'Margaret Hayes',
+      sectionStatus: { service: 'in_progress' },
       dateOfPassing: '2026-05-29',
       serviceType: 'Funeral',
       serviceDate: '2026-06-03',
@@ -269,7 +270,7 @@ describe('Overview', () => {
   });
 
   it('a Ready section shows an aria-hidden check beside its status text', () => {
-    const { container } = setup({ sectionStatus: { person: 'ready' } });
+    const { container } = setup({ personName: 'Margaret Hayes' });
     const icons = container.querySelectorAll('svg');
     expect(icons).toHaveLength(1);
     expect(icons[0]).toHaveAttribute('aria-hidden', 'true');
@@ -283,7 +284,7 @@ describe('Overview', () => {
   });
 
   it('has no counts, percentages or h1', () => {
-    const { container } = setup({ sectionStatus: { person: 'ready' } });
+    const { container } = setup({ personName: 'Margaret Hayes' });
     expect(container.textContent).not.toMatch(/\d+ of \d+/);
     expect(container.textContent).not.toMatch(/%/);
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
@@ -296,7 +297,8 @@ describe('Overview', () => {
   });
 
   it('never shows the phone card, even when every phone section is ready', () => {
-    setup({ sectionStatus: { person: 'ready', announcement: 'ready', service: 'ready', obituary: 'ready', thanks: 'ready' } });
+    setup({ personName: 'Margaret Hayes',
+      sectionStatus: { announcement: 'ready', service: 'ready', obituary: 'ready', thanks: 'ready' } });
     expect(screen.queryByRole('heading', { name: 'Ready to send from your phone' })).not.toBeInTheDocument();
     expect(screen.queryByText('Ready to send from your phone')).not.toBeInTheDocument();
   });

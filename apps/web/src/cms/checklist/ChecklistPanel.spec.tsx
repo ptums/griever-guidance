@@ -32,6 +32,15 @@ describe('ChecklistPanel', () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
+  it('headings are h3 by default, and h2 with headingLevel 2, the certificate card included', () => {
+    const { rerender } = render(<ChecklistPanel checklist={{}} onSetItem={noop} onOpenItem={noop} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Certified death certificates' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    rerender(<ChecklistPanel checklist={{}} onSetItem={noop} onOpenItem={noop} headingLevel={2} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Certified death certificates' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+  });
+
   it('as a preview: every phase and item, no ticks, the keep-ticks line, and items still open', async () => {
     const onOpenItem = vi.fn();
     const { container } = render(<ChecklistPanel preview="owner" checklist={{}} onSetItem={noop} onOpenItem={onOpenItem} />);

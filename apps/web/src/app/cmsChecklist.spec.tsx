@@ -1,7 +1,7 @@
 /**
- * #421: the checklist panel and item detail wired into the editor. Focus rules from the #417/#418
- * audits: opening an item focuses the shell h1 (titled with the item), opening from the phone sheet
- * closes the sheet, and Back returns to the button that opened the item.
+ * #421, #1132: the checklist page ("What you'll need" in the side nav) and item detail wired into the
+ * editor. Focus rules from the #417/#418 audits: opening an item focuses the shell h1 (titled with the
+ * item), and Back returns to the page and the button that opened the item.
  */
 import { screen, waitFor, within } from '@testing-library/react';
 import { renderApp } from '../test/renderApp';
@@ -56,6 +56,16 @@ async function openOverview() {
   await screen.findByRole('heading', { level: 1, name: 'Overview' });
 }
 
+/** Opens the Overview, then "What you'll need" from the side nav. */
+async function openNeed(user: ReturnType<typeof userEvent.setup>) {
+  await openOverview();
+  await user.click(
+    within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }),
+  );
+  await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+  return within(screen.getByRole('main'));
+}
+
 function stored(): { checklist?: Record<string, string> } {
   return JSON.parse(window.localStorage.getItem('gg.sessions.v1') ?? '[]')[0];
 }
@@ -74,30 +84,30 @@ beforeEach(() => {
 });
 
 describe('checklist in the editor (#421)', () => {
-  it('opens an item from the panel: the h1 takes focus, and Back returns to the panel button', async () => {
+  it('shows the checklist as a page in the main column: What you\'ll need is the h1, with no complementary landmark', async () => {
     const user = userEvent.setup();
-    await openOverview();
-    const panel = within(
-      screen.getByRole('complementary', { name: "What you'll need" }),
-    );
-    const opener = panel.getByRole('button', { name: ITEM });
+    const page = await openNeed(user);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(page.getByRole('button', { name: ITEM })).toBeInTheDocument();
+    expect(window.location.pathname).toMatch(/^\/people\/[^/]+\/need$/);
+    expect(
+      within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('opens an item from the page: the h1 takes focus, and Back returns to the page and the button', async () => {
+    const user = userEvent.setup();
+    const page = await openNeed(user);
+    const opener = page.getByRole('button', { name: ITEM });
     await user.click(opener);
-    const heading = await screen.findByRole('heading', {
-      level: 1,
-      name: ITEM,
-    });
+    const heading = await screen.findByRole('heading', { level: 1, name: ITEM });
     expect(heading).toHaveFocus();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(
-      within(screen.getByRole('main')).getAllByRole('heading', { level: 2 })
-        .length,
-    ).toBeGreaterThan(0);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Overview' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
     // Closing is a real Back now (#856), so focus lands once the router has committed the page.
-    await waitFor(() => expect(opener).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: ITEM })).toHaveFocus());
   });
 
   it('Open Service on a service item closes the item and focuses the Service h1', async () => {
@@ -110,8 +120,7 @@ describe('checklist in the editor (#421)', () => {
         ),
       ),
     );
-    await openOverview();
-    const panel = within(screen.getByRole('complementary', { name: "What you'll need" }));
+    const panel = await openNeed(user);
     await user.click(panel.getByRole('button', { name: /^Set a date, time, and place for the service/ }));
     await screen.findByRole('heading', { level: 1, name: /^Set a date, time, and place/ });
     await user.click(screen.getByRole('button', { name: 'Open Service' }));
@@ -131,8 +140,7 @@ describe('checklist in the editor (#421)', () => {
         ].map((id) => [id, 'done']),
       ),
     );
-    await openOverview();
-    const panel = within(screen.getByRole('complementary', { name: "What you'll need" }));
+    const panel = await openNeed(user);
     // Obituary is a separate checklist, so it is not open by default.
     await user.click(panel.getByRole('button', { name: 'Obituary checklist' }));
     await user.click(panel.getByRole('button', { name: /^Write the obituary/ }));
@@ -158,21 +166,11 @@ describe('checklist in the editor (#421)', () => {
     ).toHaveFocus();
   });
 
-  it('opens an item from the phone sheet, closes the sheet, and Back falls to the h1', async () => {
-    const user = userEvent.setup();
+  it('has no phone sheet and no What you\'ll need button in the page or the header', async () => {
     await openOverview();
-    await user.click(within(screen.getByRole('main')).getByRole('button', { name: "What you'll need" }));
-    const dialog = await screen.findByRole('dialog');
-    await user.click(within(dialog).getByRole('button', { name: ITEM }));
+    expect(screen.queryByRole('button', { name: "What you'll need" })).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(
-      await screen.findByRole('heading', { level: 1, name: ITEM }),
-    ).toHaveFocus();
-    await user.click(screen.getByRole('button', { name: 'Back' }));
-    await screen.findByRole('heading', { level: 1, name: 'Overview' });
-    expect(
-      within(screen.getByRole('main')).getByRole('button', { name: "What you'll need" }),
-    ).toHaveFocus();
+    expect(document.querySelector('[data-checklist-opener]')).toBeNull();
   });
 
   it('Done on the item saves it, shows the Overview with the h1 focused, and the Next button names the next item (#1071)', async () => {
@@ -197,34 +195,18 @@ describe('checklist in the editor (#421)', () => {
   it('un-marking Done keeps the item open (#1071)', async () => {
     const user = userEvent.setup();
     seed({ pronouncement: 'done' });
-    await openOverview();
-    await user.click(
-      within(screen.getByRole('complementary')).getByRole('button', { name: ITEM }),
-    );
+    const page = await openNeed(user);
+    await user.click(page.getByRole('button', { name: ITEM }));
     await screen.findByRole('heading', { level: 1, name: ITEM });
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Done' }));
     expect(stored().checklist).not.toHaveProperty('pronouncement', 'done');
     expect(screen.getByRole('heading', { level: 1, name: ITEM })).toBeInTheDocument();
   });
 
-  it('marks the open item in the panel with aria-current', async () => {
+  it('marks no item as current on the page, since the page and an open item are never shown together', async () => {
     const user = userEvent.setup();
-    await openOverview();
-    const panel = within(screen.getByRole('complementary'));
-    expect(panel.getByRole('button', { name: ITEM })).not.toHaveAttribute(
-      'aria-current',
-    );
-    await user.click(panel.getByRole('button', { name: ITEM }));
-    await screen.findByRole('heading', { level: 1, name: ITEM });
-    expect(panel.getByRole('button', { name: ITEM })).toHaveAttribute(
-      'aria-current',
-      'true',
-    );
-    expect(
-      panel.getByRole('button', {
-        name: 'Contact a funeral home or cremation provider to take custody of the body',
-      }),
-    ).not.toHaveAttribute('aria-current');
+    const page = await openNeed(user);
+    expect(page.getByRole('button', { name: ITEM })).not.toHaveAttribute('aria-current');
   });
 
   it('saves a state set on the detail, and a section choice leaves the detail', async () => {
@@ -245,17 +227,14 @@ describe('checklist in the editor (#421)', () => {
     ).toHaveFocus();
   });
 
-  it('sets a state from the panel without opening the detail', async () => {
+  it('ticks an item on the page and it persists, without opening the detail', async () => {
     const user = userEvent.setup();
-    await openOverview();
-    const group = within(screen.getByRole('complementary')).getByRole('group', {
-      name: ITEM,
-    });
+    const page = await openNeed(user);
+    const group = page.getByRole('group', { name: ITEM });
     await user.click(within(group).getByRole('button', { name: 'Done' }));
     expect(stored().checklist).toEqual({ pronouncement: 'done' });
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Overview' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: 'Done' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('has no sms: link with the panel and the detail open (C1)', async () => {
@@ -283,7 +262,9 @@ describe('checklist in the editor (#421)', () => {
     const user = userEvent.setup();
     const view = renderApp(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Overview' });
-    const group = within(screen.getByRole('complementary')).getByRole('group', {
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
+    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+    const group = within(screen.getByRole('main')).getByRole('group', {
       name: ITEM,
     });
     await user.click(within(group).getByRole('button', { name: 'Done' }));
@@ -296,8 +277,10 @@ describe('checklist in the editor (#421)', () => {
       await screen.findByRole('button', { name: 'Harold Price' }),
     );
     await screen.findByRole('heading', { level: 1, name: 'Overview' });
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
+    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
     expect(storedChecklist('s2') ?? {}).toEqual({});
-    const other = within(screen.getByRole('complementary')).getByRole('group', {
+    const other = within(screen.getByRole('main')).getByRole('group', {
       name: ITEM,
     });
     expect(within(other).getByRole('button', { name: 'Done' })).toHaveAttribute(

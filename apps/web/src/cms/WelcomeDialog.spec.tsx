@@ -6,7 +6,7 @@ import { WelcomeDialog } from './WelcomeDialog';
 // The approved copy (#1119), word for word, so a rename or an edit in a copy file shows up here.
 const STEP_1 = "Here you plan what to tell people about the person you've lost. Everything is saved as you go. You can stop and come back. Nothing is sent from this site. When a part is ready, you send it yourself from your phone.";
 const STEP_2 = 'Start with The person: their name and dates. After that, open Announcement, Service, Obituary and Thank-yous when you are ready for each one. Each part is on the Overview and in the list on the left. On a phone, tap Sections at the top.';
-const STEP_3 = "What you'll need is a checklist of real-world tasks, in the order they usually happen. Not everything applies to every family, and you don't need to do it all at once. Open it with the What you'll need button near the top of the page.";
+const STEP_3 = "What you'll need is a checklist of real-world tasks, in the order they usually happen. Not everything applies to every family, and you don't need to do it all at once. Open What you'll need from the list on the left. On a phone, open Sections at the top to find the list.";
 const HINT = 'You can open this guide again from Your account.';
 
 function Harness({ onClose = vi.fn(), withRef = true }: { onClose?: () => void; withRef?: boolean }) {
