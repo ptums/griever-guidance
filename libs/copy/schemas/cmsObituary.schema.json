@@ -23,6 +23,8 @@
     "partCareerHeading",
     "partInterestsHeading",
     "samePlaceLabel",
+    "samePlaceFuneralHomeSet",
+    "samePlaceChurchSet",
     "groupFamilyHeading",
     "groupEventsHeading",
     "groupServiceHeading",
@@ -138,6 +140,12 @@
       "$ref": "#/$defs/text"
     },
     "samePlaceLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "samePlaceFuneralHomeSet": {
+      "$ref": "#/$defs/text"
+    },
+    "samePlaceChurchSet": {
       "$ref": "#/$defs/text"
     },
     "groupFamilyHeading": {

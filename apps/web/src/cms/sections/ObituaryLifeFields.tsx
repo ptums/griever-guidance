@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
-import { screenCopy } from '@griever/copy';
+import { fill, screenCopy } from '@griever/copy';
 import { AccordionSection } from '../AccordionSection';
 import { ANY_PLACE_TYPES, BURIAL_PLACE_TYPES, SERVICE_PLACE_TYPES } from '../../lib/places/placesClient';
 import { DateInput, todayISO } from '../../lib/DateField';
@@ -242,25 +242,45 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
   const derivedAge = ageFrom(values.birthDate ?? '', values.dateOfPassing ?? '');
 
   const servicePlace = (values.servicePlace ?? '').trim();
+  // What each field held just before it was ticked, so unticking gives it back.
+  const beforeSamePlace = useRef<Partial<Record<TextKey, string>>>({});
+  const [samePlaceNote, setSamePlaceNote] = useState<{ key: TextKey; text: string } | null>(null);
   // Shown under funeral home and place of worship once the funeral service has a place.
+  // Its own div keeps it out of the `.gg-field > label` style, so it is body size like "Private burial".
   function renderSamePlace(spec: FieldSpec) {
     const isFuneralPlace = spec.key === 'obituaryFuneralHome' || spec.key === 'obituaryChurch';
     if (!isFuneralPlace || servicePlace === '') {
       return null;
     }
     const current = (values[spec.key] ?? '').trim();
+    const setMessage = spec.key === 'obituaryFuneralHome' ? copy.samePlaceFuneralHomeSet : copy.samePlaceChurchSet;
     return (
-      <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
-          className="m-0 h-5 w-5"
-          checked={current === servicePlace}
-          onChange={(e) => {
-            onChange({ [spec.key]: e.target.checked ? servicePlace.slice(0, FLOW_DETAIL_MAX_LENGTH[spec.key]) : '' });
-          }}
-        />
-        {copy.samePlaceLabel}
-      </label>
+      <div>
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            className="m-0 h-5 w-5"
+            checked={current === servicePlace}
+            aria-describedby={`${id}-${spec.key}-label`}
+            onChange={(e) => {
+              if (e.target.checked) {
+                beforeSamePlace.current[spec.key] = values[spec.key] ?? '';
+                // Cut to the saved length, as the server would. Today every limit is 200, so this only matters if one is lowered.
+                onChange({ [spec.key]: servicePlace.slice(0, FLOW_DETAIL_MAX_LENGTH[spec.key]) });
+                setSamePlaceNote({ key: spec.key, text: fill(setMessage, { place: servicePlace }) });
+                return;
+              }
+              onChange({ [spec.key]: beforeSamePlace.current[spec.key] ?? '' });
+              delete beforeSamePlace.current[spec.key];
+              setSamePlaceNote(null);
+            }}
+          />
+          {copy.samePlaceLabel}
+        </label>
+        <div role="status" aria-live="polite" className="sr-only">
+          {samePlaceNote?.key === spec.key ? samePlaceNote.text : ''}
+        </div>
+      </div>
     );
   }
 
@@ -414,6 +434,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
     key: ObituaryLifeGroup,
     heading: string,
     fields: FieldSpec[],
+    // When `parts` is set, `fields` and `tail` are ignored: each part brings its own fields.
     { lead, tail, parts }: { lead?: ReactNode; tail?: ReactNode; parts?: typeof lifeParts } = {},
   ) {
     const headingId = `${id}-${key}-heading`;
@@ -432,7 +453,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
               className={
                 index === 0
                   ? 'flex flex-col gap-4'
-                  : 'flex flex-col gap-4 border-0 border-t border-solid border-t-[var(--color-v2-card-border)] pt-6'
+                  : 'flex flex-col gap-4 border-0 border-t border-solid border-t-[var(--color-v2-divider)] pt-6'
               }
             >
               <h3 className="m-0">{part.heading}</h3>

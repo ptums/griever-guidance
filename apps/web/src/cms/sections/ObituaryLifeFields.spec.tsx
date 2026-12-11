@@ -1171,11 +1171,17 @@ describe('ObituaryLifeFields life parts', () => {
     const { container } = renderLife();
     const parts = Array.from(container.querySelectorAll('[data-part]'));
     expect(parts.map((p) => p.className.includes('border-t'))).toEqual([false, true, true, true]);
+    expect(parts[1].className).toContain('--color-v2-divider');
   });
 
   it('shows the parts in the accordion path too', () => {
     render(<ObituaryLifeFields values={{}} onChange={none} onServiceChange={none} onPersonChange={none} />);
-    expect(screen.getByRole('heading', { level: 2, name: copy.groupLifeHeading })).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: copy.groupLifeHeading });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const h3 = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(h3).toEqual(['Personal', 'Education', 'Career', 'Interests']);
   });
 });
 
@@ -1233,6 +1239,53 @@ describe('ObituaryLifeFields same as the funeral service place', () => {
     await userEvent.click(church);
     expect(patches[1]).toEqual({ obituaryChurch: '' });
     expect(screen.getByLabelText(copy.churchLabel)).toHaveValue('');
+  });
+
+  it('unticking restores the typed text from before the tick', async () => {
+    const { patches } = setupService({ servicePlace: 'St. Mary', obituaryChurch: 'Grace Chapel' });
+    const church = screen.getAllByRole('checkbox', { name: sameLabel })[1];
+    await userEvent.click(church);
+    expect(screen.getByLabelText(copy.churchLabel)).toHaveValue('St. Mary');
+    await userEvent.click(church);
+    expect(patches[1]).toEqual({ obituaryChurch: 'Grace Chapel' });
+    expect(screen.getByLabelText(copy.churchLabel)).toHaveValue('Grace Chapel');
+  });
+
+  it('unticking a box ticked from blank gives a blank field', async () => {
+    setupService({ servicePlace: 'St. Mary' });
+    const home = screen.getAllByRole('checkbox', { name: sameLabel })[0];
+    await userEvent.click(home);
+    await userEvent.click(home);
+    expect(screen.getByLabelText(copy.funeralHomeLabel)).toHaveValue('');
+  });
+
+  it('describes each box by its own field label', () => {
+    setupService({ servicePlace: 'St. Mary' });
+    const [home, church] = screen.getAllByRole('checkbox', { name: sameLabel });
+    expect(home).toHaveAccessibleDescription(copy.funeralHomeLabel);
+    expect(church).toHaveAccessibleDescription(copy.churchLabel);
+  });
+
+  it('says what was set, in a polite status line, and clears it on untick', async () => {
+    setupService({ servicePlace: 'St. Mary' });
+    const [home, church] = screen.getAllByRole('checkbox', { name: sameLabel });
+    const statuses = () => screen.getAllByRole('status').map((s) => s.textContent);
+    await userEvent.click(home);
+    expect(statuses()).toContain('Funeral home set to St. Mary.');
+    await userEvent.click(church);
+    expect(statuses()).toContain('Place of worship set to St. Mary.');
+    expect(statuses()).not.toContain('Funeral home set to St. Mary.');
+    await userEvent.click(church);
+    expect(statuses()).not.toContain('Place of worship set to St. Mary.');
+    expect(screen.getAllByRole('status')[0]).toHaveAttribute('aria-live', 'polite');
+  });
+
+  it('keeps the label out of the .gg-field label style', () => {
+    setupService({ servicePlace: 'St. Mary' });
+    for (const box of screen.getAllByRole('checkbox', { name: sameLabel })) {
+      const label = box.closest('label');
+      expect(label?.parentElement?.classList.contains('gg-field')).toBe(false);
+    }
   });
 
   it('is checked when the field already equals the place', () => {

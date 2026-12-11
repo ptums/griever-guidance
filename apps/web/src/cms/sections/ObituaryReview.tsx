@@ -7,6 +7,23 @@ import { MarkReady } from './MarkReady';
 const copy = screenCopy('cmsObituary');
 const draftCopy = screenCopy('obituaryDraft');
 
+/** Sets the height from the content. Does nothing while the box is not rendered, and keeps the page where it was. */
+function fitTextHeight(el: HTMLTextAreaElement) {
+  // Hidden or not printed: both sizes are 0, and a height of 0px would stay when it shows again.
+  if (el.clientHeight === 0 && el.scrollHeight === 0) {
+    return;
+  }
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  el.style.height = 'auto';
+  const border = el.offsetHeight - el.clientHeight;
+  el.style.height = `${el.scrollHeight + border}px`;
+  // Collapsing the box for a moment can move the page; put it back.
+  if (window.scrollY !== scrollY) {
+    window.scrollTo(scrollX, scrollY);
+  }
+}
+
 interface Props {
   /** Printed as the heading above the obituary. */
   personName?: string;
@@ -46,21 +63,39 @@ export function ObituaryReview({ personName, draft, text, memorial, ready, onCha
   // Grow the box to its content so it never shows an inner scrollbar. rows={10} is the minimum:
   // the height is reset first, so scrollHeight is never below ten rows.
   useLayoutEffect(() => {
+    if (textRef.current) {
+      fitTextHeight(textRef.current);
+    }
+  }, [shownText]);
+  // A new width wraps the text differently, and a web font changes its metrics once loaded.
+  useEffect(() => {
     const box = textRef.current;
     if (!box) {
-      return;
+      return undefined;
     }
-    function fit(el: HTMLTextAreaElement) {
-      el.style.height = 'auto';
-      const border = el.offsetHeight - el.clientHeight;
-      el.style.height = `${el.scrollHeight + border}px`;
-    }
-    fit(box);
-    // A new width wraps the text differently.
-    const onResize = () => fit(box);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [shownText]);
+    let lastWidth = box.clientWidth;
+    let stopped = false;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(() => {
+            // Setting the height also resizes the box; only a width change needs a refit.
+            if (box.clientWidth !== lastWidth) {
+              lastWidth = box.clientWidth;
+              fitTextHeight(box);
+            }
+          });
+    observer?.observe(box);
+    void document.fonts?.ready.then(() => {
+      if (!stopped) {
+        fitTextHeight(box);
+      }
+    });
+    return () => {
+      stopped = true;
+      observer?.disconnect();
+    };
+  }, []);
   // Relies on onChange updating state synchronously (useSessions updateSection).
   useEffect(() => {
     if (focusMemorial.current) {
