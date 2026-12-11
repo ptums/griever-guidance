@@ -135,7 +135,7 @@ describe('ObituarySection', () => {
   it('shows the saved service and visitation values as editable fields', () => {
     setup({ ...person, servicePlace: 'Oak Chapel', serviceTime: '2:00 PM', visitationPlace: 'Hall' }, 'Service and visitation');
     expect(screen.getByLabelText('Funeral or memorial service Place')).toHaveValue('Oak Chapel');
-    expect(screen.getByLabelText('Funeral or memorial service Time')).toHaveValue('14:00');
+    expect(screen.getByLabelText('Funeral or memorial service Time (HH:MM AM/PM)')).toHaveValue('14:00');
     expect(screen.getByLabelText('Visitation or calling hours Place')).toHaveValue('Hall');
   });
 
