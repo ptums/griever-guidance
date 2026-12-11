@@ -41,7 +41,7 @@ const SERVICE_STEPS = [
   'Funeral or memorial service',
   'Burial',
   'Reception',
-  'Anything else people should know',
+  'Notes',
   'Review',
 ];
 
@@ -88,6 +88,16 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
     await startPerson(page);
     await openSection(page, 'Service', 'Service');
     await goToServiceStep(page, 'Burial');
+  },
+  'Service, reception step': async (page) => {
+    await startPerson(page);
+    await openSection(page, 'Service', 'Service');
+    await goToServiceStep(page, 'Reception');
+  },
+  'Service, notes step': async (page) => {
+    await startPerson(page);
+    await openSection(page, 'Service', 'Service');
+    await goToServiceStep(page, 'Notes');
   },
   'Service, review': async (page) => {
     await startPerson(page);

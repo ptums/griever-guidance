@@ -16,7 +16,7 @@ const NAMES = [
   'Funeral or memorial service',
   'Burial',
   'Reception',
-  'Anything else people should know',
+  'Notes',
   'Review',
 ];
 
@@ -80,6 +80,12 @@ describe('ServiceSection', () => {
     }
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+
+  it('the step heading is described by the step line, so the position is spoken', async () => {
+    setup();
+    await userEvent.click(next());
+    expect(stepHeading()).toHaveAccessibleDescription('Step 2 of 6: Funeral or memorial service');
   });
 
   it('step 1 has no Back; Back returns with the values kept', async () => {
@@ -226,7 +232,7 @@ describe('ServiceSection', () => {
 
   it('notes write serviceNotes', async () => {
     const { patches } = setup();
-    await goTo('Anything else people should know');
+    await goTo('Notes');
     await userEvent.type(screen.getByRole('textbox', { name: 'Anything else people should know' }), 'N');
     expect(patches.at(-1)).toEqual({ serviceNotes: 'N' });
   });
@@ -239,7 +245,7 @@ describe('ServiceSection', () => {
       await goTo('Review');
       expect(preview().querySelector('p.whitespace-pre-line')?.textContent).toBe('A reception will be held at Hall.');
       expect(screen.queryByLabelText('Message')).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Use the details above' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Use the details you added' })).toBeNull();
     });
 
     it('is not a live region, has no sms/bubble class, and shows calm text with no details', async () => {
@@ -249,13 +255,13 @@ describe('ServiceSection', () => {
       expect(preview().closest('[aria-live]')).toBeNull();
       expect(preview().querySelector('[aria-live]')).toBeNull();
       expect(preview()).not.toHaveTextContent(/undefined|null/);
-      expect(preview()).toHaveTextContent('Add the details above and the message will appear here.');
+      expect(preview()).toHaveTextContent('Add the details in the steps before and the message will appear here.');
     });
 
     it('shows a placeholder when the edited message is empty', async () => {
       setup({ serviceMessage: '' });
       await goTo('Review');
-      expect(preview()).toHaveTextContent('Add the details above and the message will appear here.');
+      expect(preview()).toHaveTextContent('Add the details in the steps before and the message will appear here.');
     });
 
     it('headings sit one level under the step heading', async () => {
@@ -280,18 +286,18 @@ describe('ServiceSection', () => {
       await change();
       await userEvent.type(message(), 'X');
       expect(patches.at(-1)?.serviceMessage).toMatch(/X$/);
-      await userEvent.click(screen.getByRole('button', { name: 'Use the details above' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Use the details you added' }));
       expect(patches.at(-1)).toEqual({ serviceMessage: undefined });
       expect(screen.queryByLabelText('Message')).toBeNull();
       expect(preview().querySelector('p.whitespace-pre-line')?.textContent).toBe("Margaret Hayes' service will be held June 3, 2026.");
-      expect(screen.queryByRole('button', { name: 'Use the details above' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Use the details you added' })).toBeNull();
       expect(screen.getByRole('button', { name: 'Change the words' })).toHaveFocus();
     });
 
-    it('Use the details above from the preview keeps focus on Change the words', async () => {
+    it('Use the details you added from the preview keeps focus on Change the words', async () => {
       setup({ serviceMessage: 'Mine' });
       await goTo('Review');
-      await userEvent.click(screen.getByRole('button', { name: 'Use the details above' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Use the details you added' }));
       expect(screen.getByRole('button', { name: 'Change the words' })).toHaveFocus();
     });
 
@@ -306,7 +312,7 @@ describe('ServiceSection', () => {
       await userEvent.type(message(), ' Thank you.');
       await userEvent.click(screen.getByRole('button', { name: 'Done' }));
       expect(preview().querySelector('p.whitespace-pre-line')?.textContent).toMatch(/ Thank you\.$/);
-      expect(screen.getByRole('button', { name: 'Use the details above' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Use the details you added' })).toBeInTheDocument();
     });
 
     it('the edited words are kept when the family goes back and returns', async () => {
@@ -316,7 +322,6 @@ describe('ServiceSection', () => {
       await userEvent.type(message(), 'X');
       await goTo('Reception');
       await goTo('Review');
-      expect(screen.getByLabelText('Message')).toHaveValue(message().value);
       expect(message().value).toMatch(/X$/);
     });
 
@@ -332,8 +337,8 @@ describe('ServiceSection', () => {
     it('the hint is one sentence, changes once edited, stays linked to the textarea, and reset restores it', async () => {
       setup({ personName: 'Margaret Hayes' });
       await goTo('Review');
-      const original = 'We start it from the details above. You can change it.';
-      const stale = 'You changed the words, so new details above will not appear in them.';
+      const original = 'We start it from the details you added. You can change it.';
+      const stale = 'You changed the words, so the details you added will not appear in them.';
       const hint = () => document.querySelector('[id$="-message-hint"]');
       expect(hint()).toHaveTextContent(original);
       await change();
@@ -341,7 +346,7 @@ describe('ServiceSection', () => {
       await userEvent.type(message(), 'X');
       expect(hint()).toHaveTextContent(stale);
       expect(message()).toHaveAccessibleDescription(stale);
-      await userEvent.click(screen.getByRole('button', { name: 'Use the details above' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Use the details you added' }));
       expect(hint()).toHaveTextContent(original);
     });
 

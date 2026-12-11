@@ -117,7 +117,8 @@ describe('ObituaryWizard', () => {
     expect(bar()).toHaveAttribute('aria-valuetext', "Step 1 of 8: The person's name");
     await userEvent.click(next());
     expect(bar()).toHaveAttribute('aria-valuenow', '2');
-    expect(screen.getByText('Step 2 of 8: Their life', { selector: 'p' })).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Step 2 of 8: Their life', { selector: 'p' })).not.toHaveAttribute('aria-hidden');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAccessibleDescription('Step 2 of 8: Their life');
   });
 
   it('gives a step section one name, its heading, and no named group inside', async () => {
