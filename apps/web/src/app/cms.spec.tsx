@@ -262,14 +262,14 @@ describe('editor on (#395)', () => {
     await user.click(nav.getByRole('link', { name: /^Obituary/ }));
     await screen.findByRole('heading', { level: 1, name: 'Obituary' });
     await nextToStep(user, 'Service and visitation');
-    fireEvent.change(screen.getByLabelText('Funeral or memorial service Time'), { target: { value: '14:00' } });
+    fireEvent.change(screen.getByLabelText('Funeral or memorial service Time (HH:MM AM/PM)'), { target: { value: '14:00' } });
     expect(stored()[0]).toMatchObject({ serviceTime: '2:00 PM' });
     expect(stored()[0].sectionStatus?.['service']).toBe('in_progress');
     await nextToStep(user, 'Review');
     expect((screen.getByLabelText('Obituary') as HTMLTextAreaElement).value).toContain('2:00 PM');
     await user.click(nav.getByRole('link', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
-    expect(screen.getByLabelText('Funeral or memorial service Time')).toHaveValue('14:00');
+    expect(screen.getByLabelText('Funeral or memorial service Time (HH:MM AM/PM)')).toHaveValue('14:00');
   });
 
   it('a cemetery typed on Service shows on Obituary', async () => {

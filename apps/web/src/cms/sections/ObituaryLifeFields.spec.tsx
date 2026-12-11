@@ -740,16 +740,16 @@ describe('ObituaryLifeFields', () => {
       });
       expect(screen.getByLabelText(`${service} Place`)).toHaveValue('Oak Chapel');
       expect(screen.getByLabelText(`${service} Date`, { selector: 'input' })).toHaveValue('June 5, 2026');
-      expect(screen.getByLabelText(`${service} Time`)).toHaveValue('14:00');
+      expect(screen.getByLabelText(`${service} Time (HH:MM AM/PM)`)).toHaveValue('14:00');
       expect(screen.getByLabelText(`${visitation} Place`)).toHaveValue('Hall');
       expect(screen.getByLabelText(`${visitation} Date`, { selector: 'input' })).toHaveValue('June 4, 2026');
-      expect(screen.getByLabelText(`${visitation} Time`)).toHaveValue('18:00');
+      expect(screen.getByLabelText(`${visitation} Time (HH:MM AM/PM)`)).toHaveValue('18:00');
     });
 
     it('sends only the typed key through onServiceChange', async () => {
       const { patches, servicePatches } = setup();
       // The time control speaks 24-hour; the saved value is the Service format.
-      fireEvent.change(screen.getByLabelText(`${service} Time`), { target: { value: '14:00' } });
+      fireEvent.change(screen.getByLabelText(`${service} Time (HH:MM AM/PM)`), { target: { value: '14:00' } });
       await userEvent.type(screen.getByLabelText(`${visitation} Place`), 'H');
       expect(servicePatches).toEqual([{ serviceTime: '2:00 PM' }, { visitationPlace: 'H' }]);
       expect(patches).toEqual([]);

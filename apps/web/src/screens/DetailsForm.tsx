@@ -1,8 +1,11 @@
 import type { useSendFlow } from '@griever/hooks';
+import { screenCopy } from '@griever/copy';
 import { TopBar, Eyebrow, SavedNote } from '../lib/ui';
 import { StartAgain } from '../lib/StartAgain';
 import { DateInput } from '../lib/DateField';
 import { TimeInput } from '../lib/TimeField';
+
+const cmsCopy = screenCopy('cmsService');
 
 type Flow = ReturnType<typeof useSendFlow>;
 
@@ -44,7 +47,7 @@ export function DetailsForm({ flow }: Props) {
         return (
           <div key={field.key} className="gg-field">
             <label id={`field-${field.key}-label`} htmlFor={`field-${field.key}`}>
-              {field.label}
+              {isTime ? cmsCopy.timeLabel : field.label}
               {!field.required && (
                 <span style={{ color: 'var(--text-eyebrow)' }}> (optional)</span>
               )}

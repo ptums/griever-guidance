@@ -51,3 +51,10 @@ describe('Service date calendar button', () => {
     expect(screen.getByRole('button', { name: /^Service date.* Choose date from calendar$/ })).toBeInTheDocument();
   });
 });
+
+describe('Service time field', () => {
+  it('is named with its format', () => {
+    render(<Harness />);
+    expect(screen.getByLabelText(/^Time \(HH:MM AM\/PM\)/)).toBe(document.getElementById('field-serviceTime'));
+  });
+});
