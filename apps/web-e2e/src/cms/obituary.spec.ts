@@ -8,7 +8,7 @@ import type { Page } from '@playwright/test';
  */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-// The start of the message. It goes on to name the Memorial when the Memorial has placeholders.
+// The old placeholder message, gone since #1130: Mark as ready is never blocked by blanks.
 const BLOCKED = 'Some placeholder text is still in [brackets]';
 
 async function violations(page: Page, { contrastOnly = false } = {}) {
@@ -42,16 +42,6 @@ const obituary = (page: Page) => page.getByRole('textbox', { name: 'Obituary', e
 const memorial = (page: Page) => page.getByRole('textbox', { name: 'Memorial', exact: true });
 const memorialSwitch = (page: Page) => page.getByRole('switch', { name: 'Add Memorial' });
 const markReady = (page: Page) => page.getByRole('button', { name: 'Mark as ready' });
-
-/** The visible red line, not the screen-reader status node that carries the same words. */
-const blockedLine = (page: Page) => page.locator('p:not([role="status"])', { hasText: BLOCKED });
-
-/** Playwright's click() waits on an aria-disabled button until the timeout, so press it with the keyboard. Then check the press landed: the status is written only on a blocked press. */
-async function pressBlockedMarkReady(page: Page) {
-  await markReady(page).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('status').filter({ hasText: BLOCKED })).toHaveCount(1);
-}
 
 /** The steps in the order the wizard shows them. The text on screen reads "Step N of 8: name". */
 const STEPS = [
@@ -95,7 +85,7 @@ async function onEveryStep(page: Page, check: (step: string) => Promise<string[]
   return found;
 }
 
-/** Fills the name, life and survivor fields, adds the memorial, and presses Mark as ready with placeholders left. */
+/** Fills the name, life and survivor fields and adds the memorial, leaving placeholders in both boxes. */
 async function fillFieldsAndAddMemorial(page: Page) {
   await goToStep(page, 'Their life');
   await page.getByLabel('Age (optional)').fill('87');
@@ -110,7 +100,6 @@ async function fillFieldsAndAddMemorial(page: Page) {
 
   await goToStep(page, 'Review');
   await memorialSwitch(page).click();
-  await pressBlockedMarkReady(page);
 }
 
 test.describe('Obituary section (WEB-6)', () => {
@@ -125,7 +114,7 @@ test.describe('Obituary section (WEB-6)', () => {
     await expect(page.getByRole('textbox', { name: 'Date they passed (optional)', exact: true })).toHaveValue('June 1, 2026');
   });
 
-  test('fields fill the text, the memorial is added, and Ready is refused until no placeholder is left', async ({ page }) => {
+  test('fields fill the text, the memorial is added, and Mark as ready works with placeholders left', async ({ page }) => {
     await openObituary(page);
 
     // Nothing typed yet: the name from The person is in paragraph 1, the rest are placeholders. The text is on Review.
@@ -167,41 +156,37 @@ test.describe('Obituary section (WEB-6)', () => {
     await expect(memorial(page)).toBeFocused();
     await expect(memorial(page)).toHaveValue(/^Memorial donations may be made to \[ORGANIZATION NAME\]/);
 
-    // Placeholders are left in both boxes: Ready is refused and says why.
+    // Placeholders are left in both boxes: Mark as ready still works, and says nothing about brackets.
     const toggle = markReady(page);
-    await expect(toggle).toHaveAttribute('aria-disabled', 'true');
-    await expect(blockedLine(page)).toBeVisible();
-    await pressBlockedMarkReady(page);
+    await expect(page.getByText(BLOCKED)).toHaveCount(0);
+    await expect(toggle).not.toHaveAttribute('aria-disabled');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await expect(toggle).toHaveAttribute('aria-disabled', 'true');
-    await expect(blockedLine(page)).toBeVisible();
 
-    // Typed text without the template words, in the obituary only: the memorial still blocks Ready.
+    // Typed text and memorial: Ready works the same.
     await obituary(page).fill(
       'Margaret Hayes, 87, of Springfield, Illinois, passed away on May 29, 2026. She was loved by everyone who knew her.\n\nMargaret is survived by her husband, John Hayes of Austin.',
     );
-    await expect(toggle).toHaveAttribute('aria-disabled', 'true');
-
-    // Both boxes typed in full: Ready turns on.
     await memorial(page).fill('Memorial donations may be made to the Springfield Library, 12 Main Street, Springfield. The family thanks the nurses at Mercy Hospital.');
     await expect(toggle).not.toHaveAttribute('aria-disabled');
-    await expect(page.getByText(BLOCKED)).toHaveCount(0);
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('no WCAG A/AA violations with the fields filled, the memorial open and the Ready message showing (contrast checked separately)', async ({ page }) => {
+  test('no WCAG A/AA violations with the fields filled, the memorial open (contrast checked separately)', async ({ page }) => {
     await openObituary(page);
     await fillFieldsAndAddMemorial(page);
     expect(await onEveryStep(page, () => violations(page))).toEqual([]);
-    await expect(blockedLine(page)).toBeVisible();
+    await expect(markReady(page)).not.toHaveAttribute('aria-disabled');
   });
 
-  test('text meets AA contrast with the Ready message showing', async ({ page }) => {
+  test('text meets AA contrast with the memorial open and placeholders left', async ({ page }) => {
     await openObituary(page);
     await fillFieldsAndAddMemorial(page);
     expect(await onEveryStep(page, () => violations(page, { contrastOnly: true }))).toEqual([]);
-    await expect(blockedLine(page)).toBeVisible();
+    await expect(markReady(page)).not.toHaveAttribute('aria-disabled');
   });
 
   test('paired fields share a row at 1280px and nothing scrolls sideways at 375px', async ({ page }) => {

@@ -2,9 +2,9 @@
   "intro": "We start the obituary from the details below. You can change any of it.",
   "cityLabel": "City where they lived (optional)",
   "textLabel": "Obituary",
-  "textHint": "We start it from the details above. You can change it.",
-  "textHintEdited": "You changed the obituary, so new details above won’t appear in it. Use the details above to start it again.",
-  "useDetails": "Use the details above",
+  "textHint": "We wrote this from the details you entered. You can change it.",
+  "textHintEdited": "You changed the obituary, so new details won’t appear in it. Use the details to start it again.",
+  "useDetails": "Use the details",
   "groupNameHeading": "The person's name",
   "groupLifeHeading": "Their life",
   "groupFamilyHeading": "Their family",
@@ -64,9 +64,6 @@
   "undoMemorialRemoved": "Undo",
   "memorialLabel": "Memorial",
   "memorialHint": "Replace the placeholder text with the memorial details.",
-  "readyPlaceholders": "Some placeholder text is still in [brackets]. Replace it before you mark this ready.",
-  "readyPlaceholdersMemorial": "Some placeholder text is still in [brackets] in the Memorial. Replace it before you mark this ready.",
-  "readyPlaceholdersBoth": "Some placeholder text is still in [brackets] in the obituary and in the Memorial. Replace it before you mark this ready.",
   "personRowField": "{field}, person {n}",
   "peopleLimit": "This list holds up to 40 people.",
   "removePersonUnnamed": "Remove person {n}",
@@ -83,5 +80,6 @@
   "stepService": "Funeral home and place of worship",
   "stepReview": "Review",
   "stepBack": "Back",
-  "stepNext": "Next"
+  "stepNext": "Next",
+  "reviewIntro": "Read the obituary below. You can change any of it."
 }
