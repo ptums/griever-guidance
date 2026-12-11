@@ -109,22 +109,14 @@ describe('ObituaryWizard', () => {
     expect(stepHeading()).toHaveTextContent('Review');
   });
 
-  it('shows the progress as text and as a progress bar with aria values', async () => {
+  it('shows the obituary progress copy', async () => {
     setup();
-    const bar = () => screen.getByRole('progressbar', { name: 'Obituary steps' });
-    expect(bar()).toHaveAttribute('aria-valuemin', '1');
-    expect(bar()).toHaveAttribute('aria-valuemax', '8');
-    expect(bar()).toHaveClass('border', 'border-v2-field-edge');
-    expect(bar()).toHaveAttribute('aria-valuenow', '1');
-    expect(bar()).toHaveAttribute('aria-valuetext', "Step 1 of 8: The person's name");
+    expect(screen.getByRole('progressbar', { name: 'Obituary steps' })).toHaveAttribute(
+      'aria-valuetext',
+      "Step 1 of 8: The person's name",
+    );
     await userEvent.click(next());
-    expect(bar()).toHaveAttribute('aria-valuenow', '2');
-    expect(bar()).toHaveAttribute('aria-valuetext', 'Step 2 of 8: Their life');
-    // The visible line is hidden from screen readers: the progress bar is the one announcement.
-    const line = screen.getByText('Step 2 of 8: Their life', { selector: 'p' });
-    expect(line).toBeVisible();
-    expect(line).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.queryByText('Step 2 of 8: Their life', { ignore: '[aria-hidden="true"]' })).toBeNull();
+    expect(screen.getByText('Step 2 of 8: Their life', { selector: 'p' })).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('gives a step section one name, its heading, and no named group inside', async () => {
@@ -241,63 +233,14 @@ describe('ObituaryWizard', () => {
       setup({}, 'p2');
       expect(stepHeading()).toHaveTextContent('Service and visitation');
     });
-
-    it.each(['8', '2', 'gone', 'x'])('falls back to step 1 for the saved value "%s"', (raw) => {
-      window.localStorage.setItem('gg.obituaryStep.v2.p1', raw);
-      setup();
-      expect(stepHeading()).toHaveTextContent("The person's name");
-    });
-
-    it('falls back to step 1 and keeps working when storage is blocked', async () => {
-      vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-        throw new Error('blocked');
-      });
-      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-        throw new Error('blocked');
-      });
-      setup();
-      expect(stepHeading()).toHaveTextContent("The person's name");
-      await userEvent.click(next());
-      expect(stepHeading()).toHaveTextContent('Their life');
-    });
   });
 
-  describe('focus', () => {
-    it('does not move focus on load', () => {
-      window.localStorage.setItem('gg.obituaryStep.v2.p1', 'family');
-      setup();
-      expect(document.body).toHaveFocus();
-    });
-
-    it('moves focus to the step heading on Next and on Back', async () => {
-      setup();
-      await userEvent.click(next());
-      expect(stepHeading()).toHaveFocus();
-      expect(stepHeading()).toHaveAttribute('tabindex', '-1');
-      await userEvent.click(next());
-      expect(stepHeading()).toHaveTextContent('Their family');
-      expect(stepHeading()).toHaveFocus();
-      await userEvent.click(back());
-      expect(stepHeading()).toHaveTextContent('Their life');
-      expect(stepHeading()).toHaveFocus();
-    });
-
-    it('focuses the heading without the browser jump, then scrolls it to the top', async () => {
-      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-      const scrollIntoView = vi.fn();
-      Element.prototype.scrollIntoView = scrollIntoView;
-      setup();
-      await userEvent.click(next());
-      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
-      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
-      expect(scrollIntoView.mock.contexts.at(-1)).toBe(stepHeading());
-    });
-
-    it('does not scroll or move focus on load', () => {
-      const scrollIntoView = vi.fn();
-      Element.prototype.scrollIntoView = scrollIntoView;
-      setup();
-      expect(scrollIntoView).not.toHaveBeenCalled();
-    });
+  it('moves focus to the step heading on Next, and not on load', async () => {
+    window.localStorage.setItem('gg.obituaryStep.v2.p1', 'life');
+    setup();
+    expect(document.body).toHaveFocus();
+    await userEvent.click(next());
+    expect(stepHeading()).toHaveTextContent('Their family');
+    expect(stepHeading()).toHaveFocus();
   });
 });

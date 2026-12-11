@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { fill, screenCopy } from '@griever/copy';
+import type { ReactNode } from 'react';
+import { screenCopy } from '@griever/copy';
 import { PRECEDED_RELATIONS, SURVIVOR_RELATIONS } from '@griever/shared';
 import {
   ObituaryLifeFields,
@@ -11,11 +11,21 @@ import {
   type ServiceSharedPatch,
 } from './ObituaryLifeFields';
 import { ObituaryPeople } from './ObituaryPeople';
-import { readObituaryStep, writeObituaryStep } from './obituaryStepStorage';
+import { SectionWizard, type WizardStep } from '../SectionWizard';
 
 const copy = screenCopy('cmsObituary');
 
 type StepKey = ObituaryLifeGroup | 'survivedBy' | 'precededBy' | 'review';
+
+/** The obituary's step is kept under this key prefix; the saved key must not change. */
+const STORAGE_PREFIX = 'gg.obituaryStep.v2';
+
+const WIZARD_COPY = {
+  stepOf: copy.stepOf,
+  back: copy.stepBack,
+  next: copy.stepNext,
+  progressLabel: copy.progressLabel,
+};
 
 /** In the order the family goes through them. Review is last. */
 const STEPS: { key: StepKey; name: string }[] = [
@@ -28,8 +38,6 @@ const STEPS: { key: StepKey; name: string }[] = [
   { key: 'service', name: copy.stepService },
   { key: 'review', name: copy.stepReview },
 ];
-
-const STEP_KEYS = STEPS.map((s) => s.key);
 
 interface Props {
   /** The step is kept on this device for this person. */
@@ -46,34 +54,11 @@ interface Props {
 
 /** The obituary fields one step at a time. Every field saves as typed through the same props as before; only the step is kept here. */
 export function ObituaryWizard({ personId, values, onChange, onServiceChange, onPersonChange, review, intro }: Props) {
-  const id = useId();
-  const [index, setIndex] = useState(() => readObituaryStep(personId, STEP_KEYS));
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  // Focus moves only after the person changes the step, never on first load.
-  const moved = useRef(false);
   // The name boxes are kept here: the name step unmounts on every step change, and a cleared box must stay cleared.
   const nameEdit = useNameEdited(values.personName?.trim() ?? '');
-  useEffect(() => {
-    if (moved.current) {
-      const heading = headingRef.current;
-      // Focus without a jump, then bring the heading to the top. jsdom has no scrollIntoView.
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView?.({ block: 'start' });
-    }
-  }, [index]);
 
-  function go(next: number) {
-    moved.current = true;
-    setIndex(next);
-    writeObituaryStep(personId, STEPS[next].key);
-  }
-
-  const step = STEPS[index];
-  const label = fill(copy.stepOf, { n: index + 1, total: STEPS.length, name: step.name });
-  const last = index === STEPS.length - 1;
-
-  function body() {
-    if (step.key === 'survivedBy') {
+  function body(key: StepKey) {
+    if (key === 'survivedBy') {
       return (
         <ObituaryPeople
           bare
@@ -84,7 +69,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
         />
       );
     }
-    if (step.key === 'precededBy') {
+    if (key === 'precededBy') {
       return (
         <ObituaryPeople
           bare
@@ -95,12 +80,12 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
         />
       );
     }
-    if (step.key === 'review') {
+    if (key === 'review') {
       return review;
     }
     return (
       <ObituaryLifeFields
-        only={step.key}
+        only={key}
         values={values}
         nameEdit={nameEdit}
         onChange={onChange}
@@ -110,44 +95,15 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
     );
   }
 
+  const steps: WizardStep[] = STEPS.map((step) => ({ ...step, body: () => body(step.key) }));
+
   return (
-    <div className="flex flex-col gap-6">
-      {!last && intro}
-      <div className="flex flex-col gap-2 gg-print-hide">
-        {/* The progressbar announces the same words, so this is hidden from screen readers. */}
-        <p aria-hidden="true" className="m-0">
-          {label}
-        </p>
-        <div
-          role="progressbar"
-          aria-label={copy.progressLabel}
-          aria-valuemin={1}
-          aria-valuemax={STEPS.length}
-          aria-valuenow={index + 1}
-          aria-valuetext={label}
-          className="h-2 w-full overflow-hidden rounded-full border border-v2-field-edge bg-black/10"
-        >
-          <div className="h-full bg-v2-link" style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} />
-        </div>
-      </div>
-      <section aria-labelledby={`${id}-step-heading`} className="flex flex-col gap-4">
-        <h2 id={`${id}-step-heading`} ref={headingRef} tabIndex={-1} className={`m-0 ${last ? 'gg-print-hide' : ''}`}>
-          {step.name}
-        </h2>
-        {body()}
-      </section>
-      <div className="flex flex-wrap gap-3">
-        {index > 0 && (
-          <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
-            {copy.stepBack}
-          </button>
-        )}
-        {!last && (
-          <button type="button" className="gg-btn gg-btn-primary min-h-[44px]" onClick={() => go(index + 1)}>
-            {copy.stepNext}
-          </button>
-        )}
-      </div>
-    </div>
+    <SectionWizard
+      steps={steps}
+      copy={WIZARD_COPY}
+      personId={personId}
+      storageKeyPrefix={STORAGE_PREFIX}
+      intro={intro}
+    />
   );
 }
