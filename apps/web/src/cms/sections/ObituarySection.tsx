@@ -7,6 +7,7 @@ import {
   type ServiceSharedPatch,
 } from './ObituaryLifeFields';
 import { ObituaryReview } from './ObituaryReview';
+import { ObituaryActions } from './ObituaryActions';
 import { ObituaryWizard } from './ObituaryWizard';
 
 const copy = screenCopy('cmsObituary');
@@ -59,6 +60,7 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
   );
   const review = (
     <ObituaryReview
+      personName={values.personName}
       draft={prefill}
       text={values.obituaryText}
       memorial={values.obituaryMemorial ?? ''}
@@ -67,6 +69,13 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
       onReadyChange={onReadyChange}
       nextSection={nextSection}
       onNext={onNext}
+      actions={
+        <ObituaryActions
+          personName={values.personName ?? ''}
+          text={values.obituaryText ?? prefill}
+          memorial={values.obituaryMemorial ?? ''}
+        />
+      }
     />
   );
   return (

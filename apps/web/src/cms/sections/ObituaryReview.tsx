@@ -8,6 +8,8 @@ const copy = screenCopy('cmsObituary');
 const draftCopy = screenCopy('obituaryDraft');
 
 interface Props {
+  /** Printed as the heading above the obituary. */
+  personName?: string;
   /** The obituary built from the saved details. Shown until the family edits the text. */
   draft: string;
   /** The family's own text, or undefined while the draft is shown. */
@@ -24,7 +26,7 @@ interface Props {
 }
 
 /** The last obituary step: the whole draft to read and change, the memorial, and Mark as ready. Its headings sit below the Review h2. */
-export function ObituaryReview({ draft, text, memorial, ready, onChange, onReadyChange, nextSection, onNext, actions }: Props) {
+export function ObituaryReview({ personName, draft, text, memorial, ready, onChange, onReadyChange, nextSection, onNext, actions }: Props) {
   const id = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);
   const memorialRef = useRef<HTMLTextAreaElement>(null);
@@ -55,8 +57,8 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="m-0">{copy.reviewIntro}</p>
-      <div className="gg-field">
+      <p className="m-0 gg-print-hide">{copy.reviewIntro}</p>
+      <div className="gg-field gg-print-hide">
         <label htmlFor={`${id}-text`}>{copy.textLabel}</label>
         <p id={`${id}-text-hint`}>{edited ? copy.textHintEdited : copy.textHint}</p>
         <textarea
@@ -100,9 +102,8 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
           )}
         </div>
       </div>
-      {/* Download PDF and Print go here (#1131). */}
       {actions}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 gg-print-hide">
         <h3 id={`${id}-memorial-heading`} className="m-0">{copy.memorialHeading}</h3>
         <button
           type="button"
@@ -169,14 +170,22 @@ export function ObituaryReview({ draft, text, memorial, ready, onChange, onReady
           </div>
         )}
       </div>
-      <MarkReady
-        ready={ready}
-        onChange={onReadyChange}
-        nextSection={nextSection}
-        onNext={onNext}
-        phoneNudge="obituary"
-        nudgeHeadingLevel={3}
-      />
+      {/* Print only: a textarea does not print its whole content, so the text is repeated as plain paragraphs. */}
+      <div className="gg-print-only" data-testid="obituary-print">
+        {personName !== undefined && personName.trim() !== '' && <h2>{personName.trim()}</h2>}
+        <p>{text ?? draft}</p>
+        {memorialOn && memorial.trim() !== '' && <p>{memorial}</p>}
+      </div>
+      <div className="gg-print-hide">
+        <MarkReady
+          ready={ready}
+          onChange={onReadyChange}
+          nextSection={nextSection}
+          onNext={onNext}
+          phoneNudge="obituary"
+          nudgeHeadingLevel={3}
+        />
+      </div>
     </div>
   );
 }

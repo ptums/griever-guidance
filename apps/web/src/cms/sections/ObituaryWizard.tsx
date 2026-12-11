@@ -113,7 +113,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
   return (
     <div className="flex flex-col gap-6">
       {!last && intro}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 gg-print-hide">
         {/* The progressbar announces the same words, so this is hidden from screen readers. */}
         <p aria-hidden="true" className="m-0">
           {label}
@@ -131,7 +131,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
         </div>
       </div>
       <section aria-labelledby={`${id}-step-heading`} className="flex flex-col gap-4">
-        <h2 id={`${id}-step-heading`} ref={headingRef} tabIndex={-1} className="m-0">
+        <h2 id={`${id}-step-heading`} ref={headingRef} tabIndex={-1} className={`m-0 ${last ? 'gg-print-hide' : ''}`}>
           {step.name}
         </h2>
         {body()}

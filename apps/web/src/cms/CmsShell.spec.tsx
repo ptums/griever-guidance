@@ -57,6 +57,13 @@ describe('CmsShell save line', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
+  it('hides the title, save line and notice slot when printing', () => {
+    setup('service');
+    expect(readFileSync(join(__dirname, '../styles.css'), 'utf8')).toMatch(/main > h1 \{ display: none !important/);
+    expect(screen.getByText(line)).toHaveClass('gg-print-hide');
+    expect(screen.getByTestId('notice-slot')).toHaveClass('gg-print-hide');
+  });
+
   it('is absent on the overview, which has its own saved-as-you-go line', () => {
     setup('overview');
     expect(screen.queryByText(line)).toBeNull();

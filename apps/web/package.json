@@ -18,6 +18,7 @@
     "@griever/tokens": "workspace:*",
     "@griever/ui": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
+    "jspdf": "^4.2.1",
     "react-native-web": "0.21.4",
     "react-router": "7.18.5"
   },

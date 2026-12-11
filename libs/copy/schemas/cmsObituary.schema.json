@@ -11,6 +11,11 @@
     "textHintEdited",
     "useDetails",
     "reviewIntro",
+    "downloadPdf",
+    "print",
+    "pdfTitle",
+    "pdfTitleFallback",
+    "pdfFailed",
     "groupNameHeading",
     "groupLifeHeading",
     "groupFamilyHeading",
@@ -356,6 +361,21 @@
       "minLength": 1
     },
     "reviewIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "downloadPdf": {
+      "$ref": "#/$defs/text"
+    },
+    "print": {
+      "$ref": "#/$defs/text"
+    },
+    "pdfTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "pdfTitleFallback": {
+      "$ref": "#/$defs/text"
+    },
+    "pdfFailed": {
       "$ref": "#/$defs/text"
     }
   },
