@@ -7,6 +7,26 @@ import { webFontFamily } from './typography';
 
 export type { SheetProps } from './sheetProps';
 
+const DESKTOP_QUERY = '(min-width: 768px)';
+
+/** True at 768px and wider; follows window resizes. False where matchMedia is missing. */
+function useIsDesktop(enabled: boolean) {
+  const read = () => enabled && typeof window.matchMedia === 'function' && window.matchMedia(DESKTOP_QUERY).matches;
+  const [desktop, setDesktop] = useState(read);
+  useEffect(() => {
+    if (!enabled || typeof window.matchMedia !== 'function') {
+      setDesktop(false);
+      return;
+    }
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const onChange = () => setDesktop(query.matches);
+    onChange();
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, [enabled]);
+  return desktop;
+}
+
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -22,7 +42,8 @@ export function Sheet({ visible = true, ...rest }: SheetProps) {
   return <OpenSheet {...rest} />;
 }
 
-function OpenSheet({ title, closeLabel, onClose, returnFocusRef, fallbackFocusRef, inertRootId = 'root', children }: SheetProps) {
+function OpenSheet({ title, closeLabel, onClose, returnFocusRef, fallbackFocusRef, inertRootId = 'root', desktopLayout = 'sheet', children }: SheetProps) {
+  const centered = useIsDesktop(desktopLayout === 'centered');
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -121,7 +142,7 @@ function OpenSheet({ title, closeLabel, onClose, returnFocusRef, fallbackFocusRe
         inset: 0,
         zIndex: 50,
         display: 'flex',
-        alignItems: 'flex-end',
+        alignItems: centered ? 'center' : 'flex-end',
         justifyContent: 'center',
         background: 'rgba(0, 0, 0, 0.4)',
       }}
@@ -147,7 +168,7 @@ function OpenSheet({ title, closeLabel, onClose, returnFocusRef, fallbackFocusRe
           gap: spacing[3],
           padding: spacing[4],
           background: v2.recipes.field.fill,
-          borderRadius: '16px 16px 0 0',
+          borderRadius: centered ? 16 : '16px 16px 0 0',
           color: v2.roles.ink,
           fontFamily: webFontFamily,
         }}

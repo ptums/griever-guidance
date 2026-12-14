@@ -22,5 +22,7 @@ export interface SheetProps {
   fallbackFocusRef?: FocusTargetRef;
   /** Web: id of the page root made inert while the sheet is open. Default "root", the id in apps/web/index.html. */
   inertRootId?: string;
+  /** Web: 'centered' draws a centered dialog at 768px and wider; below that it stays a bottom sheet. Default 'sheet'. Native ignores it. */
+  desktopLayout?: 'sheet' | 'centered';
   children: ReactNode;
 }

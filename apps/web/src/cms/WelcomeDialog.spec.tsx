@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Sheet } from '@griever/ui';
 import { WelcomeDialog } from './WelcomeDialog';
 
 // The approved copy (#1119), word for word, so a rename or an edit in a copy file shows up here.
@@ -161,5 +162,84 @@ describe('WelcomeDialog', () => {
     const all = seen.join(' ');
     expect(all).not.toContain('!');
     expect(all).not.toMatch(/\b(first|then|finally|last)\b/i);
+  });
+});
+
+// The shared web Sheet resolves here (libs/ui specs cannot import .web files), so its opt-in layout is tested through this app.
+describe('Sheet desktopLayout and WelcomeDialog layout (#1148)', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  /** A matchMedia stub whose result can be flipped to fire a change. */
+  function stubMatchMedia(initial: boolean) {
+    let matches = initial;
+    const listeners = new Set<() => void>();
+    const query = {
+      get matches() {
+        return matches;
+      },
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    };
+    const spy = vi.fn(() => query);
+    vi.stubGlobal('matchMedia', spy);
+    return {
+      spy,
+      listeners,
+      set(next: boolean) {
+        matches = next;
+        listeners.forEach((fn) => fn());
+      },
+    };
+  }
+
+  const overlay = () => screen.getByRole('dialog').parentElement as HTMLElement;
+  const renderSheet = (layout?: 'sheet' | 'centered') =>
+    render(
+      <Sheet title="Guide" closeLabel="Close" onClose={vi.fn()} desktopLayout={layout}>
+        <p>Body</p>
+      </Sheet>,
+    );
+
+  it('WelcomeDialog is a centered dialog at 768px and wider', async () => {
+    stubMatchMedia(true);
+    await openGuide();
+    expect(overlay().style.alignItems).toBe('center');
+    expect(screen.getByRole('dialog').style.borderRadius).toBe('16px');
+  });
+
+  it('WelcomeDialog is a bottom sheet below 768px', async () => {
+    stubMatchMedia(false);
+    await openGuide();
+    expect(overlay().style.alignItems).toBe('flex-end');
+    expect(screen.getByRole('dialog').style.borderRadius).toBe('16px 16px 0 0');
+  });
+
+  it('a Sheet without the prop is a bottom sheet at desktop width and never reads the width', () => {
+    const media = stubMatchMedia(true);
+    renderSheet();
+    expect(overlay().style.alignItems).toBe('flex-end');
+    expect(media.spy).not.toHaveBeenCalled();
+  });
+
+  it('a centered Sheet asks for min-width 768px and follows resizes, then stops listening', () => {
+    const media = stubMatchMedia(false);
+    renderSheet('centered');
+    expect(media.spy).toHaveBeenCalledWith('(min-width: 768px)');
+    expect(overlay().style.alignItems).toBe('flex-end');
+    act(() => media.set(true));
+    expect(overlay().style.alignItems).toBe('center');
+    act(() => media.set(false));
+    expect(overlay().style.alignItems).toBe('flex-end');
+    cleanup();
+    expect(media.listeners.size).toBe(0);
+  });
+
+  it('a centered Sheet stays a bottom sheet where matchMedia does not exist', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    renderSheet('centered');
+    expect(overlay().style.alignItems).toBe('flex-end');
   });
 });
