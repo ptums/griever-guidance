@@ -7,9 +7,9 @@ import { webFontFamily } from './typography';
 
 export type { SheetProps } from './sheetProps';
 
-const DESKTOP_QUERY = '(min-width: 768px)';
+const DESKTOP_QUERY = '(min-width: 48rem)';
 
-/** True at 768px and wider; follows window resizes. False where matchMedia is missing. */
+/** True at 48rem (768px, Tailwind `md:`) and wider; follows window resizes. False where matchMedia is missing. */
 function useIsDesktop(enabled: boolean) {
   const read = () => enabled && typeof window.matchMedia === 'function' && window.matchMedia(DESKTOP_QUERY).matches;
   const [desktop, setDesktop] = useState(read);
@@ -21,8 +21,13 @@ function useIsDesktop(enabled: boolean) {
     const query = window.matchMedia(DESKTOP_QUERY);
     const onChange = () => setDesktop(query.matches);
     onChange();
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
+    // Old Safari (before 14) only has the deprecated addListener.
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', onChange);
+      return () => query.removeEventListener('change', onChange);
+    }
+    query.addListener(onChange);
+    return () => query.removeListener(onChange);
   }, [enabled]);
   return desktop;
 }
@@ -30,7 +35,8 @@ function useIsDesktop(enabled: boolean) {
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
- * A dialog over the current screen, drawn as a bottom sheet. Focus moves in, Tab stays inside,
+ * A dialog over the current screen, drawn as a bottom sheet. With `desktopLayout="centered"` it is a centered dialog at 48rem (768px)
+ * and wider, and stays a bottom sheet below that. Focus moves in, Tab stays inside,
  * Escape or Close shuts it, and focus goes back to whatever had it before (or `returnFocusRef`).
  * The page underneath stays mounted, so nothing typed there is lost. The page root (`inertRootId`,
  * default "root") is made inert while open, so it must not contain the sheet: it is portalled to body.
