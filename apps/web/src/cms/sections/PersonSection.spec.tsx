@@ -12,6 +12,18 @@ function setup(values = {}) {
 }
 
 describe('PersonSection', () => {
+  it('ends with one Continue to overview button that calls onNext, even with an empty name (#1149)', async () => {
+    const onNext = vi.fn();
+    render(<PersonSection values={{}} onChange={vi.fn()} onNext={onNext} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Continue to overview' }));
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no button when there is nowhere to go', () => {
+    setup();
+    expect(screen.queryByRole('button', { name: 'Continue to overview' })).toBeNull();
+  });
+
   it('shows each field with a visible label and no heading or save button', () => {
     setup({ personName: 'Margaret Hayes' });
     expect(screen.getByLabelText('Their name')).toHaveValue('Margaret Hayes');

@@ -241,6 +241,20 @@ describe('an empty owner account starts from a section (#597)', () => {
     expect(within(screen.getByRole('main')).queryByRole('button', { name: CREATE })).toBeNull();
   });
 
+  it('ends The person with a button to the Overview, focus on its h1 (#1149)', async () => {
+    signedInAs('owner');
+    const user = userEvent.setup();
+    renderApp(<App />);
+    await h1('Overview');
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('button', { name: /^Obituary/ }));
+    await h1('Obituary');
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: CREATE }));
+    await h1('The person');
+    await user.click(screen.getByRole('button', { name: 'Continue to overview' }));
+    const heading = await h1('Overview');
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+  });
+
   it('browser Back after Start leaves the empty page for Who you\'ve lost, with no arrival note', async () => {
     signedInAs('owner');
     const user = userEvent.setup();

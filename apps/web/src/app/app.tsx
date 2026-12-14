@@ -2258,6 +2258,7 @@ function AppBody({
             <PersonSection
               values={active}
               onChange={(patch) => sessions.updateSection(active.id, 'person', patch)}
+              onNext={() => toSection('overview')}
             />
           ) : cmsSection === 'service' ? (
             <ServiceSection
