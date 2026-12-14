@@ -10,6 +10,7 @@
     "optional",
     "namePlaceholder",
     "intro",
+    "continueToOverview",
     "dateUnreadable",
     "birthAfterPassing",
     "futurePassing"
@@ -31,6 +32,9 @@
       "$ref": "#/$defs/text"
     },
     "intro": {
+      "$ref": "#/$defs/text"
+    },
+    "continueToOverview": {
       "$ref": "#/$defs/text"
     },
     "dateUnreadable": {

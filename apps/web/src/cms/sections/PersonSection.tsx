@@ -15,10 +15,12 @@ interface Props {
   values: PersonValues;
   /** Gets only the field that changed. There is no Save button; the editor saves as you go. */
   onChange: (patch: PersonPatch) => void;
+  /** Opens this person's Overview, so the page is not a dead end. */
+  onNext?: () => void;
 }
 
 /** The person's details, typed once; every message reads them. */
-export function PersonSection({ values, onChange }: Props) {
+export function PersonSection({ values, onChange, onNext }: Props) {
   const id = useId();
   const birthNote = dateNote(values.birthDate, { field: 'birth', dateOfPassing: values.dateOfPassing });
   const passingNote = dateNote(values.dateOfPassing, { field: 'passing' });
@@ -59,6 +61,13 @@ export function PersonSection({ values, onChange }: Props) {
           onChange={(dateOfPassing) => onChange({ dateOfPassing })}
         />
       </div>
+      {onNext ? (
+        <div>
+          <button type="button" className="gg-btn gg-btn-primary min-h-[44px]" onClick={onNext}>
+            {copy.continueToOverview}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
