@@ -40,7 +40,13 @@ export function WelcomeDialog({ open, onClose, returnFocusRef }: Props) {
     return null;
   }
   return (
-    <Sheet title={copy.title} closeLabel={copy.close} onClose={onClose} returnFocusRef={returnFocusRef}>
+    <Sheet
+      title={copy.title}
+      closeLabel={copy.close}
+      onClose={onClose}
+      returnFocusRef={returnFocusRef}
+      desktopLayout="centered"
+    >
       <Steps onClose={onClose} />
     </Sheet>
   );

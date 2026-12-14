@@ -163,3 +163,37 @@ describe('WelcomeDialog', () => {
     expect(all).not.toMatch(/\b(first|then|finally|last)\b/i);
   });
 });
+
+describe('WelcomeDialog layout (#1148)', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  const stub = (matches: boolean) =>
+    vi.stubGlobal('matchMedia', () => ({ matches, addEventListener: () => undefined, removeEventListener: () => undefined }));
+  const overlay = () => screen.getByRole('dialog').parentElement as HTMLElement;
+
+  it('is a centered dialog at 768px and wider', async () => {
+    stub(true);
+    await openGuide();
+    expect(overlay().style.alignItems).toBe('center');
+    expect(screen.getByRole('dialog').style.borderRadius).toBe('16px');
+  });
+
+  it('is a bottom sheet below 768px', async () => {
+    stub(false);
+    await openGuide();
+    expect(overlay().style.alignItems).toBe('flex-end');
+    expect(screen.getByRole('dialog').style.borderRadius).toBe('16px 16px 0 0');
+  });
+
+  it('closes on Escape at desktop width and returns focus to the opener', async () => {
+    stub(true);
+    const user = await openGuide();
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open guide' })).toHaveFocus();
+  });
+});
