@@ -131,3 +131,12 @@ html[data-look='journal'] [role='dialog'][aria-modal='true'] {
 }
 html[data-look='journal'] .gg-card { border-radius: 14px; box-shadow: none; }
 html[data-look='journal'] input[type='checkbox'] { accent-color: var(--j-ink); }
+
+/* Checklist tick circles: the circle is the mark, so the 44px button around it has no outline of its own. */
+html[data-look='journal'] .gg-chip.rounded-full,
+html[data-look='journal'] .gg-chip.rounded-full[aria-pressed='true'] {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 999px;
+}
+html[data-look='journal'] .gg-chip.rounded-full:hover { background: var(--j-wash); }
