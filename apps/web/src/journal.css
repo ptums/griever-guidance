@@ -174,7 +174,7 @@ html[data-look='journal'] .jr-page::after {
   content: '';
   position: absolute;
   top: -1px;
-  right: 1rem;
+  left: 0.6rem;
   width: 14px;
   height: 30px;
   background: var(--j-ink);
@@ -387,4 +387,12 @@ html[data-look='journal'] .jr-page textarea.gg-input {
   html[data-look='journal'] .jr-page { border: 0; box-shadow: none; background: transparent; padding: 0; margin: 0; }
   html[data-look='journal'] .jr-page::before,
   html[data-look='journal'] .jr-page::after { display: none; }
+}
+
+/* Panels inside the page sit on the paper: no white card, no box. */
+html[data-look='journal'] .jr-page .gg-panel {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding-inline: 0;
 }
