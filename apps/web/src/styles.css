@@ -13,6 +13,8 @@
    custom properties and as utilities (bg-v2-page, text-v2-link, …).
    ────────────────────────────────────────────────────────────────────── */
 @import './theme.generated.css';
+/* EXPERIMENT: the journal look, scoped to html[data-look='journal'] (only set with VITE_FEATURE_JOURNEY on). */
+@import './journal.css';
 
 /* Web-only aliases for the component layer below. --space-* comes from
    theme.generated.css: plain custom properties (Broadsheet's 1.25× spacing

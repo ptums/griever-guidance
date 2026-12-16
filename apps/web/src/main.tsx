@@ -6,6 +6,9 @@ import { RouterProvider } from 'react-router';
 import { createAppRouter } from './routes/router';
 import { unregisterOldWorker } from './lib/unregisterOldWorker';
 import { startAnalytics } from './lib/analytics';
+import { applyJournalLook } from './lib/journalLook';
+
+applyJournalLook(document.documentElement);
 
 const router = createAppRouter();
 
