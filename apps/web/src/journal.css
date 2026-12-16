@@ -212,12 +212,13 @@ html[data-look='journal'] [data-journey-heading] {
   html[data-look='journal'] [data-journey-heading] { font-size: 1.75rem !important; }
 }
 
-/* The current step sits on a pale ink-blue sheet, cool against the warm paper; panels inside it lose their own box. */
+/* The current step is a lifted page: warm white, an ink band across the top, a deep soft shadow. Panels inside it lose their own box. */
 html[data-look='journal'] .jr-card {
-  background: #f1f4f6;
+  background: #fffdf8;
   border: 0;
+  border-top: 5px solid var(--j-ink);
   border-radius: 20px;
-  box-shadow: none;
+  box-shadow: 0 2px 4px rgba(52, 80, 106, 0.06), 0 16px 40px rgba(52, 80, 106, 0.14);
   padding: 1.25rem 1rem 1.5rem;
 }
 @media (min-width: 48rem) {
