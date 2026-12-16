@@ -171,8 +171,8 @@ export function Journey(props: Props) {
     }
     const heading = container.current?.querySelector<HTMLElement>('[data-journey-heading]');
     heading?.focus({ preventScroll: true });
-    // jsdom has no scrollIntoView.
-    heading?.scrollIntoView?.({ block: 'start' });
+    // Every page opens at the same place, the top, whatever its length, so nothing jumps between steps.
+    window.scrollTo?.({ top: 0 });
   }, [index]);
 
   function go(next: number) {
@@ -190,7 +190,8 @@ export function Journey(props: Props) {
   return (
     <div ref={container} className="flex flex-col gap-6">
       <JourneyProgress steps={steps} index={index} />
-      <div key={bodyKey} className="gg-enter">
+      {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
+      <div key={bodyKey} className="gg-enter min-h-[min(60vh,34rem)]">
         <StepBody {...props} step={step} />
       </div>
       {finished ? (
