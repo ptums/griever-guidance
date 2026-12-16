@@ -49,10 +49,10 @@ html[data-look='journal'] .gg-datebox-trigger { border-radius: 0; color: var(--j
 html[data-look='journal'] .gg-datebox-trigger:hover { background: transparent; text-decoration: underline; }
 html[data-look='journal'] .gg-datebox-trigger:focus-visible { outline: 2px solid var(--j-focus); outline-offset: -2px; }
 
-/* Buttons: flat, 3px corners, no shadow or swirl. 44px targets come from the base rules. */
+/* Buttons: flat, 8px corners, no shadow or swirl. 44px targets come from the base rules. */
 html[data-look='journal'] :is(.gg-btn-primary, .gg-btn-secondary, button[data-gg-btn='primary'], button[data-gg-btn='secondary']) {
   border: 2px solid var(--j-ink);
-  border-radius: 3px;
+  border-radius: 8px;
   box-shadow: none;
   background-image: none;
   animation: none;
@@ -93,7 +93,7 @@ html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .g
 /* Chips and the ready toggle: a box drawn with a pen. */
 html[data-look='journal'] .gg-chip {
   border: 2px solid var(--j-ink);
-  border-radius: 3px;
+  border-radius: 8px;
 }
 html[data-look='journal'] .gg-chip:hover { background: transparent; text-decoration: underline; }
 html[data-look='journal'] .gg-chip[aria-pressed='true'] { background: transparent; box-shadow: inset 0 0 0 1px var(--j-ink); border-color: var(--j-ink); }
