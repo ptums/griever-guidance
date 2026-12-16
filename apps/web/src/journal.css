@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────────────
    EXPERIMENT: the journal look. Only when <html data-look="journal"> (set by lib/journalLook.ts, only with
    VITE_FEATURE_JOURNEY on). Warm paper, a soft ink, thin pen strokes, soft-cornered but not bubbly.
-   Contrast (against the earlier paper #faf6ec; the paper is now sage mist #f3f6f1, within 0.3 of these):
+   Contrast (against the earlier paper #faf6ec; the paper is now sage #e9f2e4: ink 7.31, quiet 4.74, rule 3.11):
      ink #34506a 7.78 (text and primary fill; paper on ink 7.78)   ink-deep #2a4459 9.40 (hover)
      field rule #7d8994 3.31 (needs 3, 1.4.11)   disabled text and edge #5f6b77 5.05   label #3d4753 8.75
      placeholder #5f6b77 5.05   focus #006786 5.92 (needs 3)
@@ -10,14 +10,15 @@
    component layer and the react-native-web Button reset.
    ────────────────────────────────────────────────────────────────────── */
 html[data-look='journal'] {
-  --j-paper: #f3f6f1;
+  --j-paper: #e9f2e4;
+  --j-accent: #c8573a; /* terracotta: decoration and progress only (3.75 on paper), never text */
   --j-ink: #34506a;
   --j-ink-deep: #2a4459;
   --j-rule: #7d8994;
   --j-quiet: #5f6b77;
   --j-label: #3d4753;
   --j-disabled: #5f6b77;
-  --j-track: #d3dbd0;
+  --j-track: #d2ddcc;
   --j-focus: #006786;
   --j-wash: rgba(52, 80, 106, 0.06);
   --color-v2-page: var(--j-paper);
@@ -113,7 +114,7 @@ html[data-look='journal'] [role='progressbar'] {
   overflow: hidden;
   background: var(--j-track);
 }
-html[data-look='journal'] [role='progressbar'] > div { background: var(--j-ink); border-radius: 999px; }
+html[data-look='journal'] [role='progressbar'] > div { background: var(--j-accent); border-radius: 999px; }
 
 /* Tooltip and the welcome Sheet (libs/ui Sheet sets its look inline, so !important is the only way in). */
 html[data-look='journal'] .gg-tooltip-text {
@@ -215,10 +216,11 @@ html[data-look='journal'] [data-journey-heading] {
 /* The current step: an ink band across the top that curves into thin side lines, a light shadow, no fill.
    The band is also the separator under the page title. Panels inside it lose their own box. */
 html[data-look='journal'] .jr-card {
-  border: 1px solid rgba(52, 80, 106, 0.16);
-  border-top: 5px solid var(--j-ink);
+  background: #f8fbf6;
+  border: 1px solid rgba(52, 80, 106, 0.14);
+  border-top: 5px solid var(--j-accent);
   border-radius: 20px 20px 6px 6px;
-  box-shadow: 0 6px 20px rgba(52, 80, 106, 0.07);
+  box-shadow: 0 2px 4px rgba(52, 80, 106, 0.05), 0 12px 32px rgba(52, 80, 106, 0.10);
   padding: 1.25rem 1rem 1.5rem;
 }
 @media (min-width: 48rem) {
