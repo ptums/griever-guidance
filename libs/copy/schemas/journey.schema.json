@@ -24,7 +24,9 @@
     "whoYouLost",
     "lovedOnes",
     "lovedOnesMenuLabel",
-    "addLovedOne"
+    "addLovedOne",
+    "menu",
+    "menuLabel"
   ],
   "properties": {
     "account": {
@@ -88,6 +90,12 @@
       "$ref": "#/$defs/text"
     },
     "addLovedOne": {
+      "$ref": "#/$defs/text"
+    },
+    "menu": {
+      "$ref": "#/$defs/text"
+    },
+    "menuLabel": {
       "$ref": "#/$defs/text"
     }
   },

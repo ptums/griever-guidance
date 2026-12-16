@@ -173,6 +173,23 @@ html[data-look='journal'] .gg-loved-ones-item:hover { background: var(--j-wash);
 html[data-look='journal'] .gg-loved-ones-item:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 0; }
 html[data-look='journal'] .gg-loved-ones-rule { margin: 4px 6px; border: 0; border-top: 1px solid var(--j-rule); }
 
+/* Phone menu: the same paper card, full width of the header, under the Menu button. */
+html[data-look='journal'] .gg-mobile-menu-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  margin-top: 4px;
+  padding: 6px;
+  background: var(--j-paper);
+  border: 1.5px solid var(--j-ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(52, 80, 106, 0.08);
+}
+html[data-look='journal'] .gg-mobile-menu-heading { margin: 6px 10px 2px; font-size: 0.875rem; color: var(--j-quiet); }
+html[data-look='journal'] .gg-mobile-menu-note { margin: 0; padding: 0 10px 8px; font-size: 0.875rem; color: var(--j-quiet); }
+
 /* Add contributor is off until the paid plan: quiet ink, still readable, not faded out. */
 html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
   opacity: 1;

@@ -2,6 +2,8 @@ import { screenCopy } from '@griever/copy';
 import { PRODUCT_NAME } from '@griever/shared';
 import { UserCircle } from '@phosphor-icons/react/UserCircle';
 import { AddMemberButton } from './AddMemberButton';
+import { useIsPhone } from '../lib/useIsPhone';
+import { MobileMenu } from './MobileMenu';
 import { LovedOnesMenu } from './LovedOnesMenu';
 import type { LovedOnesMenuProps } from './LovedOnesMenu';
 
@@ -21,6 +23,7 @@ export interface JourneyHeader {
  * SVG loaded as an image cannot use the page's fonts. The mark is decorative; the text is the name.
  */
 export function AppHeader({ journey }: { journey?: JourneyHeader }) {
+  const phone = useIsPhone();
   const wordmark = (
     <span className="flex items-start gap-2 min-w-0">
       <svg viewBox="0 0 64 64" width={24} height={24} aria-hidden="true" focusable="false" className="h-6 w-6 shrink-0">
@@ -46,7 +49,7 @@ export function AppHeader({ journey }: { journey?: JourneyHeader }) {
     </span>
   );
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-h-11 py-3 mb-6 border-b border-[color:var(--color-v2-divider)]">
+    <header className={`${journey && phone ? 'relative ' : ''}flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-h-11 py-3 mb-6 border-b border-[color:var(--color-v2-divider)]`}>
       {journey ? (
         <button type="button" onClick={journey.onHome} className="gg-btn gg-btn-plain min-h-[44px] min-w-0">
           {wordmark}
@@ -54,7 +57,8 @@ export function AppHeader({ journey }: { journey?: JourneyHeader }) {
       ) : (
         wordmark
       )}
-      {journey ? (
+      {journey && phone ? <MobileMenu lovedOnes={journey.lovedOnes} onAccount={journey.onAccount} /> : null}
+      {journey && !phone ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {journey.lovedOnes ? <LovedOnesMenu {...journey.lovedOnes} /> : null}
           <AddMemberButton />

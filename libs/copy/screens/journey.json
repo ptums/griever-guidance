@@ -19,5 +19,7 @@
   "whoYouLost": "Who you've lost",
   "lovedOnes": "Loved ones",
   "lovedOnesMenuLabel": "Your loved ones",
-  "addLovedOne": "Add loved one +"
+  "addLovedOne": "Add loved one +",
+  "menu": "Menu",
+  "menuLabel": "Site menu"
 }
