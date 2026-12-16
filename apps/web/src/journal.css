@@ -200,9 +200,21 @@ html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
    web Heading sets its weight and size through atomic classes, so these need !important. */
 html[data-look='journal'] main > h1 {
   font-weight: 700 !important;
-  margin: 1rem 0 1.25rem; /* plus the column gap: about 2rem above the title and 2.25rem below the rule */
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--j-rule);
+  margin: 1rem 0 2rem; /* room for the band, then space before the step */
+  padding-bottom: 1rem;
+  position: relative;
+}
+/* Under the title, an ink band that curves down at both ends, like the top edge of a page. Decoration only. */
+html[data-look='journal'] main > h1::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 20px;
+  border-top: 5px solid var(--j-ink);
+  border-radius: 20px 20px 0 0;
+  pointer-events: none;
 }
 html[data-look='journal'] [data-journey-heading] {
   font-size: 1.5rem !important;
@@ -212,18 +224,7 @@ html[data-look='journal'] [data-journey-heading] {
   html[data-look='journal'] [data-journey-heading] { font-size: 1.75rem !important; }
 }
 
-/* The current step is a lifted page: warm white, an ink band across the top, a deep soft shadow. Panels inside it lose their own box. */
-html[data-look='journal'] .jr-card {
-  background: #fffdf8;
-  border: 0;
-  border-top: 5px solid var(--j-ink);
-  border-radius: 20px;
-  box-shadow: 0 2px 4px rgba(52, 80, 106, 0.06), 0 16px 40px rgba(52, 80, 106, 0.14);
-  padding: 1.25rem 1rem 1.5rem;
-}
-@media (min-width: 48rem) {
-  html[data-look='journal'] .jr-card { padding: 2rem 2rem 2.25rem; }
-}
+/* The current step sits straight on the paper; panels inside it lose their own box. */
 html[data-look='journal'] .jr-card .gg-panel {
   background: transparent;
   box-shadow: none;
