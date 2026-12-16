@@ -144,7 +144,7 @@ html[data-look='journal'] .gg-chip.rounded-full:hover { background: var(--j-wash
 /* The Loved ones dropdown: a paper card like the tooltip, links in ink, a thin rule above "Add loved one +". */
 html[data-look='journal'] .gg-loved-ones-panel {
   position: absolute;
-  right: 0;
+  left: 0;
   top: 100%;
   z-index: 20;
   margin-top: 8px;
@@ -172,3 +172,9 @@ html[data-look='journal'] .gg-loved-ones-item {
 html[data-look='journal'] .gg-loved-ones-item:hover { background: var(--j-wash); }
 html[data-look='journal'] .gg-loved-ones-item:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 0; }
 html[data-look='journal'] .gg-loved-ones-rule { margin: 4px 6px; border: 0; border-top: 1px solid var(--j-rule); }
+
+/* Add contributor is off until the paid plan: quiet ink, still readable, not faded out. */
+html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
+  opacity: 1;
+  color: var(--j-quiet);
+}
