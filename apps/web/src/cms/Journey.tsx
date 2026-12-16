@@ -200,7 +200,7 @@ export function Journey(props: Props) {
     <div ref={container} className="flex flex-col gap-6">
       <ProgressAtTop steps={steps} index={index} />
       {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
-      <div key={bodyKey} className="gg-enter min-h-[min(60vh,34rem)]">
+      <div key={bodyKey} className="gg-enter jr-card min-h-[min(60vh,34rem)]">
         <StepBody {...props} step={step} />
       </div>
       {finished ? (

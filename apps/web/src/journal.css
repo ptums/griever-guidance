@@ -211,3 +211,20 @@ html[data-look='journal'] [data-journey-heading] {
 @media (min-width: 48rem) {
   html[data-look='journal'] [data-journey-heading] { font-size: 1.75rem !important; }
 }
+
+/* The current step sits on one soft white card; panels inside it lose their own box. */
+html[data-look='journal'] .jr-card {
+  background: #fffefb;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(52, 80, 106, 0.06), 0 8px 24px rgba(52, 80, 106, 0.08);
+  padding: 1.25rem 1rem 1.5rem;
+}
+@media (min-width: 48rem) {
+  html[data-look='journal'] .jr-card { padding: 2rem 2rem 2.25rem; }
+}
+html[data-look='journal'] .jr-card .gg-panel {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding-inline: 0;
+}
