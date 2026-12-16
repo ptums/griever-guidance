@@ -83,7 +83,7 @@ describe('Ready to send (Share the service)', () => {
     render(<Harness />);
     expect(screen.getByRole('heading', { name: 'Share the service' })).toBeTruthy();
     expect(screen.queryByText('Sample message')).toBeNull();
-    expect(screen.queryByText("What you'll need")).toBeNull();
+    expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
     expect(screen.queryByText('Review your message')).toBeNull();
   });
 

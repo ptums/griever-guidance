@@ -57,12 +57,12 @@ router. The browser Back button does not move between views (not verified in a b
 
 | Screen (heading users see) | File | Reached from | Goes to | Feature flag |
 |---|---|---|---|---|
-| "The people you're writing about" | `Home.tsx` | App start (flag off). After sign-in. Back from the hub. Fallback for any view with no person open. | "Who are we writing about?" (button "Start with someone I've lost" or "Someone else I've lost"). The hub of a listed person. Settings. "Your account" (AUTH). "What you'll need". | None |
+| "The people you're writing about" | `Home.tsx` | App start (flag off). After sign-in. Back from the hub. Fallback for any view with no person open. | "Who are we writing about?" (button "Start with someone I've lost" or "Someone else I've lost"). The hub of a listed person. Settings. "Your account" (AUTH). "We'll guide you, step by step". | None |
 | "Who are we writing about?" (new) or "Edit their details" (edit) | `SessionSetup.tsx` | Home create button. "Edit person" on the hub or on a form. | "Who should we be able to reach?" when this device has no contacts. "Who should hear first?" when it has contacts. The hub when editing. | None |
 | "Who should we be able to reach?" | `AddContactsManual.tsx` | "Who are we writing about?" (first person on a device) | "Who should hear first?" | None |
 | "Add from your contacts" or "Add people by hand" | `ImportContacts.tsx` | No button in the current code opens this view (checked with grep in `app.tsx` and the screens). Not reachable. | "Who should hear first?" | None |
 | "Who should hear first?" | `WhoHearsFirst.tsx` | Contacts step, or setup when contacts exist | The hub | None |
-| "One thing at a time." (the hub, also called the path) | `PathLanding.tsx` | End of the add-person walk. Tapping a person on Home. End of every send, with a note such as "Everyone has been told." | The four tasks: Announce the passing, Share the service, Share the obituary, Send thank-yous. "What you'll need". "Edit person". Back to Home. | None |
+| "One thing at a time." (the hub, also called the path) | `PathLanding.tsx` | End of the add-person walk. Tapping a person on Home. End of every send, with a note such as "Everyone has been told." | The four tasks: Announce the passing, Share the service, Share the obituary, Send thank-yous. "We'll guide you, step by step". "Edit person". Back to Home. | None |
 | "Announce the passing" | `AnnounceForm.tsx` | Hub, task "Announce the passing" | "Who should know?" | None |
 | "Have the arrangements been made?" | `Gate.tsx` | Hub, task "Share the service", when the service is not ready and no draft exists | "Share the service" form (Yes). The hub with a reminder in 24 hours (Not yet). | None |
 | "Share the service" or "Thank-you note" (template name) | `DetailsForm.tsx` | Gate (Yes), or the hub when the service is ready. Hub, task "Send thank-yous". | "Who should know?" | None |
@@ -72,7 +72,7 @@ router. The browser Back button does not move between views (not verified in a b
 | "Who hasn't heard yet?" | `WideningCircle.tsx` | Obituary flow | Review | None |
 | "Read it once before it goes" (announcement) or "Review your message" (other tasks) | `ConfirmScreen.tsx` | Contact step | "Reaching people, one at a time" | None |
 | "Reaching people, one at a time" | `SendingScreen.tsx` | Review | The hub with a finish note after the last person | None |
-| "What you'll need" | `WhatYoullNeed.tsx` | "What you'll need" button on the hub, on Home and setup screens (via `TopBar`), and on flow screens | Back to the screen it was opened from (`CHECKLIST_RETURNS` in `app.tsx`). From a flow or gate it returns to the hub. | None |
+| "We'll guide you, step by step" | `WhatYoullNeed.tsx` | "We'll guide you, step by step" button on the hub, on Home and setup screens (via `TopBar`), and on flow screens | Back to the screen it was opened from (`CHECKLIST_RETURNS` in `app.tsx`). From a flow or gate it returns to the hub. | None |
 | "Settings" | `Settings.tsx` | Home | Home. "Remove everything from this device" clears the device and restarts at the first screen. | None |
 | "Your account" or "What should we call you?" | `Profile.tsx` | Home ("Your account"). Straight after sign-up. Any screen when the account has no name. | Home, or the screen the name prompt interrupted. Sign out goes to sign-up. | `AUTH` |
 | "Accounts aren't available right now" | inline in `app.tsx` (`AuthGate`) | App start when the auth client fails to load and no session is stored | Same screen ("Try again") | `AUTH` |
@@ -93,13 +93,13 @@ is no hub screen, no gate and no obituary screen.
 
 | Screen (heading users see) | File | Reached from | Goes to | Feature flag |
 |---|---|---|---|---|
-| "The people you're writing about" | `HomeScreen.tsx` | App start. "Back" on the hub (there is no Home link in the send steps; Back from a first form goes to the hub, and Back there goes Home). End of a send, with a note. | The hub. "What you'll need". "Your account" (AUTH). | None |
-| "Ready to send" (the person screen: four Overview-style cards, each with a state word Sent, In progress or Not started, a check beside Sent, one muted line such as "Sent to 3 people" or "Emailed to the paper", and an accent bar plus "Continue" on the next card; built from apps/mobile/src/ui) | `HubScreen.tsx` | Opening a person. End of setup. Back from a moment's first form. Done after emailing the obituary. | The chosen step's first form (Who should know? for service and thank-you). "What you'll need" sheet (no "Doesn't apply" on the phone). Paywall placeholder. | PAYMENTS (locked rows) |
+| "The people you're writing about" | `HomeScreen.tsx` | App start. "Back" on the hub (there is no Home link in the send steps; Back from a first form goes to the hub, and Back there goes Home). End of a send, with a note. | The hub. "We'll guide you, step by step". "Your account" (AUTH). | None |
+| "Ready to send" (the person screen: four Overview-style cards, each with a state word Sent, In progress or Not started, a check beside Sent, one muted line such as "Sent to 3 people" or "Emailed to the paper", and an accent bar plus "Continue" on the next card; built from apps/mobile/src/ui) | `HubScreen.tsx` | Opening a person. End of setup. Back from a moment's first form. Done after emailing the obituary. | The chosen step's first form (Who should know? for service and thank-you). "We'll guide you, step by step" sheet (no "Doesn't apply" on the phone). Paywall placeholder. | PAYMENTS (locked rows) |
 | "Announce the passing" (announcement form; service and thank-you have none on mobile and open on "Who should know?") | `AnnounceScreen.tsx` | Hub. Used for the `announce` step. | Contact selector | None |
 | "Who should know?", "Add from your contacts" | `ContactSelectorScreen.tsx` | Announce form. For service and thank-you: the hub. | Confirm | None |
 | "Review your message" | `ConfirmScreen.tsx` | Contact selector | Sending | None |
 | "Reaching people, one at a time" | `SendingScreen.tsx` | Confirm | Home with a note | None |
-| "What you'll need" | `WhatYoullNeedScreen.tsx` | Home and picker | Back | None |
+| "We'll guide you, step by step" | `WhatYoullNeedScreen.tsx` | Home and picker | Back | None |
 | "Your account", "Create an account", "Sign in", "Check your email", "What should we call you?" | `AccountScreen.tsx`, `SignUpScreen.tsx`, `SignInScreen.tsx`, `ProfileScreen.tsx` | "Your account" at the foot of the person screen | Back. Signed in, it shows Profile (names, optional date of birth with a native picker, optional address), Sign-in and security (the email, and Manage sign-in on the Clerk-hosted page), Help and support, Sign out, and Delete account. No checklist; no Plans, Payments or On your phone. | `AUTH` |
 
 ### 2.3 Marketing
@@ -203,7 +203,7 @@ flowchart TD
   hub -- "done task, tap again" --> reopen["Task opens with a new, empty message"]
   reopen --> who
 
-  checklist["What you'll need"]
+  checklist["We'll guide you, step by step"]
   hub --> checklist
   home --> checklist
   setup --> checklist
@@ -236,12 +236,12 @@ flowchart TD
     pMagic --> pNew
     pSignin -- "yes, or AUTH off" --> pNew{"Has at least one person?"}
     pNew -- "no" --> pIntro["Intro: samples of the announcement, service details and thank-yous - GRI-12"]
-    pIntro -- "Start with someone I lost" --> pSetup["Who are we writing about? - What you'll need at the top - GRI-13"]
+    pIntro -- "Start with someone I lost" --> pSetup["Who are we writing about? - 'We'll guide you, step by step' at the top - GRI-13"]
     pNew -- "yes" --> pHome["Who you're writing about - renamed, no checklist link - GRI-10"]
     pHome --> pSetup
-    pSetup -- "What you'll need" --> pSheet["Checklist sheet over the form, Close or Escape - GRI-13"]
+    pSetup -- "'We'll guide you, step by step'" --> pSheet["Checklist sheet over the form, Close or Escape - GRI-13"]
     pSheet --> pSetup
-    pSetup --> pHub["One thing at a time. - What you'll need in the header next to Back - GRI-14"]
+    pSetup --> pHub["One thing at a time. - 'We'll guide you, step by step' in the header next to Back - GRI-14"]
     pHome --> pHub
     pHub --> pAnnounce["Announce the passing - first one is free - GRI-15"]
     pAnnounce --> pPayNote["Calm note: the next tasks need payment - GRI-20"]
@@ -261,9 +261,9 @@ flowchart TD
 | Ticket | Planned change | Touches today |
 |---|---|---|
 | GRI-12 | New-user intro with samples, then "Start with someone I lost". A repeat user skips it. | `Home.tsx`, `app.tsx` first view, mobile `HomeScreen.tsx` |
-| GRI-10 | Rename "The people you're writing about" to "Who you're writing about" and remove its "What you'll need" link | `Home.tsx` (`TopBar`), mobile `HomeScreen.tsx` |
-| GRI-13 | "What you'll need" button at the top of "Who are we writing about?" opens a sheet, not a new screen | `SessionSetup.tsx`, `whatYoullNeedContext.tsx` |
-| GRI-14 | Hub: move "What you'll need" into the header next to Back | `PathLanding.tsx` |
+| GRI-10 | Rename "The people you're writing about" to "Who you're writing about" and remove its "What you'll need" link (now “We'll guide you, step by step”, #1154) | `Home.tsx` (`TopBar`), mobile `HomeScreen.tsx` |
+| GRI-13 | "What you'll need" button (now “We'll guide you, step by step”, #1154) at the top of "Who are we writing about?" opens a sheet, not a new screen | `SessionSetup.tsx`, `whatYoullNeedContext.tsx` |
+| GRI-14 | Hub: move "What you'll need" (now “We'll guide you, step by step”, #1154) into the header next to Back | `PathLanding.tsx` |
 | GRI-15, GRI-19, GRI-20, GRI-21 | Paywall behind a `PAYMENTS` flag: first announcement free, locked tasks, a calm note, card details | New flag in `features.ts` (does not exist yet) |
 | GRI-16 | "Review your message" for "Share the service": the user can edit the text and see a sample. Today only the announcement review has "Edit wording". | `ConfirmScreen.tsx` (web and mobile) |
 | GRI-23 | Magic-link sign-in with Clerk. Replaces Supabase Auth. | `SignIn.tsx`, `authClient.ts`, `useAccount`. The old `SignUp`, `CreateAccount`, `ForgotPassword` and `ChooseNewPassword` screens were removed (#326) |
@@ -278,7 +278,7 @@ The device is the source of truth (C5). Nothing inside a flow waits on the netwo
 |---|---|---|---|
 | People (sessions), each with one draft per task, sent records, service date, reminders | `localStorage` | `gg.sessions.v1` | `useSessions` in `libs/hooks/src/useSessions.ts`, given `window.localStorage` in `app.tsx` |
 | Contacts (only the 7 `Contact` fields, C4) | IndexedDB database `gg`, store `contacts` | key `contactId` | `contactStore` in `libs/data-local`, through `useContacts` |
-| "What you'll need" ticks | IndexedDB `gg`, store `account` | record `checklistTicks` | `accountStore.setChecklistTicks` in `WhatYoullNeed.tsx` |
+| "We'll guide you, step by step" ticks | IndexedDB `gg`, store `account` | record `checklistTicks` | `accountStore.setChecklistTicks` in `WhatYoullNeed.tsx` |
 | Sender name | IndexedDB `gg`, store `account` | record for the sender name | `accountStore` |
 | Device id, gateway URL | IndexedDB `gg`, store `meta` | Removed in #203 (no sync registration at boot) | None |
 | Outbox and send jobs | IndexedDB `gg`, stores `outbox`, `sendJobs` | | `libs/data-local` (sync was removed in #203) |
@@ -300,7 +300,7 @@ Saved contacts are cleared 30 days after the latest known service date
 | People and drafts | `gg.sessions.v1` |
 | Open person | `gg.activeSession.v1` |
 | Contacts | `gg.contacts.v1` |
-| "What you'll need" ticks | `gg.checklist.v1` |
+| "We'll guide you, step by step" ticks | `gg.checklist.v1` |
 | Profile (with `AUTH` on) | `gg.profile.v1` |
 
 "Delete account" in Your account (`AUTH` on) deletes the account through Clerk. When that works, the
@@ -384,7 +384,7 @@ the web build in `.github/workflows/deploy.yml`.
 ## 6. Accessibility and copy rules in practice
 
 1. **Touch targets are at least 44 px.** `.gg-btn` and `.gg-input` have `min-height: 44px` in
-   `styles.css`. `.gg-btn-bar` adds `min-width: 44px` for the Back and "What you'll need" bar
+   `styles.css`. `.gg-btn-bar` adds `min-width: 44px` for the Back and "We'll guide you, step by step" bar
    buttons. Checklist rows use `min-h-[44px]`. Home person rows set `minHeight: 44`. Mobile
    checklist rows use `minHeight: 44`.
 2. **Focus follows the screen.** `useFocusHeadingOnChange` moves focus to the new `<h1>` when the

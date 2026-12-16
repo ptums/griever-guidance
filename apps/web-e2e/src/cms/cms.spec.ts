@@ -218,15 +218,15 @@ test('Ready leads on: The person has no ready toggle; Service ready, Next opens 
   await expect(heading).toBeFocused();
 });
 
-test("What you'll need is a page in the side nav after Who you've lost; two columns, no panel or header button; axe clean (#1132)", async ({ page }) => {
+test("We'll guide you, step by step is a page in the side nav after Who you've lost; two columns, no panel or header button; axe clean (#1132)", async ({ page }) => {
   await startPerson(page);
   await openSection(page, 'Overview', 'Overview');
   await expect(page.getByRole('complementary')).toHaveCount(0);
   await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0);
   const items = await nav(page).getByRole('listitem').allTextContents();
   const people = items.findIndex((text) => text.trim() === "Who you've lost");
-  expect(items[people + 1]?.trim()).toBe("What you'll need");
-  await openSection(page, "What you'll need", "What you'll need");
+  expect(items[people + 1]?.trim()).toBe("We'll guide you, step by step");
+  await openSection(page, "We'll guide you, step by step", "We'll guide you, step by step");
   expect(new URL(page.url()).pathname).toMatch(/^\/people\/[A-Za-z0-9-]+\/need$/);
   await expect(page.getByRole('complementary')).toHaveCount(0);
   await expect(page.getByRole('main').getByRole('button', { name: 'Get a legal pronouncement of death' })).toBeVisible();
@@ -399,17 +399,17 @@ test.describe('editor URLs (#849)', () => {
 });
 
 test.describe('checklist item URLs (#856)', () => {
-  test("open an item from What you'll need, close it: back on the page, focus on the item", async ({ page }) => {
+  test("open an item from We'll guide you, step by step, close it: back on the page, focus on the item", async ({ page }) => {
     await startPerson(page);
     await page.getByLabel('Their name').fill('Margaret Hayes');
-    await openSection(page, "What you'll need", "What you'll need");
+    await openSection(page, "We'll guide you, step by step", "We'll guide you, step by step");
     const servicePath = new URL(page.url()).pathname;
     const opener = page.getByRole('main').getByRole('button', { name: 'Get a legal pronouncement of death' });
     await opener.click();
     await expect(page.getByRole('heading', { level: 1, name: 'Get a legal pronouncement of death' })).toBeFocused();
     expect(new URL(page.url()).pathname).toMatch(/^\/people\/[A-Za-z0-9-]+\/guide\/pronouncement$/);
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: "What you'll need" })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: "We'll guide you, step by step" })).toBeVisible();
     expect(new URL(page.url()).pathname).toBe(servicePath);
     await expect(opener).toBeFocused();
   });

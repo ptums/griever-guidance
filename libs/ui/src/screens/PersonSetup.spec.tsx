@@ -9,7 +9,7 @@ const copy: PersonSetupCopy = {
   headingEdit: 'Edit their details',
   intro: "We'll carry this into every message, so you only type it once.",
   back: 'Back',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   nameLabel: 'Their name',
   nameAccessible: 'Their name, required',
   namePlaceholder: 'e.g. Margaret Hayes',
@@ -77,7 +77,7 @@ describe('PersonSetup', () => {
     const user = userEvent.setup();
     const h = setup();
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(h.onBack).toHaveBeenCalledOnce();
     expect(h.onWhatYoullNeed).toHaveBeenCalledOnce();
   });

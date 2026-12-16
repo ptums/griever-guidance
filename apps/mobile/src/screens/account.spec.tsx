@@ -464,11 +464,11 @@ describe('profile', () => {
     expect(screen.queryByText(/You've been signed out/)).toBeNull();
   });
 
-  describe("What you'll need is not on Your account (#716)", () => {
+  describe("We'll guide you, step by step is not on Your account (#716)", () => {
     const expectNoChecklist = () => {
-      expect(screen.queryByText("What you'll need")).toBeNull();
-      expect(screen.queryByRole('header', { name: "What you'll need" })).toBeNull();
-      expect(screen.queryByRole('button', { name: "What you'll need" })).toBeNull();
+      expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
+      expect(screen.queryByRole('header', { name: "We'll guide you, step by step" })).toBeNull();
+      expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).toBeNull();
       expect(screen.queryByRole('checkbox')).toBeNull();
     };
 

@@ -42,6 +42,17 @@ describe('PersonChecklistSheet (#696)', () => {
     await AsyncStorage.removeItem(KEY);
   });
 
+  it('shows the subtitle under the heading, before the stays-on-phone note (#1154)', async () => {
+    await setup();
+    const texts = screen.root
+      .findAll((n: { type: unknown }) => n.type === 'Text')
+      .map((n: { props: { children?: unknown } }) => [n.props.children].flat().join(''));
+    const at = (t: string) => texts.findIndex((x: string) => x === t);
+    expect(at(copy.title)).toBeGreaterThanOrEqual(0);
+    expect(at(copy.subtitle)).toBeGreaterThan(at(copy.title));
+    expect(at(copy.staysOnPhone)).toBe(at(copy.subtitle) + 1);
+  });
+
   it('lists the four time phases in the real order, then Gather when you can', async () => {
     await setup();
     const labels = screen.getAllByRole('button').map((button) => button.props.accessibilityLabel).filter(Boolean);

@@ -302,7 +302,7 @@ describe('picking an announcement', () => {
     await openAnna();
     await startMoment('Announce the passing');
     await openPeople();
-    expect(screen.queryByText("What you'll need")).toBeNull();
+    expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'Who should get this?' })).toBeNull());
     expect(screen.getByRole('heading', { name: 'Announce the passing' })).toBeTruthy();

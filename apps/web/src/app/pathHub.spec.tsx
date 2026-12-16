@@ -136,7 +136,7 @@ describe('the note after the last person', () => {
     expect(screen.getByText('Everyone has been told.')).toBeInTheDocument();
 
     // The sheet is not a move to another screen, so the note stays.
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(await screen.findByRole('button', { name: 'Close' }));
     expect(screen.getByText('Everyone has been told.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Home' }));

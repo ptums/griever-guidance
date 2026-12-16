@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { screenCopy } from '@griever/copy';
 import { HomeScreen } from './HomeScreen';
 import { NOT_SAVED_NOTE_TEXT } from '../components/SavedNote';
 import { CHECKLIST_KEY, SSN_TIP, WhatYoullNeedScreen } from './WhatYoullNeedScreen';
@@ -26,6 +27,15 @@ describe('What you\'ll need checklist', () => {
     render(<WhatYoullNeedScreen />);
     expect(await screen.findAllByRole('checkbox')).toHaveLength(5);
     for (const box of screen.getAllByRole('checkbox')) expect(box.props.accessibilityState).toEqual({ checked: false });
+  });
+
+  it('shows the subtitle right under the heading, before the intro line (#1154)', async () => {
+    render(<WhatYoullNeedScreen />);
+    await screen.findAllByRole('checkbox');
+    const texts = screen.root.findAll((n: { type: unknown }) => n.type === 'Text').map((n: { props: { children?: unknown } }) => [n.props.children].flat().join(''));
+    const at = (t: string) => texts.findIndex((x: string) => x === t);
+    expect(at(screenCopy('phoneChecklist').subtitle)).toBe(at("We'll guide you, step by step") + 1);
+    expect(at('Not today. Just so none of it surprises you.')).toBe(at(screenCopy('phoneChecklist').subtitle) + 1);
   });
 
   it('ticks on a tap, strikes the text through, and saves on this device', async () => {
@@ -102,7 +112,7 @@ describe('Social Security tip', () => {
     await screen.findAllByRole('checkbox');
     fireEvent.press(info());
     expect(screen.getByText(SSN_TIP)).toBeTruthy();
-    fireEvent(screen.getByText("What you'll need"), 'touchStart');
+    fireEvent(screen.getByText("We'll guide you, step by step"), 'touchStart');
     expect(screen.queryByText(SSN_TIP)).toBeNull();
   });
 
@@ -146,7 +156,7 @@ describe('top buttons', () => {
   it('the Home link (accounts off) is a labelled button, at least 44x44, with a visible outline', () => {
     const onWhatYoullNeed = jest.fn();
     render(<HomeScreen sessions={[]} canCreate onOpen={jest.fn()} onCreate={jest.fn()} onWhatYoullNeed={onWhatYoullNeed} />);
-    const link = screen.getByRole('button', { name: "What you'll need" });
+    const link = screen.getByRole('button', { name: "We'll guide you, step by step" });
     const style = size(link);
     expect(style.minHeight).toBeGreaterThanOrEqual(44);
     expect(style.minWidth).toBeGreaterThanOrEqual(44);

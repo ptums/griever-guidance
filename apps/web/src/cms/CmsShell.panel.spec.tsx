@@ -49,7 +49,7 @@ describe('CmsShell two columns (#1132)', () => {
     const names = within(nav).getAllByRole('listitem').map((item) => item.textContent ?? '');
     const people = names.findIndex((text) => text.startsWith("Who you've lost"));
     expect(people).toBeGreaterThan(-1);
-    expect(names[people + 1]).toMatch(/^What you'll need/);
+    expect(names[people + 1]).toMatch(/^We'll guide you, step by step/);
   });
 
   it('has no code for the old panel, its sheet or its saved choice', () => {

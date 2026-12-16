@@ -286,13 +286,13 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     seed();
     const user = userEvent.setup();
     renderApp(<App />, { path: `/people/${FLOW}/need` });
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     const opener = panel().getByRole('button', { name: ITEM });
     await user.click(opener);
     await h1(ITEM);
     expect(window.location.pathname).toBe(`/people/${FLOW}/guide/pronouncement`);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
     // The page remounts after the item, so the opener is found again by its name.
     await waitFor(() => expect(panel().getByRole('button', { name: ITEM })).toHaveFocus());
@@ -304,7 +304,7 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     seed();
     const user = userEvent.setup();
     renderApp(<App />, { path: `/people/${FLOW}/need` });
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     // The current phase is the first; open the second, which is closed on load.
     const laterId = CHECKLIST_PHASES[1].itemIds[0];
     const laterName = screenCopy('cmsChecklist').items[laterId];
@@ -313,7 +313,7 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     await user.click(panel().getByRole('button', { name: laterName }));
     await h1(laterName);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     await waitFor(() => expect(panel().getByRole('button', { name: laterName })).toHaveFocus());
   });
 
@@ -321,11 +321,11 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     seed();
     const user = userEvent.setup();
     renderApp(<App />, { path: `/people/${FLOW}/need` });
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     act(() => window.history.back());
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
     act(() => window.history.forward());
     await h1(ITEM);
@@ -348,7 +348,7 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     seed();
     const user = userEvent.setup();
     renderApp(<App />, { path: `/people/${FLOW}/need` });
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     const rows = Array.from(document.querySelectorAll<HTMLElement>('main [data-checklist-item]'));
     const [first, second] = rows;
     const firstId = first.getAttribute('data-checklist-item');
@@ -357,13 +357,13 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     await user.click(first);
     await waitFor(() => expect(window.location.pathname).toBe(`/people/${FLOW}/guide/${firstId}`));
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
     const secondNow = document.querySelector<HTMLElement>(`main [data-checklist-item="${secondId}"]`);
     await user.click(secondNow as HTMLElement);
     await waitFor(() => expect(window.location.pathname).toBe(`/people/${FLOW}/guide/${secondId}`));
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
     const secondBack = document.querySelector<HTMLElement>(`main [data-checklist-item="${secondId}"]`);
     await waitFor(() => expect(secondBack).toHaveFocus());
@@ -378,7 +378,7 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     renderApp(<App />, { path: `/people/${FLOW}/guide/pronouncement` });
     await h1(ITEM);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
   });
 
@@ -386,7 +386,7 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     seed();
     const user = userEvent.setup();
     renderApp(<App />, { path: `/people/${FLOW}/need` });
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     // A slow commit: the history move is held, so the location is still the item's at the second tap.
@@ -407,15 +407,15 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     renderApp(<App />, { path: '/start' });
     await h1('Overview');
     // With nobody saved, What you'll need is a link to /start/need.
-    await user.click(nav().getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(nav().getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     const before = window.location.pathname;
     expect(before).toBe('/start/need');
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     expect(window.location.pathname).toBe('/start/guide/pronouncement');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(before);
   });
 
@@ -425,14 +425,14 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
     await h1('Overview');
     await user.click(nav().getByRole('link', { name: 'Your account' }));
     await h1('Account');
-    await user.click(nav().getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(nav().getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     expect(screen.getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();
     const before = window.location.pathname;
     await user.click(panel().getByRole('button', { name: ITEM }));
     await h1(ITEM);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(before);
   });
 
@@ -463,13 +463,13 @@ describe('checklist items and the empty pages have URLs (#856)', () => {
   it('an item opened from the empty What you\'ll need page closes back to it, focus on the item', async () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/start/need' });
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     const opener = panel().getByRole('button', { name: ITEM });
     await user.click(opener);
     await h1(ITEM);
     expect(window.location.pathname).toBe('/start/guide/pronouncement');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe('/start/need');
     await waitFor(() => expect(screen.getByRole('button', { name: ITEM })).toHaveFocus());
     await act(async () => {});
@@ -564,15 +564,15 @@ describe('Who you\'ve lost and Your account have URLs (#850)', () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/account' });
     await h1('Account');
-    await user.click(nav().getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(nav().getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
     const opener = screen.getByRole('button', { name: ITEM });
     await user.click(opener);
     await h1(ITEM);
     expect(window.location.pathname).toBe(`/people/${FLOW}/guide/pronouncement`);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(`/people/${FLOW}/need`);
     await waitFor(() => expect(screen.getByRole('button', { name: ITEM })).toHaveFocus());
   });
@@ -582,14 +582,14 @@ describe('Who you\'ve lost and Your account have URLs (#850)', () => {
     const user = userEvent.setup();
     renderApp(<App />, { path: '/people' });
     await h1("Who you've lost");
-    await user.click(nav().getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(nav().getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe('/start/need');
     await user.click(screen.getByRole('button', { name: ITEM }));
     await h1(ITEM);
     expect(window.location.pathname).toBe('/start/guide/pronouncement');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe('/start/need');
   });
 

@@ -23,7 +23,7 @@ describe('App with the account feature on', () => {
   it('has no What you\'ll need link on Home; the list lives on Your account', async () => {
     render(<App />);
     await screen.findByText('Your account');
-    expect(screen.queryByText("What you'll need")).toBeNull();
+    expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
   });
 
   it('shows the account link and opens the account screen', async () => {

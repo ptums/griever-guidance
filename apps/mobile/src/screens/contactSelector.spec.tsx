@@ -110,7 +110,7 @@ describe('ContactSelectorScreen as a list to close (#672)', () => {
   it('reads "Who should get this?" and has no "What you\'ll need"', () => {
     renderScreen();
     expect(screen.getByRole('heading', { name: 'Who should get this?' })).toBeTruthy();
-    expect(screen.queryByText("What you'll need")).toBeNull();
+    expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
   });
 
   it('has no Back or Continue, and Close shuts the sheet with nextStep, never prevStep', () => {

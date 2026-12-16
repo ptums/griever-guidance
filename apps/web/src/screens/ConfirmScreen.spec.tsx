@@ -135,9 +135,9 @@ describe('Review your message (Share the service)', () => {
   it('opens What you will need in the shared sheet and returns focus to its button on Close', async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    const trigger = screen.getByRole('button', { name: "What you'll need" });
+    const trigger = screen.getByRole('button', { name: "We'll guide you, step by step" });
     await user.click(trigger);
-    expect(screen.getByRole('dialog', { name: "What you'll need" })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: "We'll guide you, step by step" })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(trigger).toHaveFocus();
   });

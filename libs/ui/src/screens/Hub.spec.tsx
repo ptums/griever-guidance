@@ -7,7 +7,7 @@ const copy: HubCopy = {
   heading: 'One thing at a time.',
   intro: "Here's what usually comes next.",
   back: 'Home',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   editPerson: 'Edit person',
   start: 'Start',
   continue: 'Continue',
@@ -94,7 +94,7 @@ describe('Hub', () => {
     const user = userEvent.setup();
     const h = setup();
     await user.click(screen.getByRole('button', { name: 'Home' }));
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(screen.getByRole('button', { name: 'Edit person' }));
     expect(h.onBack).toHaveBeenCalledOnce();
     expect(h.onWhatYoullNeed).toHaveBeenCalledOnce();
@@ -103,7 +103,7 @@ describe('Hub', () => {
 
   it('tells assistive tech that What you will need opens a dialog', () => {
     setup();
-    expect(screen.getByRole('button', { name: "What you'll need" })).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toHaveAttribute('aria-haspopup', 'dialog');
   });
 
   it('shows a done step with its meta, and starting it again asks for that step', async () => {
@@ -159,7 +159,7 @@ describe('Hub', () => {
 
   it('Home and What you will need are 44px with no v1 fill and no underline', () => {
     setup();
-    for (const name of ['Home', "What you'll need"]) {
+    for (const name of ['Home', "We'll guide you, step by step"]) {
       const style = getComputedStyle(screen.getByRole('button', { name }));
       expect(['', 'transparent', 'rgba(0, 0, 0, 0)']).toContain(style.backgroundColor);
       expect(parseInt(style.minHeight, 10)).toBeGreaterThanOrEqual(44);
@@ -177,7 +177,7 @@ describe('Hub', () => {
   it('Home and What you will need are both secondary (#1075)', () => {
     setup();
     expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('data-gg-btn', 'secondary');
-    expect(screen.getByRole('button', { name: "What you'll need" })).toHaveAttribute('data-gg-btn', 'secondary');
+    expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toHaveAttribute('data-gg-btn', 'secondary');
   });
 
   it('keeps a locked step focusable, aria-disabled and explained, and it asks for the paywall', async () => {

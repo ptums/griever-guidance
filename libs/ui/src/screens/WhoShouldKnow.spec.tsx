@@ -8,7 +8,7 @@ const copy: WhoShouldKnowCopy = {
   introGrouped: "Send to close family now, everyone else when you're ready.",
   introUngrouped: 'Select everyone who should get this.',
   back: 'Back',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   tierFirst: 'Close family',
   tierFamily: 'Friends & family',
   selectAll: 'Select all',
@@ -168,11 +168,11 @@ describe('WhoShouldKnow', () => {
     expect(screen.getByText('We could not read your contacts.')).toBeInTheDocument();
   });
 
-  it("shows What you'll need only when the app passes it", async () => {
+  it("shows We'll guide you, step by step only when the app passes it", async () => {
     const user = userEvent.setup();
     const onWhatYoullNeed = vi.fn();
     setup({ onWhatYoullNeed });
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(onWhatYoullNeed).toHaveBeenCalledOnce();
   });
 
