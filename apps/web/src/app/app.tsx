@@ -1567,6 +1567,13 @@ function AppBody({
     startSetup();
   }
 
+  /** Journey mode: the Loved ones menu in the header. The same people as "Who you've lost"; Add reuses the add-a-person flow. */
+  const lovedOnes = {
+    people: sortedSessions.map((s) => ({ id: s.id, name: s.personName.trim() || cmsShellCopy.peopleUnnamed })),
+    onOpenPerson: (id: string) => openPerson(id),
+    onAdd: canCreate ? () => startNewSession() : null,
+  };
+
   /** Contacts only when this device has none; the check reads the local store, never the network. */
   function continueAfterSetup() {
     const hasContacts = contacts.contacts.length > 0;
@@ -1943,6 +1950,7 @@ function AppBody({
           }}
           onHome={() => journeyHome(person)}
           notice={endedNote}
+          lovedOnes={lovedOnes}
         >
           {entry.missing ? (
             <p className="m-0 text-[14px]" style={{ color: 'var(--text-muted)' }}>
@@ -2014,6 +2022,7 @@ function AppBody({
           onAccount={() => undefined}
           onHome={() => journeyHome(person)}
           notice={endedNote}
+          lovedOnes={lovedOnes}
         >
           {JOURNEY_ENABLED ? (
             <button type="button" className="gg-btn gg-btn-tertiary self-start min-h-[44px]" onClick={toPeople}>
@@ -2254,6 +2263,7 @@ function AppBody({
           }}
           onHome={() => journeyHome(active)}
           notice={endedNote}
+          lovedOnes={lovedOnes}
         >
           {JOURNEY_ENABLED ? (
             <Journey
@@ -2555,6 +2565,7 @@ function AppBody({
           onPeople={() => go({ view: 'people' })}
           onAccount={() => openAccount()}
           notice={endedNote}
+          lovedOnes={lovedOnes}
         >
           <Loading inShell />
         </CmsShell>
@@ -2580,6 +2591,7 @@ function AppBody({
           onAccount={() => openAccount()}
           onHome={() => journeyHome(null)}
           notice={endedNote}
+          lovedOnes={lovedOnes}
         >
           {JOURNEY_ENABLED ? (
             <JourneyEmpty canCreate={canCreate} holding={creationHeld} onCreate={() => startNewSession()} />

@@ -1,7 +1,7 @@
 {
   "account": "Account",
-  "addMember": "Add member",
-  "addMemberTooltip": "Adding a member is part of a paid plan.",
+  "addMember": "Add contributor",
+  "addMemberTooltip": "Adding a contributor is part of a paid plan.",
   "titleNamed": "Planning for {name}",
   "titleUnnamed": "Planning",
   "progressLabel": "Your progress",
@@ -16,5 +16,8 @@
   "checkOffIntro": "Tick what is already done. There is no rush.",
   "checkOnlyIntro": "Nothing to write here. Tick what is already done, and leave the rest for later.",
   "stepGroupName": "Check off: {phase}",
-  "whoYouLost": "Who you've lost"
+  "whoYouLost": "Who you've lost",
+  "lovedOnes": "Loved ones",
+  "lovedOnesMenuLabel": "Your loved ones",
+  "addLovedOne": "Add loved one +"
 }

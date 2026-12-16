@@ -1,7 +1,9 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { screenCopy } from '@griever/copy';
 import type { ChecklistItemId, ChecklistItemState, SectionKey } from '@griever/shared';
 import type { Session, SessionPatch } from '@griever/hooks';
+import { useJourneyTopSlot } from './CmsShell';
 import { EmptySection } from './EmptySection';
 import { ItemStateToggles } from './checklist/ItemStateToggles';
 import { buildJourney, itemsForSection, journeyProgress } from './journeySteps';
@@ -19,12 +21,11 @@ const checklistCopy = screenCopy('cmsChecklist');
 /** The step is kept under this key prefix, per person on this device. It is never synced. */
 export const JOURNEY_STORAGE_PREFIX = 'gg.journeyStep.v1';
 
-/** The one progress bar for the whole journey. */
+/** The one progress bar for the whole journey: the bar first, then the step text below it in the hint style. */
 export function JourneyProgress({ steps, index }: { steps: readonly JourneyStep[]; index: number }) {
   const { n, total, text, percent } = journeyProgress(steps, index);
   return (
     <div className="flex flex-col gap-2 gg-print-hide">
-      <p className="m-0">{text}</p>
       <div
         role="progressbar"
         aria-label={copy.progressLabel}
@@ -36,8 +37,16 @@ export function JourneyProgress({ steps, index }: { steps: readonly JourneyStep[
       >
         <div className="h-full bg-v2-link" style={{ width: `${percent}%` }} />
       </div>
+      <p className="gg-hint m-0">{text}</p>
     </div>
   );
+}
+
+/** Draws the progress in the shell's slot above the h1 when there is one; otherwise in place (the journey on its own). */
+function ProgressAtTop({ steps, index }: { steps: readonly JourneyStep[]; index: number }) {
+  const slot = useJourneyTopSlot();
+  const progress = <JourneyProgress steps={steps} index={index} />;
+  return slot ? createPortal(progress, slot) : progress;
 }
 
 /** A list of checklist items with their saved ticks. The labels are plain text: nothing here leads away. */
@@ -189,7 +198,7 @@ export function Journey(props: Props) {
   const bodyKey = step.kind === 'section' ? step.section : step.key;
   return (
     <div ref={container} className="flex flex-col gap-6">
-      <JourneyProgress steps={steps} index={index} />
+      <ProgressAtTop steps={steps} index={index} />
       {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
       <div key={bodyKey} className="gg-enter min-h-[min(60vh,34rem)]">
         <StepBody {...props} step={step} />
@@ -224,7 +233,7 @@ export function JourneyEmpty({ canCreate, holding, onCreate }: { canCreate: bool
   const steps = useMemo(() => buildJourney(), []);
   return (
     <div className="flex flex-col gap-6">
-      <JourneyProgress steps={steps} index={0} />
+      <ProgressAtTop steps={steps} index={0} />
       <section className="flex flex-col gap-4">
         <h2 tabIndex={-1} className="m-0">
           {steps[0].kind === 'section' ? steps[0].part : steps[0].name}

@@ -5,7 +5,7 @@ import { screenCopy } from '@griever/copy';
 const copy = screenCopy('journey');
 
 /**
- * "Add member": shown but not available yet (it is part of a paid plan). It uses aria-disabled, not the
+ * "Add contributor": shown but not available yet (it is part of a paid plan). It uses aria-disabled, not the
  * disabled attribute, so it can still take focus and its tooltip can be read on focus. Pressing it does nothing.
  * The tooltip shows on hover and on focus; Escape hides it until the next hover or focus.
  */
@@ -26,7 +26,7 @@ export function AddMemberButton() {
     <span className="relative inline-flex" onMouseEnter={() => { setHovered(true); setDismissed(false); }} onMouseLeave={() => setHovered(false)}>
       <button
         type="button"
-        className="gg-btn gg-btn-secondary min-h-[44px] aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+        className="gg-btn gg-btn-plain min-h-[44px] aria-disabled:cursor-not-allowed"
         aria-disabled="true"
         aria-describedby={tipId}
         onClick={(event) => event.preventDefault()}

@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppHeader } from './AppHeader';
 
-const TIP = 'Adding a member is part of a paid plan.';
+const TIP = 'Adding a contributor is part of a paid plan.';
 const journey = () => ({ onHome: vi.fn(), onAccount: vi.fn() });
-const button = () => screen.getByRole('button', { name: 'Add member' });
+const button = () => screen.getByRole('button', { name: 'Add contributor' });
 
 describe('AppHeader in journey mode', () => {
   it('shows the Account control with an icon, and opens the account page', async () => {
@@ -16,17 +16,18 @@ describe('AppHeader in journey mode', () => {
     expect(props.onAccount).toHaveBeenCalledTimes(1);
   });
 
-  it('puts Add member just before Account, at the far right of the header row', () => {
+  it('puts Add contributor just before Account, at the far right of the header row', () => {
     render(<AppHeader journey={journey()} />);
     const buttons = screen.getAllByRole('button').map((b) => b.textContent);
-    expect(buttons.slice(-2)).toEqual(['Add member', 'Account']);
+    expect(buttons.slice(-2)).toEqual(['Add contributor', 'Account']);
   });
 
   it('is aria-disabled, not disabled, so it can take focus', () => {
     render(<AppHeader journey={journey()} />);
     expect(button()).toHaveAttribute('aria-disabled', 'true');
     expect(button()).not.toBeDisabled();
-    expect(button()).toHaveClass('gg-btn-secondary');
+    expect(button()).toHaveClass('gg-btn-plain');
+    expect(button()).not.toHaveClass('gg-btn-secondary');
   });
 
   it('keeps the tooltip hidden until hover, and ties it with aria-describedby', async () => {
@@ -58,6 +59,18 @@ describe('AppHeader in journey mode', () => {
     await userEvent.keyboard('{Enter}');
     expect(props.onAccount).not.toHaveBeenCalled();
     expect(props.onHome).not.toHaveBeenCalled();
+  });
+
+  it('wears the same link style as Account', () => {
+    render(<AppHeader journey={journey()} />);
+    expect(button().className).toContain('gg-btn-plain');
+    expect(screen.getByRole('button', { name: 'Account' }).className).toContain('gg-btn-plain');
+  });
+
+  it('shows the Loved ones menu button first in the group when menu data is given', () => {
+    render(<AppHeader journey={{ ...journey(), lovedOnes: { people: [], onOpenPerson: vi.fn(), onAdd: vi.fn() } }} />);
+    const buttons = screen.getAllByRole('button').map((b) => b.textContent);
+    expect(buttons.slice(-3)).toEqual(['Loved ones', 'Add contributor', 'Account']);
   });
 
   it('shows neither control without journey mode', () => {

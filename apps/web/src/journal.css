@@ -1,6 +1,6 @@
 /* ──────────────────────────────────────────────────────────────────────
    EXPERIMENT: the journal look. Only when <html data-look="journal"> (set by lib/journalLook.ts, only with
-   VITE_FEATURE_JOURNEY on). Warm paper, a soft ink, thin pen strokes, rounded but not bubbly.
+   VITE_FEATURE_JOURNEY on). Warm paper, a soft ink, thin pen strokes, soft-cornered but not bubbly.
    Contrast (computed, WCAG relative luminance, against paper #faf6ec):
      ink #34506a 7.78 (text and primary fill; paper on ink 7.78)   ink-deep #2a4459 9.40 (hover)
      field rule #7d8994 3.31 (needs 3, 1.4.11)   disabled text and edge #5f6b77 5.05   label #3d4753 8.75
@@ -53,7 +53,7 @@ html[data-look='journal'] .gg-datebox-trigger { border-radius: 999px; color: var
 html[data-look='journal'] .gg-datebox-trigger:hover { background: var(--j-wash); }
 html[data-look='journal'] .gg-datebox-trigger:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 0; }
 
-/* Buttons: soft rounded ends, thin pen edge, no shadow or swirl. 44px targets come from the base rules. */
+/* Buttons: soft round ends, thin pen edge, no shadow or swirl. 44px targets come from the base rules. */
 html[data-look='journal'] :is(.gg-btn-primary, .gg-btn-secondary, button[data-gg-btn='primary'], button[data-gg-btn='secondary']) {
   border: 1.5px solid var(--j-ink);
   border-radius: 14px;
@@ -95,7 +95,7 @@ html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .g
 }
 html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):focus-visible { outline-color: var(--j-focus); }
 
-/* Chips and the ready toggle: a soft pen outline, a small rounded box for the tick. */
+/* Chips and the ready toggle: a soft pen outline, a small round-cornered box for the tick. */
 html[data-look='journal'] .gg-chip {
   border: 1.5px solid var(--j-ink);
   border-radius: 14px;
@@ -105,7 +105,7 @@ html[data-look='journal'] .gg-chip[aria-pressed='true'] { background: var(--j-wa
 html[data-look='journal'] .gg-check-box { border: 1.5px solid var(--j-ink); border-radius: 5px; color: var(--j-ink); }
 html[data-look='journal'] .gg-chip[aria-pressed='true'] .gg-check-box { border-color: var(--j-ink); }
 
-/* Progress: a soft track with a rounded ink stroke for the part done. */
+/* Progress: a soft track with a round-ended ink stroke for the part done. */
 html[data-look='journal'] [role='progressbar'] {
   height: 6px;
   border: 0;
@@ -140,3 +140,35 @@ html[data-look='journal'] .gg-chip.rounded-full[aria-pressed='true'] {
   border-radius: 999px;
 }
 html[data-look='journal'] .gg-chip.rounded-full:hover { background: var(--j-wash); }
+
+/* The Loved ones dropdown: a paper card like the tooltip, links in ink, a thin rule above "Add loved one +". */
+html[data-look='journal'] .gg-loved-ones-panel {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  margin-top: 8px;
+  min-width: 14rem;
+  max-width: min(20rem, 90vw);
+  padding: 6px;
+  background: var(--j-paper);
+  border: 1.5px solid var(--j-ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(52, 80, 106, 0.08);
+}
+html[data-look='journal'] .gg-loved-ones-item {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--j-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html[data-look='journal'] .gg-loved-ones-item:hover { background: var(--j-wash); }
+html[data-look='journal'] .gg-loved-ones-item:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 0; }
+html[data-look='journal'] .gg-loved-ones-rule { margin: 4px 6px; border: 0; border-top: 1px solid var(--j-rule); }

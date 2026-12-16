@@ -21,7 +21,10 @@
     "checkOffIntro",
     "checkOnlyIntro",
     "stepGroupName",
-    "whoYouLost"
+    "whoYouLost",
+    "lovedOnes",
+    "lovedOnesMenuLabel",
+    "addLovedOne"
   ],
   "properties": {
     "account": {
@@ -76,6 +79,15 @@
       "$ref": "#/$defs/text"
     },
     "whoYouLost": {
+      "$ref": "#/$defs/text"
+    },
+    "lovedOnes": {
+      "$ref": "#/$defs/text"
+    },
+    "lovedOnesMenuLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "addLovedOne": {
       "$ref": "#/$defs/text"
     }
   },

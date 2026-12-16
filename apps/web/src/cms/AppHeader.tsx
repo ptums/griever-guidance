@@ -2,13 +2,17 @@ import { screenCopy } from '@griever/copy';
 import { PRODUCT_NAME } from '@griever/shared';
 import { UserCircle } from '@phosphor-icons/react/UserCircle';
 import { AddMemberButton } from './AddMemberButton';
+import { LovedOnesMenu } from './LovedOnesMenu';
+import type { LovedOnesMenuProps } from './LovedOnesMenu';
 
 const journeyCopy = screenCopy('journey');
 
-/** Journey mode (experiment): the wordmark leads home, and Add member and Account sit at the far right. */
+/** Journey mode (experiment): the wordmark leads home, and Loved ones, Add contributor and Account sit at the far right. */
 export interface JourneyHeader {
   onHome: () => void;
   onAccount: () => void;
+  /** The Loved ones menu. Left out where no menu data exists (it is then not drawn). */
+  lovedOnes?: LovedOnesMenuProps;
 }
 
 /**
@@ -51,7 +55,8 @@ export function AppHeader({ journey }: { journey?: JourneyHeader }) {
         wordmark
       )}
       {journey ? (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {journey.lovedOnes ? <LovedOnesMenu {...journey.lovedOnes} /> : null}
           <AddMemberButton />
           <button type="button" onClick={journey.onAccount} className="gg-btn gg-btn-plain min-h-[44px]">
             <UserCircle size={24} weight="regular" aria-hidden="true" />

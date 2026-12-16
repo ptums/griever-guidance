@@ -1,14 +1,19 @@
-import { useCallback, useRef } from 'react';
+import { createContext, useCallback, useContext, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { SectionKey, SectionStatus } from '@griever/shared';
 import { screenCopy } from '@griever/copy';
 import { Heading } from '@griever/ui';
 import { JOURNEY_ENABLED } from '../lib/journeyFlag';
 import { AppHeader } from './AppHeader';
+import type { LovedOnesMenuProps } from './LovedOnesMenu';
 import { SideNav, navTitle } from './SideNav';
 import type { CmsNavKey } from './SideNav';
 
 const shellCopy = screenCopy('cmsShell');
+
+/** Journey mode: the node above the page's h1 where the journey draws its progress bar (null outside the shell). */
+export const JourneyTopSlot = createContext<HTMLElement | null>(null);
+export const useJourneyTopSlot = () => useContext(JourneyTopSlot);
 
 interface Props {
   personName: string;
@@ -32,11 +37,14 @@ interface Props {
   hrefFor?: (key: CmsNavKey) => string | null;
   /** Journey mode only: the wordmark leads here (the person's journey, or the empty first step). */
   onHome?: () => void;
+  /** Journey mode only: the Loved ones menu in the header. */
+  lovedOnes?: LovedOnesMenuProps;
   children: ReactNode;
 }
 
 /** Two columns at every width from `md`: nav left, main right; stacked below. The shell owns the page's only h1. */
-export function CmsShell({ personName, section, onSelect, onPeople, onAccount, notice, statuses, title, syncOn, nobody = false, noCurrent = false, hrefFor, onHome, children }: Props) {
+export function CmsShell({ personName, section, onSelect, onPeople, onAccount, notice, statuses, title, syncOn, nobody = false, noCurrent = false, hrefFor, onHome, lovedOnes, children }: Props) {
+  const [topSlot, setTopSlot] = useState<HTMLElement | null>(null);
   const heading = useRef<HTMLElement | null>(null);
   const setHeading = useCallback((node: unknown) => {
     heading.current = node as HTMLElement | null;
@@ -61,8 +69,10 @@ export function CmsShell({ personName, section, onSelect, onPeople, onAccount, n
 
   const main = (
     <main className="flex flex-col gap-4 min-w-0 flex-1">
+      {/* Journey mode: the progress bar sits above the h1. An empty slot is display:none, so it adds no gap. */}
+      {JOURNEY_ENABLED ? <div ref={setTopSlot} data-testid="journey-top" className="empty:hidden" /> : null}
       <Heading level={1} headingRef={setHeading}>{title ?? navTitle(section)}</Heading>
-      {nobody || section === 'people' || section === 'account' || (!JOURNEY_ENABLED && (section === 'overview' || section === 'need')) ? null : <p className="gg-hint gg-print-hide">{syncOn ? shellCopy.saveLineSynced : shellCopy.saveLine}</p>}
+      {nobody || JOURNEY_ENABLED || section === 'people' || section === 'account' || section === 'overview' || section === 'need' ? null : <p className="gg-hint gg-print-hide">{syncOn ? shellCopy.saveLineSynced : shellCopy.saveLine}</p>}
       {/* The notice slots are live regions that are empty most of the time. Each one as its own child of this
           flex column cost a 16px gap (three of them: 48px). One wrapper is a single child, and -mb-4 cancels its
           gap after it, so empty slots add nothing and a message (which carries its own mb-4) has 16px above and below.
@@ -78,8 +88,10 @@ export function CmsShell({ personName, section, onSelect, onPeople, onAccount, n
   if (JOURNEY_ENABLED) {
     return (
       <>
-        <AppHeader journey={{ onHome: onHome ?? (() => undefined), onAccount: () => select('account') }} />
-        <div className="mx-auto flex w-full max-w-2xl flex-col">{main}</div>
+        <AppHeader journey={{ onHome: onHome ?? (() => undefined), onAccount: () => select('account'), lovedOnes }} />
+        <JourneyTopSlot.Provider value={topSlot}>
+          <div className="mx-auto flex w-full max-w-2xl flex-col">{main}</div>
+        </JourneyTopSlot.Provider>
       </>
     );
   }
