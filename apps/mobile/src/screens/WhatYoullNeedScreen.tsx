@@ -148,7 +148,7 @@ export function WhatYoullNeedScreen() {
         <Button label="Back" variant="secondary" onPress={() => navigation.goBack()} />
       </View>
 
-      <ScreenHeader>We'll guide you, step by step</ScreenHeader>
+      <ScreenHeader>{phoneCopy.title}</ScreenHeader>
       <Text style={styles.lead}>{phoneCopy.subtitle}</Text>
       <Text style={styles.subtitle}>Not today. Just so none of it surprises you.</Text>
 

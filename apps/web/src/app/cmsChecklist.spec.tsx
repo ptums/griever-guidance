@@ -4,6 +4,7 @@
  * item), and Back returns to the page and the button that opened the item.
  */
 import { screen, waitFor, within } from '@testing-library/react';
+import { screenCopy } from '@griever/copy';
 import { renderApp } from '../test/renderApp';
 import userEvent from '@testing-library/user-event';
 
@@ -91,6 +92,16 @@ describe('checklist in the editor (#421)', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(page.getByRole('button', { name: ITEM })).toBeInTheDocument();
     expect(window.location.pathname).toMatch(/^\/people\/[^/]+\/need$/);
+    // The subtitle comes after the h1 and before the intro line, with no other heading between (#1154).
+    const h1 = screen.getByRole('heading', { level: 1 });
+    const subtitle = screen.getByText(screenCopy('cmsChecklist').subtitle);
+    const intro = screen.getByText(screenCopy('cmsChecklist').intro);
+    expect(h1.compareDocumentPosition(subtitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(subtitle.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const headingsBetween = screen
+      .getAllByRole('heading')
+      .filter((h) => h.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_PRECEDING && subtitle.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_PRECEDING);
+    expect(headingsBetween).toEqual([]);
     expect(
       within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }),
     ).toHaveAttribute('aria-current', 'page');

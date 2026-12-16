@@ -236,12 +236,12 @@ flowchart TD
     pMagic --> pNew
     pSignin -- "yes, or AUTH off" --> pNew{"Has at least one person?"}
     pNew -- "no" --> pIntro["Intro: samples of the announcement, service details and thank-yous - GRI-12"]
-    pIntro -- "Start with someone I lost" --> pSetup["Who are we writing about? - We'll guide you, step by step at the top - GRI-13"]
+    pIntro -- "Start with someone I lost" --> pSetup["Who are we writing about? - 'We'll guide you, step by step' at the top - GRI-13"]
     pNew -- "yes" --> pHome["Who you're writing about - renamed, no checklist link - GRI-10"]
     pHome --> pSetup
-    pSetup -- "We'll guide you, step by step" --> pSheet["Checklist sheet over the form, Close or Escape - GRI-13"]
+    pSetup -- "'We'll guide you, step by step'" --> pSheet["Checklist sheet over the form, Close or Escape - GRI-13"]
     pSheet --> pSetup
-    pSetup --> pHub["One thing at a time. - We'll guide you, step by step in the header next to Back - GRI-14"]
+    pSetup --> pHub["One thing at a time. - 'We'll guide you, step by step' in the header next to Back - GRI-14"]
     pHome --> pHub
     pHub --> pAnnounce["Announce the passing - first one is free - GRI-15"]
     pAnnounce --> pPayNote["Calm note: the next tasks need payment - GRI-20"]
@@ -261,9 +261,9 @@ flowchart TD
 | Ticket | Planned change | Touches today |
 |---|---|---|
 | GRI-12 | New-user intro with samples, then "Start with someone I lost". A repeat user skips it. | `Home.tsx`, `app.tsx` first view, mobile `HomeScreen.tsx` |
-| GRI-10 | Rename "The people you're writing about" to "Who you're writing about" and remove its "We'll guide you, step by step" link | `Home.tsx` (`TopBar`), mobile `HomeScreen.tsx` |
-| GRI-13 | "We'll guide you, step by step" button at the top of "Who are we writing about?" opens a sheet, not a new screen | `SessionSetup.tsx`, `whatYoullNeedContext.tsx` |
-| GRI-14 | Hub: move "We'll guide you, step by step" into the header next to Back | `PathLanding.tsx` |
+| GRI-10 | Rename "The people you're writing about" to "Who you're writing about" and remove its "What you'll need" link (now “We'll guide you, step by step”, #1154) | `Home.tsx` (`TopBar`), mobile `HomeScreen.tsx` |
+| GRI-13 | "What you'll need" button (now “We'll guide you, step by step”, #1154) at the top of "Who are we writing about?" opens a sheet, not a new screen | `SessionSetup.tsx`, `whatYoullNeedContext.tsx` |
+| GRI-14 | Hub: move "What you'll need" (now “We'll guide you, step by step”, #1154) into the header next to Back | `PathLanding.tsx` |
 | GRI-15, GRI-19, GRI-20, GRI-21 | Paywall behind a `PAYMENTS` flag: first announcement free, locked tasks, a calm note, card details | New flag in `features.ts` (does not exist yet) |
 | GRI-16 | "Review your message" for "Share the service": the user can edit the text and see a sample. Today only the announcement review has "Edit wording". | `ConfirmScreen.tsx` (web and mobile) |
 | GRI-23 | Magic-link sign-in with Clerk. Replaces Supabase Auth. | `SignIn.tsx`, `authClient.ts`, `useAccount`. The old `SignUp`, `CreateAccount`, `ForgotPassword` and `ChooseNewPassword` screens were removed (#326) |
