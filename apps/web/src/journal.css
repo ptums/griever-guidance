@@ -1,7 +1,7 @@
 /* ──────────────────────────────────────────────────────────────────────
    EXPERIMENT: the journal look. Only when <html data-look="journal"> (set by lib/journalLook.ts, only with
    VITE_FEATURE_JOURNEY on). Warm paper, a soft ink, thin pen strokes, soft-cornered but not bubbly.
-   Contrast (computed, WCAG relative luminance, against paper #faf6ec):
+   Contrast (against the earlier paper #faf6ec; the paper is now sage mist #f3f6f1, within 0.3 of these):
      ink #34506a 7.78 (text and primary fill; paper on ink 7.78)   ink-deep #2a4459 9.40 (hover)
      field rule #7d8994 3.31 (needs 3, 1.4.11)   disabled text and edge #5f6b77 5.05   label #3d4753 8.75
      placeholder #5f6b77 5.05   focus #006786 5.92 (needs 3)
@@ -10,14 +10,14 @@
    component layer and the react-native-web Button reset.
    ────────────────────────────────────────────────────────────────────── */
 html[data-look='journal'] {
-  --j-paper: #faf6ec;
+  --j-paper: #f3f6f1;
   --j-ink: #34506a;
   --j-ink-deep: #2a4459;
   --j-rule: #7d8994;
   --j-quiet: #5f6b77;
   --j-label: #3d4753;
   --j-disabled: #5f6b77;
-  --j-track: #d8d0bf;
+  --j-track: #d3dbd0;
   --j-focus: #006786;
   --j-wash: rgba(52, 80, 106, 0.06);
   --color-v2-page: var(--j-paper);
@@ -200,16 +200,16 @@ html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
    web Heading sets its weight and size through atomic classes, so these need !important. */
 html[data-look='journal'] main > h1 {
   font-weight: 700 !important;
-  font-size: 1.625rem !important;
+  font-size: 2rem !important;
   line-height: 1.2 !important;
   margin: 1rem 0 0.75rem; /* plus the column gap: the step card starts about 1.75rem below the title */
 }
 html[data-look='journal'] [data-journey-heading] {
-  font-size: 1.5rem !important;
+  font-size: 1.25rem !important;
   line-height: 1.25 !important;
 }
 @media (min-width: 48rem) {
-  html[data-look='journal'] [data-journey-heading] { font-size: 1.75rem !important; }
+  html[data-look='journal'] [data-journey-heading] { font-size: 1.375rem !important; }
 }
 
 /* The current step: an ink band across the top that curves into thin side lines, a light shadow, no fill.
