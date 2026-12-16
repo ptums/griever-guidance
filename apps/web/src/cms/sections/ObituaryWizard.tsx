@@ -28,7 +28,7 @@ const WIZARD_COPY = {
 };
 
 /** In the order the family goes through them. Review is last. */
-const STEPS: { key: StepKey; name: string }[] = [
+export const OBITUARY_STEPS: { key: StepKey; name: string }[] = [
   { key: 'name', name: copy.stepNameName },
   { key: 'life', name: copy.stepLife },
   { key: 'family', name: copy.stepFamily },
@@ -50,10 +50,12 @@ interface Props {
   review: ReactNode;
   /** Shown above the progress on every step except Review. */
   intro?: ReactNode;
+  /** Journey mode: the wizard step to show. The journey owns the progress and the Back and Next buttons. */
+  journeyStep?: string;
 }
 
 /** The obituary fields one step at a time. Every field saves as typed through the same props as before; only the step is kept here. */
-export function ObituaryWizard({ personId, values, onChange, onServiceChange, onPersonChange, review, intro }: Props) {
+export function ObituaryWizard({ personId, values, onChange, onServiceChange, onPersonChange, review, intro, journeyStep }: Props) {
   // The name boxes are kept here: the name step unmounts on every step change, and a cleared box must stay cleared.
   const nameEdit = useNameEdited(values.personName?.trim() ?? '');
 
@@ -95,7 +97,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
     );
   }
 
-  const steps: WizardStep[] = STEPS.map((step) => ({ ...step, body: () => body(step.key) }));
+  const steps: WizardStep[] = OBITUARY_STEPS.map((step) => ({ ...step, body: () => body(step.key) }));
 
   return (
     <SectionWizard
@@ -104,6 +106,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
       personId={personId}
       storageKeyPrefix={STORAGE_PREFIX}
       intro={intro}
+      activeKey={journeyStep}
     />
   );
 }

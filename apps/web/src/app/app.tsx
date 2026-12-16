@@ -29,6 +29,8 @@ import { contactStore } from '@griever/data-local';
 import { fill, screenCopy } from '@griever/copy';
 import { AUTH_ENABLED, SHARING_ENABLED } from '../lib/features';
 import { CMS_ENABLED } from '../lib/cmsFlag';
+import { JOURNEY_ENABLED } from '../lib/journeyFlag';
+import { Journey, JourneyEmpty } from '../cms/Journey';
 import { SYNC_ENABLED } from '../lib/syncFlag';
 import { CmsShell } from '../cms/CmsShell';
 import { AccountSection, AccountSettingsSection } from '../cms/AccountSection';
@@ -110,6 +112,10 @@ type CmsSection = Exclude<CmsNavKey, 'account' | 'people'>;
 const LANDING_SYNC_WAIT_MS = 1500;
 const cmsShellCopy = screenCopy('cmsShell');
 const accountCopy = screenCopy('account');
+const journeyCopy = screenCopy('journey');
+
+/** Journey mode: the page title names the person. */
+const journeyTitle = (name: string) => (name.trim() ? fill(journeyCopy.titleNamed, { name: name.trim() }) : journeyCopy.titleUnnamed);
 const joinCopy = screenCopy('join');
 const cmsItemLabels = screenCopy('cmsChecklist').items;
 
@@ -1935,6 +1941,7 @@ function AppBody({
           onAccount={() => {
             moveThenPrune(() => openAccount());
           }}
+          onHome={() => journeyHome(person)}
           notice={endedNote}
         >
           {entry.missing ? (
@@ -1974,6 +1981,11 @@ function AppBody({
     // The open person, else the most recent one; with nobody at all the pages are the empty ones.
     const person = active ?? sortedSessions[0] ?? null;
     const noPerson = person === null;
+    const toPeople = () => {
+      auth?.clearError();
+      setAskingName(false);
+      leaveCms();
+    };
     return (
       <Shell wide>
         <CmsShell
@@ -1997,15 +2009,17 @@ function AppBody({
               go({ view: 'cms', person, section: key });
             }
           }}
-          onPeople={() => {
-            auth?.clearError();
-            setAskingName(false);
-            leaveCms();
-          }}
+          onPeople={toPeople}
           // Already here.
           onAccount={() => undefined}
+          onHome={() => journeyHome(person)}
           notice={endedNote}
         >
+          {JOURNEY_ENABLED ? (
+            <button type="button" className="gg-btn gg-btn-tertiary self-start min-h-[44px]" onClick={toPeople}>
+              {journeyCopy.whoYouLost}
+            </button>
+          ) : null}
           {body}
         </CmsShell>
       </Shell>
@@ -2031,6 +2045,20 @@ function AppBody({
     auth?.clearError();
     setAskingName(false);
     go({ view: 'noOne', section });
+  }
+
+  /** Journey mode: the wordmark opens the person's journey, or the empty first step with nobody saved. */
+  function journeyHome(person: Session | null) {
+    auth?.clearError();
+    setAskingName(false);
+    if (!person) {
+      go({ view: 'noOne', section: 'overview' });
+      return;
+    }
+    if (person.id !== active?.id) {
+      sessions.touchSession(person.id);
+    }
+    go({ view: 'cms', person, section: 'overview' });
   }
 
   /** "Your people" in the side nav: an unnamed person is dropped, then Your people opens. */
@@ -2208,7 +2236,7 @@ function AppBody({
     return (
       <Shell wide>
         <CmsShell
-          title={cmsItem ? cmsItemLabels[cmsItem] : undefined}
+          title={JOURNEY_ENABLED ? journeyTitle(active.personName) : cmsItem ? cmsItemLabels[cmsItem] : undefined}
           syncOn={syncOn}
           personName={active.personName}
           section={cmsSection}
@@ -2224,9 +2252,18 @@ function AppBody({
           onAccount={() => {
             moveThenPrune(() => openAccount());
           }}
+          onHome={() => journeyHome(active)}
           notice={endedNote}
         >
-          {cmsItem ? (
+          {JOURNEY_ENABLED ? (
+            <Journey
+              key={active.id}
+              person={active}
+              onSectionChange={(section, patch) => sessions.updateSection(active.id, section, patch)}
+              onReadyChange={(section, ready) => readyChange(section)(ready)}
+              onChecklistChange={(id, state) => sessions.setChecklistItem(active.id, id, state)}
+            />
+          ) : cmsItem ? (
             <ChecklistItemDetail
               itemId={cmsItem}
               state={active.checklist?.[cmsItem] ?? null}
@@ -2529,7 +2566,7 @@ function AppBody({
     return (
       <Shell wide>
         <CmsShell
-          title={cmsItem ? cmsItemLabels[cmsItem] : undefined}
+          title={JOURNEY_ENABLED ? journeyCopy.titleUnnamed : cmsItem ? cmsItemLabels[cmsItem] : undefined}
           nobody
           personName=""
           section={cmsSection}
@@ -2541,9 +2578,12 @@ function AppBody({
           }}
           onPeople={() => go({ view: 'people' })}
           onAccount={() => openAccount()}
+          onHome={() => journeyHome(null)}
           notice={endedNote}
         >
-          {cmsItem ? (
+          {JOURNEY_ENABLED ? (
+            <JourneyEmpty canCreate={canCreate} holding={creationHeld} onCreate={() => startNewSession()} />
+          ) : cmsItem ? (
             <ChecklistItemDetail
               readOnly
               itemId={cmsItem}

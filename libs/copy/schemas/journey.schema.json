@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Copy for the focused journey (experiment, behind VITE_FEATURE_JOURNEY)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "account",
+    "addMember",
+    "addMemberTooltip",
+    "titleNamed",
+    "titleUnnamed",
+    "progressLabel",
+    "stepOf",
+    "partStep",
+    "back",
+    "next",
+    "finish",
+    "finishedNote",
+    "barLabel",
+    "checkOffTitle",
+    "checkOffIntro",
+    "checkOnlyIntro",
+    "stepGroupName",
+    "whoYouLost"
+  ],
+  "properties": {
+    "account": {
+      "$ref": "#/$defs/text"
+    },
+    "addMember": {
+      "$ref": "#/$defs/text"
+    },
+    "addMemberTooltip": {
+      "$ref": "#/$defs/text"
+    },
+    "titleNamed": {
+      "$ref": "#/$defs/text"
+    },
+    "titleUnnamed": {
+      "$ref": "#/$defs/text"
+    },
+    "progressLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "stepOf": {
+      "$ref": "#/$defs/text"
+    },
+    "partStep": {
+      "$ref": "#/$defs/text"
+    },
+    "back": {
+      "$ref": "#/$defs/text"
+    },
+    "next": {
+      "$ref": "#/$defs/text"
+    },
+    "finish": {
+      "$ref": "#/$defs/text"
+    },
+    "finishedNote": {
+      "$ref": "#/$defs/text"
+    },
+    "barLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "checkOffTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "checkOffIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "checkOnlyIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "stepGroupName": {
+      "$ref": "#/$defs/text"
+    },
+    "whoYouLost": {
+      "$ref": "#/$defs/text"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

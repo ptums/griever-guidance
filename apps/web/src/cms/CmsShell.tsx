@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { SectionKey, SectionStatus } from '@griever/shared';
 import { screenCopy } from '@griever/copy';
 import { Heading } from '@griever/ui';
+import { JOURNEY_ENABLED } from '../lib/journeyFlag';
 import { AppHeader } from './AppHeader';
 import { SideNav, navTitle } from './SideNav';
 import type { CmsNavKey } from './SideNav';
@@ -29,11 +30,13 @@ interface Props {
   noCurrent?: boolean;
   /** The side nav link for an item, or null for one that has no path yet (it stays a button). */
   hrefFor?: (key: CmsNavKey) => string | null;
+  /** Journey mode only: the wordmark leads here (the person's journey, or the empty first step). */
+  onHome?: () => void;
   children: ReactNode;
 }
 
 /** Two columns at every width from `md`: nav left, main right; stacked below. The shell owns the page's only h1. */
-export function CmsShell({ personName, section, onSelect, onPeople, onAccount, notice, statuses, title, syncOn, nobody = false, noCurrent = false, hrefFor, children }: Props) {
+export function CmsShell({ personName, section, onSelect, onPeople, onAccount, notice, statuses, title, syncOn, nobody = false, noCurrent = false, hrefFor, onHome, children }: Props) {
   const heading = useRef<HTMLElement | null>(null);
   const setHeading = useCallback((node: unknown) => {
     heading.current = node as HTMLElement | null;
@@ -56,23 +59,37 @@ export function CmsShell({ personName, section, onSelect, onPeople, onAccount, n
     onSelect(key);
   }
 
+  const main = (
+    <main className="flex flex-col gap-4 min-w-0 flex-1">
+      <Heading level={1} headingRef={setHeading}>{title ?? navTitle(section)}</Heading>
+      {nobody || section === 'people' || section === 'account' || (!JOURNEY_ENABLED && (section === 'overview' || section === 'need')) ? null : <p className="gg-hint gg-print-hide">{syncOn ? shellCopy.saveLineSynced : shellCopy.saveLine}</p>}
+      {/* The notice slots are live regions that are empty most of the time. Each one as its own child of this
+          flex column cost a 16px gap (three of them: 48px). One wrapper is a single child, and -mb-4 cancels its
+          gap after it, so empty slots add nothing and a message (which carries its own mb-4) has 16px above and below.
+          The regions stay rendered: no display:none, no hidden. */}
+      <div data-testid="notice-slot" className="-mb-4 gg-print-hide">{notice}</div>
+      <div key={`${section}:${title ?? ''}`} className="gg-enter flex flex-col gap-4">
+        {children}
+      </div>
+    </main>
+  );
+
+  // Journey mode (experiment): no side navigation. Account and Add member sit in the header, and one centred column holds the page.
+  if (JOURNEY_ENABLED) {
+    return (
+      <>
+        <AppHeader journey={{ onHome: onHome ?? (() => undefined), onAccount: () => select('account') }} />
+        <div className="mx-auto flex w-full max-w-2xl flex-col">{main}</div>
+      </>
+    );
+  }
+
   return (
     <>
     <AppHeader />
     <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-8">
       <SideNav personName={personName} section={section} onSelect={select} statuses={statuses} noCurrent={noCurrent} hrefFor={hrefFor} />
-      <main className="flex flex-col gap-4 min-w-0 flex-1">
-        <Heading level={1} headingRef={setHeading}>{title ?? navTitle(section)}</Heading>
-        {nobody || section === 'people' || section === 'overview' || section === 'need' || section === 'account' ? null : <p className="gg-hint gg-print-hide">{syncOn ? shellCopy.saveLineSynced : shellCopy.saveLine}</p>}
-        {/* The notice slots are live regions that are empty most of the time. Each one as its own child of this
-            flex column cost a 16px gap (three of them: 48px). One wrapper is a single child, and -mb-4 cancels its
-            gap after it, so empty slots add nothing and a message (which carries its own mb-4) has 16px above and below.
-            The regions stay rendered: no display:none, no hidden. */}
-        <div data-testid="notice-slot" className="-mb-4 gg-print-hide">{notice}</div>
-        <div key={`${section}:${title ?? ''}`} className="gg-enter flex flex-col gap-4">
-          {children}
-        </div>
-      </main>
+      {main}
     </div>
     </>
   );

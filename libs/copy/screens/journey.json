@@ -1,0 +1,20 @@
+{
+  "account": "Account",
+  "addMember": "Add member",
+  "addMemberTooltip": "Adding a member is part of a paid plan.",
+  "titleNamed": "Planning for {name}",
+  "titleUnnamed": "Planning",
+  "progressLabel": "Your progress",
+  "stepOf": "Step {n} of {total}: {name}",
+  "partStep": "{part}: {step}",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Done for today",
+  "finishedNote": "Everything is saved. You can stop here and come back when you are ready.",
+  "barLabel": "Move between steps",
+  "checkOffTitle": "Check off",
+  "checkOffIntro": "Tick what is already done. There is no rush.",
+  "checkOnlyIntro": "Nothing to write here. Tick what is already done, and leave the rest for later.",
+  "stepGroupName": "Check off: {phase}",
+  "whoYouLost": "Who you've lost"
+}

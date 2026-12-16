@@ -40,3 +40,6 @@ export { CMS_ENABLED } from './cmsFlag';
  * default, and only used with the web editor (CMS_ENABLED) on and someone signed in. Defined in syncFlag.ts.
  */
 export { SYNC_ENABLED } from './syncFlag';
+
+/** EXPERIMENT: the focused journey (one step at a time, no side navigation). Off by default. Defined in journeyFlag.ts. */
+export { JOURNEY_ENABLED } from './journeyFlag';
