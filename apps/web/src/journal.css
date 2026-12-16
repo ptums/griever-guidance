@@ -28,23 +28,21 @@ html[data-look='journal'] {
 html[data-look='journal'] body::before { display: none; }
 html[data-look='journal'] :focus-visible { outline-color: var(--j-focus); }
 
-/* Fields: a soft ruled line along the bottom, with a faint hairline on the top and sides. The bottom line turns ink on focus. */
+/* Fields: one thin, even outline (the rule colour, 3.1:1 or more, so the field stays findable: WCAG 1.4.11). Ink on hover and focus. */
 html[data-look='journal'] .gg-field > label,
 html[data-look='journal'] .gg-field > .gg-label { font-size: 13px; margin-bottom: 2px; color: var(--j-label); }
 html[data-look='journal'] .gg-input,
 html[data-look='journal'] [data-gg-field] {
   background: transparent;
-  border: 1px solid rgba(52, 80, 106, 0.18);
-  border-bottom: 1.5px solid var(--j-rule);
-  border-radius: 6px 6px 0 0;
-  padding: 10px 10px 8px;
+  border: 1px solid var(--j-rule);
+  border-radius: 6px;
+  padding: 9px 10px;
   transition: border-color var(--dur-2, 160ms) ease;
 }
-html[data-look='journal'] .gg-input:hover { border-bottom-color: var(--j-ink); }
+html[data-look='journal'] .gg-input:hover { border-color: var(--j-ink); }
 html[data-look='journal'] .gg-input:focus-visible,
 html[data-look='journal'] [data-gg-field]:focus-visible {
-  border-bottom: 2px solid var(--j-ink);
-  padding-bottom: 7.5px;
+  border-color: var(--j-ink);
   outline: 2px solid var(--j-focus);
   outline-offset: 3px;
 }
