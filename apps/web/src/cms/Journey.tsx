@@ -6,8 +6,8 @@ import type { Session, SessionPatch } from '@griever/hooks';
 import { useJourneyTopSlot } from './CmsShell';
 import { EmptySection } from './EmptySection';
 import { ItemStateToggles } from './checklist/ItemStateToggles';
-import { buildJourney, itemsForSection, journeyProgress } from './journeySteps';
-import type { JourneyStep } from './journeySteps';
+import { buildJourney, itemsForSection, journeyParts, partProgress } from './journeySteps';
+import type { JourneyPart, JourneyStep } from './journeySteps';
 import { readStep, writeStep } from './sectionStepStorage';
 import { AnnouncementSection } from './sections/AnnouncementSection';
 import { ObituarySection } from './sections/ObituarySection';
@@ -21,31 +21,114 @@ const checklistCopy = screenCopy('cmsChecklist');
 /** The step is kept under this key prefix, per person on this device. It is never synced. */
 export const JOURNEY_STORAGE_PREFIX = 'gg.journeyStep.v1';
 
-/** The one progress bar for the whole journey: the bar first, then the step text below it in the hint style. */
-export function JourneyProgress({ steps, index }: { steps: readonly JourneyStep[]; index: number }) {
-  const { n, total, text, percent } = journeyProgress(steps, index);
+/** How full one part's segment is: a done part is full, the current part fills as its steps go by, a later part is empty. */
+function segmentFill(part: JourneyPart, index: number): { state: 'done' | 'current' | 'todo'; percent: number } {
+  if (index > part.end) {
+    return { state: 'done', percent: 100 };
+  }
+  if (index < part.start) {
+    return { state: 'todo', percent: 0 };
+  }
+  const count = part.end - part.start + 1;
+  return { state: 'current', percent: ((index - part.start + 1) / count) * 100 };
+}
+
+/** Every step, grouped by part, as buttons that jump straight there. The current step is marked. */
+function StepList({ id, steps, index, onJump }: { id: string; steps: readonly JourneyStep[]; index: number; onJump: (next: number) => void }) {
+  const parts = journeyParts(steps);
+  return (
+    <nav id={id} aria-label={copy.allStepsLabel} className="jr-steplist">
+      <ol className="m-0 flex list-none flex-col gap-4 p-0">
+        {parts.map((part) => (
+          <li key={part.key}>
+            <p className="jr-steplist-part m-0">{part.name}</p>
+            <ol className="m-0 flex list-none flex-col p-0">
+              {steps.slice(part.start, part.end + 1).map((step, i) => {
+                const at = part.start + i;
+                const here = at === index;
+                return (
+                  <li key={step.key}>
+                    <button
+                      type="button"
+                      className="jr-steplist-item"
+                      aria-current={here ? 'step' : undefined}
+                      onClick={() => onJump(at)}
+                    >
+                      <span>{step.kind === 'section' ? step.pageName : step.name}</span>
+                      {here ? <span className="jr-steplist-here">{copy.youAreHere}</span> : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/**
+ * The one progress bar for the whole journey: one segment per part, then "Part n of 5" below it. With onJump,
+ * a "See all steps" toggle opens the full list so a person can go straight to what is on their mind.
+ */
+export function JourneyProgress({ steps, index, onJump }: { steps: readonly JourneyStep[]; index: number; onJump?: (next: number) => void }) {
+  const { parts, text, valueText } = partProgress(steps, index);
+  const [open, setOpen] = useState(false);
+  const listId = useId();
   return (
     <div className="flex flex-col gap-2 gg-print-hide">
       <div
         role="progressbar"
         aria-label={copy.progressLabel}
         aria-valuemin={1}
-        aria-valuemax={total}
-        aria-valuenow={n}
-        aria-valuetext={text}
-        className="h-2 w-full overflow-hidden rounded-full border border-v2-field-edge bg-black/10"
+        aria-valuemax={steps.length}
+        aria-valuenow={index + 1}
+        aria-valuetext={valueText}
+        className="jr-parts flex w-full gap-1.5"
       >
-        <div className="h-full bg-v2-link" style={{ width: `${percent}%` }} />
+        {parts.map((part) => {
+          const { state, percent } = segmentFill(part, index);
+          return (
+            <div key={part.key} className="jr-part h-2 flex-1 overflow-hidden rounded-full bg-black/10" data-state={state}>
+              <div className="jr-part-fill h-full bg-v2-link" style={{ width: `${percent}%` }} />
+            </div>
+          );
+        })}
       </div>
-      <p className="gg-hint m-0">{text}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <p className="gg-hint m-0">{text}</p>
+        {onJump ? (
+          <button
+            type="button"
+            className="gg-btn-tertiary min-h-[44px]"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen((was) => !was)}
+          >
+            {open ? copy.hideSteps : copy.allSteps}
+          </button>
+        ) : null}
+      </div>
+      {onJump && open ? (
+        <StepList
+          id={listId}
+          steps={steps}
+          index={index}
+          onJump={(next) => {
+            setOpen(false);
+            onJump(next);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
 
 /** Draws the progress in the shell's slot above the h1 when there is one; otherwise in place (the journey on its own). */
-function ProgressAtTop({ steps, index }: { steps: readonly JourneyStep[]; index: number }) {
+function ProgressAtTop({ steps, index, onJump }: { steps: readonly JourneyStep[]; index: number; onJump?: (next: number) => void }) {
   const slot = useJourneyTopSlot();
-  const progress = <JourneyProgress steps={steps} index={index} />;
+  const progress = <JourneyProgress steps={steps} index={index} onJump={onJump} />;
   return slot ? createPortal(progress, slot) : progress;
 }
 
@@ -198,7 +281,7 @@ export function Journey(props: Props) {
   const bodyKey = step.kind === 'section' ? step.section : step.key;
   return (
     <div ref={container} className="flex flex-col gap-6">
-      <ProgressAtTop steps={steps} index={index} />
+      <ProgressAtTop steps={steps} index={index} onJump={go} />
       {/* The step and its Back / Next share one card. */}
       <div className="jr-card flex flex-col gap-6">
         {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
@@ -210,20 +293,27 @@ export function Journey(props: Props) {
             {copy.finishedNote}
           </p>
         ) : null}
-        <div role="group" aria-label={copy.barLabel} className="flex flex-wrap items-center gap-3 gg-print-hide">
+        {/* On a phone this bar stays at the bottom of the screen, in thumb reach, and Next fills the row. */}
+        <div role="group" aria-label={copy.barLabel} className="jr-navbar flex items-center gap-3 gg-print-hide">
           {first ? null : (
             <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
               {copy.back}
             </button>
           )}
           {last ? (
-            <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => setFinished(true)}>
+            <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={() => setFinished(true)}>
               {copy.finish}
             </button>
           ) : (
-            <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
-              {copy.next}
-            </button>
+            <>
+              {/* Everything saves as it is typed, so skipping loses nothing. Saying so out loud takes the pressure off. */}
+              <button type="button" className="gg-btn-tertiary jr-skip ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
+                {copy.skip}
+              </button>
+              <button type="button" className="gg-btn gg-btn-primary jr-next min-h-[44px]" onClick={() => go(index + 1)}>
+                {copy.next}
+              </button>
+            </>
           )}
         </div>
       </div>

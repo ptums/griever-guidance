@@ -21,5 +21,17 @@
   "lovedOnesMenuLabel": "Your loved ones",
   "addLovedOne": "Add loved one +",
   "menu": "Menu",
-  "menuLabel": "Site menu"
+  "menuLabel": "Site menu",
+  "partOf": "Part {n} of {total}: {name}",
+  "progressText": "Part {n} of {total}: {name}. Step {step} of {steps}: {stepName}.",
+  "partStart": "Getting started",
+  "partTelling": "Telling people",
+  "partService": "The service",
+  "partObituary": "The obituary",
+  "partAfter": "Afterwards",
+  "skip": "Skip for now",
+  "allSteps": "See all steps",
+  "hideSteps": "Hide steps",
+  "allStepsLabel": "All steps",
+  "youAreHere": "You are here"
 }

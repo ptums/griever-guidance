@@ -20,6 +20,8 @@ export type JourneyStep =
       part: string;
       /** For the progress line: the part, plus the wizard step when there is one. */
       name: string;
+      /** The page name on its own (the wizard step, or the part), for lists already grouped by part. */
+      pageName: string;
       /** True on the last page of its part. The "Check off" block shows there. */
       lastOfPart: boolean;
     }
@@ -68,6 +70,7 @@ export function buildJourney(): JourneyStep[] {
       wizardKey: page?.key,
       part,
       name: page ? fill(copy.partStep, { part, step: page.name }) : part,
+      pageName: page ? page.name : part,
       lastOfPart: i === pages.length - 1,
     }));
     slots.push({ phase: sectionPhase(section), rank: 1 + order, steps });
@@ -92,4 +95,72 @@ export function journeyProgress(steps: readonly JourneyStep[], index: number) {
   const total = steps.length;
   const text = fill(copy.stepOf, { n, total, name: steps[index]?.name ?? '' });
   return { n, total, text, percent: total === 0 ? 0 : (n / total) * 100 };
+}
+
+/** The five parts the journey is grouped into, so a tired person sees "Part 1 of 5", not "Step 1 of 22". */
+export const JOURNEY_PARTS = ['start', 'telling', 'service', 'obituary', 'after'] as const;
+export type JourneyPartKey = (typeof JOURNEY_PARTS)[number];
+
+const PART_NAMES: Record<JourneyPartKey, string> = {
+  start: copy.partStart,
+  telling: copy.partTelling,
+  service: copy.partService,
+  obituary: copy.partObituary,
+  after: copy.partAfter,
+};
+
+const SECTION_PART: Partial<Record<SectionKey, JourneyPartKey>> = {
+  person: 'start',
+  announcement: 'telling',
+  service: 'service',
+  obituary: 'obituary',
+  thanks: 'after',
+};
+
+const PHASE_PART: Partial<Record<ChecklistPhaseKey, JourneyPartKey>> = {
+  'right-away': 'start',
+  'first-days': 'telling',
+  obituary: 'obituary',
+};
+
+/** The part a step belongs to. Anything not named above falls into the last part. */
+export function partOf(step: JourneyStep): JourneyPartKey {
+  if (step.kind === 'section') {
+    return SECTION_PART[step.section] ?? 'after';
+  }
+  return PHASE_PART[step.phase] ?? 'after';
+}
+
+export type JourneyPart = { key: JourneyPartKey; name: string; start: number; end: number };
+
+/** The parts in order, each with the index of its first and last step. Parts with no step are left out. */
+export function journeyParts(steps: readonly JourneyStep[]): JourneyPart[] {
+  const parts: JourneyPart[] = [];
+  steps.forEach((step, i) => {
+    const key = partOf(step);
+    const current = parts.at(-1);
+    if (current && current.key === key) {
+      current.end = i;
+    } else {
+      parts.push({ key, name: PART_NAMES[key], start: i, end: i });
+    }
+  });
+  return parts;
+}
+
+/** The part view of the progress: which part, how far through it, and the texts. */
+export function partProgress(steps: readonly JourneyStep[], index: number) {
+  const parts = journeyParts(steps);
+  const current = Math.max(0, parts.findIndex((p) => index >= p.start && index <= p.end));
+  const part = parts[current];
+  const text = fill(copy.partOf, { n: current + 1, total: parts.length, name: part?.name ?? '' });
+  const valueText = fill(copy.progressText, {
+    n: current + 1,
+    total: parts.length,
+    name: part?.name ?? '',
+    step: index + 1,
+    steps: steps.length,
+    stepName: steps[index]?.name ?? '',
+  });
+  return { parts, current, text, valueText };
 }

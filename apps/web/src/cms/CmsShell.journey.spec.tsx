@@ -2,11 +2,9 @@ import { render, screen } from '@testing-library/react';
 import type { Session } from '@griever/hooks';
 import { CmsShell } from './CmsShell';
 import { Journey } from './Journey';
-import { buildJourney } from './journeySteps';
 
 vi.mock('../lib/journeyFlag', () => ({ JOURNEY_ENABLED: true }));
 
-const steps = buildJourney();
 const person = { id: 'p1', personName: 'Ann', checklist: {} } as unknown as Session;
 
 function setup() {
@@ -46,7 +44,7 @@ describe('CmsShell in journey mode', () => {
     setup();
     const bar = screen.getByRole('progressbar');
     const h1 = screen.getByRole('heading', { level: 1 });
-    const text = screen.getByText(`Step 1 of ${steps.length}: The person`);
+    const text = screen.getByText('Part 1 of 5: Getting started');
     expect(bar.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(bar.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(text).toHaveClass('gg-hint');

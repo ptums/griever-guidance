@@ -33,11 +33,11 @@ describe('Journey', () => {
     setup();
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
-    expect(screen.getByText(`Step 1 of ${steps.length}: The person`)).toBeInTheDocument();
+    expect(screen.getByText('Part 1 of 5: Getting started')).toBeInTheDocument();
     expect(bar()).toHaveAttribute('aria-valuemin', '1');
     expect(bar()).toHaveAttribute('aria-valuemax', String(steps.length));
     expect(bar()).toHaveAttribute('aria-valuenow', '1');
-    expect(bar()).toHaveAttribute('aria-valuetext', `Step 1 of ${steps.length}: The person`);
+    expect(bar()).toHaveAttribute('aria-valuetext', `Part 1 of 5: Getting started. Step 1 of ${steps.length}: The person.`);
   });
 
   it('moves between parts with Next and Back, and keeps the progress in step', async () => {
@@ -52,6 +52,36 @@ describe('Journey', () => {
     expect(bar()).toHaveAttribute('aria-valuenow', '2');
     await userEvent.click(back());
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
+  });
+
+
+  it('shows the progress as five parts, with the part named under the bar', () => {
+    setup();
+    expect(screen.getByText('Part 1 of 5: Getting started')).toBeInTheDocument();
+    expect(bar().querySelectorAll('.jr-part')).toHaveLength(5);
+    expect(bar()).toHaveAttribute('aria-valuetext', expect.stringContaining('Step 1 of'));
+  });
+
+  it('opens all steps grouped by part, marks the current one, and jumps straight to a chosen step', async () => {
+    setup();
+    const toggle = screen.getByRole('button', { name: 'See all steps' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    const list = screen.getByRole('navigation', { name: 'All steps' });
+    const current = list.querySelectorAll('[aria-current="step"]');
+    expect(current).toHaveLength(1);
+    expect(current[0]).toHaveTextContent('The person');
+    await userEvent.click(within(list).getByRole('button', { name: 'Announcement' }));
+    expect(screen.queryByRole('navigation', { name: 'All steps' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Announcement');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
+    expect(screen.getByText('Part 2 of 5: Telling people')).toBeInTheDocument();
+  });
+
+  it('offers Skip for now, which moves on like Next, and drops it on the last step', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
+    expect(bar()).toHaveAttribute('aria-valuenow', '2');
   });
 
   it('moves focus to the step heading after a step change, not on load', async () => {
@@ -122,6 +152,7 @@ describe('Journey', () => {
     window.localStorage.setItem(KEY, steps.at(-1)!.key);
     setup();
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Done for today' }));
     expect(screen.getByRole('status')).toHaveTextContent('Everything is saved');
   });

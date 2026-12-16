@@ -227,3 +227,68 @@ html[data-look='journal'] .jr-card .gg-panel {
   border: 0;
   padding-inline: 0;
 }
+
+/* A soft sage wash at the top of the page, behind the progress and the title, that fades to white. Decoration only:
+   text over it is ink (7.3:1 or more on the wash). */
+html[data-look='journal'] body {
+  background: linear-gradient(180deg, var(--j-sage) 0, var(--j-sage) 6rem, var(--j-paper) 22rem) no-repeat;
+}
+html[data-look='journal'] { --j-sage: #e6f0e0; --j-sage-deep: #557f4b; }
+
+/* The progress in five parts: done parts are full sage-deep, the current part fills in terracotta, later parts
+   are the empty track (done 3.31 on the track, current 3.06). The text below names the part, so colour is never the only signal. */
+html[data-look='journal'] .jr-parts { height: auto; overflow: visible; background: none; border-radius: 0; }
+html[data-look='journal'] .jr-parts > .jr-part { height: 8px; background: var(--j-track); border-radius: 999px; }
+html[data-look='journal'] .jr-parts > .jr-part[data-state='done'] > .jr-part-fill { background: var(--j-sage-deep); }
+html[data-look='journal'] .jr-parts > .jr-part[data-state='current'] > .jr-part-fill { background: var(--j-accent); }
+
+/* All steps: a quiet list under the progress. Each row is a 44px button; the current one carries a wash and a label. */
+html[data-look='journal'] .jr-steplist {
+  border: 1px solid rgba(52, 80, 106, 0.14);
+  border-radius: 6px;
+  background: var(--j-paper);
+  padding: 0.75rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+html[data-look='journal'] .jr-steplist-part {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--j-label);
+  margin-bottom: 0.25rem;
+}
+html[data-look='journal'] .jr-steplist-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 6px;
+  text-align: left;
+  color: var(--j-ink);
+  background: transparent;
+}
+html[data-look='journal'] .jr-steplist-item:hover { background: var(--j-wash); }
+html[data-look='journal'] .jr-steplist-item[aria-current='step'] { background: var(--j-sage); font-weight: 600; }
+html[data-look='journal'] .jr-steplist-here { font-size: 13px; font-weight: 400; color: var(--j-label); white-space: nowrap; }
+
+/* Back / Skip / Next. On a phone the bar sticks to the bottom of the screen and Next takes the rest of the row. */
+html[data-look='journal'] .jr-navbar { flex-wrap: nowrap; }
+@media (max-width: 47.99rem) {
+  html[data-look='journal'] .jr-navbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin: 0 -1rem -1.5rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--j-paper);
+    border-top: 1px solid rgba(52, 80, 106, 0.14);
+    border-radius: 0 0 6px 6px;
+  }
+  html[data-look='journal'] .jr-navbar .jr-next { flex: 1 1 auto; }
+  html[data-look='journal'] .jr-navbar .jr-skip { margin-left: 0; white-space: nowrap; }
+}

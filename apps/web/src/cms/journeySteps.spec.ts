@@ -1,5 +1,5 @@
 import { CHECKLIST_PHASES, SECTION_ORDER } from '@griever/shared';
-import { buildJourney, itemsForSection, journeyProgress } from './journeySteps';
+import { buildJourney, itemsForSection, journeyParts, journeyProgress, partOf, partProgress } from './journeySteps';
 
 describe('buildJourney', () => {
   const steps = buildJourney();
@@ -54,5 +54,40 @@ describe('journeyProgress', () => {
     expect(first.total).toBe(steps.length);
     expect(first.text).toBe(`Step 1 of ${steps.length}: The person`);
     expect(journeyProgress(steps, steps.length - 1).percent).toBe(100);
+  });
+});
+
+describe('journeyParts', () => {
+  const steps = buildJourney();
+  const parts = journeyParts(steps);
+
+  it('groups the whole journey into five parts, in order, with no gaps and no step left out', () => {
+    expect(parts.map((p) => p.key)).toEqual(['start', 'telling', 'service', 'obituary', 'after']);
+    expect(parts[0].start).toBe(0);
+    expect(parts.at(-1)?.end).toBe(steps.length - 1);
+    parts.slice(1).forEach((part, i) => {
+      expect(part.start).toBe(parts[i].end + 1);
+    });
+  });
+
+  it('keeps each section with its own part', () => {
+    const service = parts.find((p) => p.key === 'service');
+    const servicePages = steps.flatMap((s, i) => (s.kind === 'section' && s.section === 'service' ? [i] : []));
+    expect(servicePages.every((i) => service && i >= service.start && i <= service.end)).toBe(true);
+    expect(partOf(steps[0])).toBe('start');
+  });
+});
+
+describe('partProgress', () => {
+  const steps = buildJourney();
+
+  it('names the part on the first step, and gives screen readers the step count too', () => {
+    const first = partProgress(steps, 0);
+    expect(first.text).toBe('Part 1 of 5: Getting started');
+    expect(first.valueText).toBe(`Part 1 of 5: Getting started. Step 1 of ${steps.length}: The person.`);
+  });
+
+  it('reaches the last part on the last step', () => {
+    expect(partProgress(steps, steps.length - 1).text).toBe('Part 5 of 5: Afterwards');
   });
 });

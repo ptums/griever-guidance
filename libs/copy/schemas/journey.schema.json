@@ -26,7 +26,19 @@
     "lovedOnesMenuLabel",
     "addLovedOne",
     "menu",
-    "menuLabel"
+    "menuLabel",
+    "partOf",
+    "progressText",
+    "partStart",
+    "partTelling",
+    "partService",
+    "partObituary",
+    "partAfter",
+    "skip",
+    "allSteps",
+    "hideSteps",
+    "allStepsLabel",
+    "youAreHere"
   ],
   "properties": {
     "account": {
@@ -96,6 +108,42 @@
       "$ref": "#/$defs/text"
     },
     "menuLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "partOf": {
+      "$ref": "#/$defs/text"
+    },
+    "progressText": {
+      "$ref": "#/$defs/text"
+    },
+    "partStart": {
+      "$ref": "#/$defs/text"
+    },
+    "partTelling": {
+      "$ref": "#/$defs/text"
+    },
+    "partService": {
+      "$ref": "#/$defs/text"
+    },
+    "partObituary": {
+      "$ref": "#/$defs/text"
+    },
+    "partAfter": {
+      "$ref": "#/$defs/text"
+    },
+    "skip": {
+      "$ref": "#/$defs/text"
+    },
+    "allSteps": {
+      "$ref": "#/$defs/text"
+    },
+    "hideSteps": {
+      "$ref": "#/$defs/text"
+    },
+    "allStepsLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "youAreHere": {
       "$ref": "#/$defs/text"
     }
   },
