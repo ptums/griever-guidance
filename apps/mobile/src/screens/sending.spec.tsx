@@ -142,7 +142,7 @@ describe('Sending on the phone: asking on return from Messages', () => {
     expect(bar.getByRole('button', { name: 'Text Dee' })).toBeTruthy();
     expect(bar.getByRole('button', { name: 'Skip Dee' })).toBeTruthy();
     expect(bar.getAllByRole('button')).toHaveLength(2);
-    expect(screen.queryByText("What you'll need")).toBeNull();
+    expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
   });
 
   it('does not ask after inactive then active (Control Center, notification shade)', async () => {

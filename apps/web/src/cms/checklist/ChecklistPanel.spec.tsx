@@ -16,6 +16,13 @@ describe('ChecklistPanel', () => {
     await accountStore.setChecklistTicks([]);
   });
 
+  it('puts the subtitle first, above the intro line (#1154)', () => {
+    const { container } = render(<ChecklistPanel checklist={{}} onSetItem={noop} onOpenItem={noop} />);
+    const subtitle = screen.getByText(copy.subtitle);
+    expect(container.firstElementChild?.firstElementChild).toBe(subtitle);
+    expect(subtitle.compareDocumentPosition(screen.getByText(copy.intro)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('shows the parts in order', () => {
     const { container } = render(<ChecklistPanel checklist={{}} onSetItem={noop} onOpenItem={noop} />);
     const text = container.textContent ?? '';

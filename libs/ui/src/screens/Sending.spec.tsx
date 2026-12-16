@@ -5,7 +5,7 @@ import type { SendingCopy, SendingProps } from './Sending';
 
 const copy: SendingCopy = {
   heading: 'Reaching people, one at a time',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   openMessages: 'Open Messages',
   skip: 'Skip',
   next: 'Next',
@@ -78,14 +78,14 @@ describe('Sending', () => {
     const user = userEvent.setup();
     const onWhatYoullNeed = vi.fn();
     setup({ onWhatYoullNeed });
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(onWhatYoullNeed).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
   it('hides What you will need when the app gives no handler', () => {
     setup();
-    expect(screen.queryByRole('button', { name: "What you'll need" })).toBeNull();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).toBeNull();
   });
 
   it('has one h1, the progress, the person it is on and their message', () => {

@@ -137,12 +137,12 @@ describe('Home', () => {
 
   it('keeps What you\'ll need reachable', () => {
     setup();
-    expect(screen.getByRole('button', { name: "What you'll need" })).toBeTruthy();
+    expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toBeTruthy();
   });
 
   it('drops the "What you\'ll need" button once Your account holds the list (#190)', () => {
     setup({ checklistLink: false });
-    expect(screen.queryByRole('button', { name: "What you'll need" })).toBeNull();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe("Who you're writing about");
     expect(screen.queryByText("The people you're writing about")).toBeNull();
   });

@@ -17,12 +17,12 @@ describe('SideNav', () => {
     setup();
     const nav = screen.getByRole('navigation', { name: /^Sections/ });
     const names = within(nav).getAllByRole('listitem').map((li) => li.textContent?.trim());
-    expect(names).toEqual(['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", "What you'll need", 'Your account']);
+    expect(names).toEqual(['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", "We'll guide you, step by step", 'Your account']);
   });
 
   it('opens What you\'ll need with its own key, and marks it as the current page when it is', async () => {
     const { onSelect } = setup({ section: 'need' });
-    const item = screen.getByRole('button', { name: "What you'll need" });
+    const item = screen.getByRole('button', { name: "We'll guide you, step by step" });
     expect(item).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: "Who you've lost" })).not.toHaveAttribute('aria-current');
     await userEvent.setup().click(item);
@@ -61,7 +61,7 @@ describe('SideNav', () => {
       'Obituary',
       'Thank-yous',
       "Who you've lost",
-      "What you'll need",
+      "We'll guide you, step by step",
       'Your account',
     ]);
   });
@@ -181,7 +181,7 @@ describe('SideNav', () => {
       'Obituary',
       'Thank-yous',
       "Who you've lost",
-      "What you'll need",
+      "We'll guide you, step by step",
       'Your account',
     ]);
     await userEvent.setup().click(screen.getByRole('button', { name: /^Obituary/ }));

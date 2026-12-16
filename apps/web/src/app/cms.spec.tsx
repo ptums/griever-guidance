@@ -522,8 +522,8 @@ describe('editor on, signed in (#395)', () => {
     expect(screen.queryByRole('heading', { name: 'What should we call you?' })).not.toBeInTheDocument();
     expectOneEditorLayout();
     // With nobody saved, What you'll need is a link to its preview page.
-    await user.click(screen.getByRole('link', { name: "What you'll need" }));
-    expect(await screen.findByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: "We'll guide you, step by step" }));
+    expect(await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" })).toBeInTheDocument();
     expectOneEditorLayout();
     expect(within(screen.getByRole('main')).getByText('Your ticks are kept once you start with someone.')).toBeInTheDocument();
     await user.click(peopleNav());
@@ -541,8 +541,8 @@ describe('editor on, signed in (#395)', () => {
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await screen.findByRole('heading', { level: 1, name: 'Account' });
     expectOneEditorLayout();
-    await user.click(screen.getByRole('link', { name: "What you'll need" }));
-    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+    await user.click(screen.getByRole('link', { name: "We'll guide you, step by step" }));
+    await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" });
     expectOneEditorLayout();
     expect(within(screen.getByRole('main')).getAllByRole('button', { name: /pronouncement/i })[0]).toBeInTheDocument();
     expect(screen.queryByText('Your ticks are kept once you start with someone.')).not.toBeInTheDocument();
@@ -558,8 +558,8 @@ describe('editor on, signed in (#395)', () => {
     await screen.findByRole('heading', { level: 1, name: "Who you've lost" });
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await screen.findByRole('heading', { level: 1, name: 'Account' });
-    await user.click(screen.getByRole('link', { name: "What you'll need" }));
-    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+    await user.click(screen.getByRole('link', { name: "We'll guide you, step by step" }));
+    await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" });
     const panel = within(screen.getByRole('main'));
     const item = panel.getAllByRole('button', { name: /pronouncement/i })[0];
     await user.click(item);
@@ -568,7 +568,7 @@ describe('editor on, signed in (#395)', () => {
     expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
     expect(screen.queryByText('Thomas Hale')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(await screen.findByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" })).toBeInTheDocument();
   });
 
   it('Sign out works from inside the editor', async () => {

@@ -40,7 +40,7 @@ describe('What you will need on the person screen (#699)', () => {
     render(<App />);
     await screen.findByText('Ready to send');
     expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     fireEvent.press(await screen.findByRole('button', { name: RIGHT_AWAY }));
     fireEvent.press(await screen.findByRole('checkbox', { name: phrases.items[first] }));
     await waitFor(async () => expect(await storedChecklist()).toEqual({ [first]: 'done' }));
@@ -49,12 +49,12 @@ describe('What you will need on the person screen (#699)', () => {
   it('keeps the tick: closing and opening the sheet again shows it ticked', async () => {
     render(<App />);
     await screen.findByText('Ready to send');
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     fireEvent.press(await screen.findByRole('button', { name: RIGHT_AWAY }));
     fireEvent.press(await screen.findByRole('checkbox', { name: phrases.items[first] }));
     fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     await act(async () => {});
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     fireEvent.press(await screen.findByRole('button', { name: RIGHT_AWAY }));
     const row = await screen.findByRole('checkbox', { name: phrases.items[first] });
     expect(within(row).getByText(phrases.items[first])).toBeTruthy();
@@ -71,7 +71,7 @@ describe('What you will need on the person screen (#699)', () => {
     // A sheet's onDismiss does not fire in Jest; the switcher runs the choice from it on iOS.
     act(() => screen.UNSAFE_getAllByType(Modal).forEach((modal) => modal.props.onDismiss?.()));
     await screen.findByText('For Ben');
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     fireEvent.press(await screen.findByRole('button', { name: RIGHT_AWAY }));
     fireEvent.press(await screen.findByRole('checkbox', { name: phrases.items[first] }));
     await waitFor(async () => expect(await storedChecklist('b')).toEqual({ [first]: 'done' }));

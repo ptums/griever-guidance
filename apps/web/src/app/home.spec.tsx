@@ -151,7 +151,7 @@ describe('Home as the landing (#112)', () => {
     await user.click(await screen.findByRole('button', { name: 'Back' }));
     await expectHome();
     await user.click(screen.getByRole('button', { name: 'Settings' }));
-    await user.click(await screen.findByRole('button', { name: "What you'll need" }));
+    await user.click(await screen.findByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(await screen.findByRole('button', { name: 'Close' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
   });
@@ -161,8 +161,8 @@ describe('Home as the landing (#112)', () => {
     seed(person('s1', 'Margaret Hayes', '2026-10-10T00:00:00.000Z'));
     renderApp(<App />);
     await user.click(await screen.findByRole('button', { name: 'Settings' }));
-    await user.click(await screen.findByRole('button', { name: "What you'll need" }));
-    expect(await screen.findByRole('dialog', { name: "What you'll need" })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: "We'll guide you, step by step" }));
+    expect(await screen.findByRole('dialog', { name: "We'll guide you, step by step" })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
   });
@@ -172,7 +172,7 @@ describe('Home as the landing (#112)', () => {
     seed(person('s1', 'Margaret Hayes', '2026-10-10T00:00:00.000Z'));
     renderApp(<App />);
     await expectHome();
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(await screen.findByRole('button', { name: 'Close' }));
     await expectHome();
   });
@@ -323,7 +323,7 @@ describe('Create a new one walks setup, contacts, then who hears first (#113)', 
     await user.click(await screen.findByRole('button', { name: FIRST }));
     await fillSetup(user, 'Margaret Hayes');
     await heading('Who should we be able to reach?');
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(await screen.findByRole('button', { name: 'Close' }));
     expect(await heading('Who should we be able to reach?')).toBeInTheDocument();
   });
@@ -336,7 +336,7 @@ describe('Create a new one walks setup, contacts, then who hears first (#113)', 
     await heading('Who should we be able to reach?');
     await user.type(screen.getByLabelText('Name'), 'Uncle Joe');
     await user.type(screen.getByLabelText('Mobile number'), '617555');
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(await screen.findByRole('button', { name: 'Close' }));
     await heading('Who should we be able to reach?');
     expect(screen.getByLabelText('Name')).toHaveValue('Uncle Joe');
@@ -347,7 +347,7 @@ describe('Create a new one walks setup, contacts, then who hears first (#113)', 
     await addOneContact(user);
     await user.click(screen.getByRole('button', { name: 'Done for now' }));
     await user.click(await screen.findByRole('checkbox', { name: 'Aunt Carol' }));
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(await screen.findByRole('button', { name: 'Close' }));
     await heading('Who should hear first?');
     expect(screen.getByRole('checkbox', { name: 'Aunt Carol' })).toBeChecked();

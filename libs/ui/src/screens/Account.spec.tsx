@@ -8,7 +8,7 @@ const copy: AccountCopy = {
   askHeading: 'What should we call you?',
   askIntro: 'This is the name on your account.',
   back: 'Back',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   nameLabel: 'Your name',
   signOut: 'Sign out',
   offline: 'You are offline. You can change your name when you are connected.',
@@ -113,13 +113,13 @@ describe('Account', () => {
   it('opens What you will need only when asked to', async () => {
     const onWhatYoullNeed = vi.fn();
     setup({ onWhatYoullNeed });
-    await userEvent.click(screen.getByRole('button', { name: "What you'll need" }));
+    await userEvent.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(onWhatYoullNeed).toHaveBeenCalledTimes(1);
   });
 
   it('has no What you will need button without a handler', () => {
     setup();
-    expect(screen.queryByRole('button', { name: "What you'll need" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).not.toBeInTheDocument();
   });
 
   it('calls Back', async () => {

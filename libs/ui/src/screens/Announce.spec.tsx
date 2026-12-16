@@ -7,7 +7,7 @@ const copy: AnnounceCopy = {
   heading: 'Announce the passing',
   intro: "We have everything we need. This is only if you'd like to say more.",
   back: 'Back',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   kicker: 'From your details',
   edit: 'Edit',
   noteLabel: "Anything you'd like to add",
@@ -51,7 +51,7 @@ describe('Announce', () => {
     const user = userEvent.setup();
     const h = setup();
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     await user.click(screen.getByRole('button', { name: 'Edit' }));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(h.onBack).toHaveBeenCalledOnce();

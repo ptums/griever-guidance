@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "panelTitle",
+    "subtitle",
     "previewLine",
     "previewLineMember",
     "intro",
@@ -29,6 +30,9 @@
   ],
   "properties": {
     "panelTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "subtitle": {
       "$ref": "#/$defs/text"
     },
     "previewLine": {

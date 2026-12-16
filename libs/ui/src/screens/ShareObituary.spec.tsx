@@ -8,7 +8,7 @@ const copy: ShareObituaryCopy = {
   heading: 'Has the obituary been published?',
   intro: "Once it's up, this is how most people will learn about the service.",
   back: 'Back',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   linkLabel: 'Link to the obituary',
   linkPlaceholder: 'Paste the link from the paper or funeral home',
   publisherLabel: 'Where it was published',
@@ -66,7 +66,7 @@ describe('ShareObituary', () => {
     const user = userEvent.setup();
     const h = setup();
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(h.onBack).toHaveBeenCalledOnce();
     expect(h.onWhatYoullNeed).toHaveBeenCalledOnce();
   });

@@ -60,9 +60,9 @@ async function openOverview() {
 async function openNeed(user: ReturnType<typeof userEvent.setup>) {
   await openOverview();
   await user.click(
-    within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }),
+    within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }),
   );
-  await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+  await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" });
   return within(screen.getByRole('main'));
 }
 
@@ -92,7 +92,7 @@ describe('checklist in the editor (#421)', () => {
     expect(page.getByRole('button', { name: ITEM })).toBeInTheDocument();
     expect(window.location.pathname).toMatch(/^\/people\/[^/]+\/need$/);
     expect(
-      within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }),
+      within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }),
     ).toHaveAttribute('aria-current', 'page');
   });
 
@@ -105,7 +105,7 @@ describe('checklist in the editor (#421)', () => {
     expect(heading).toHaveFocus();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(await screen.findByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" })).toBeInTheDocument();
     // Closing is a real Back now (#856), so focus lands once the router has committed the page.
     await waitFor(() => expect(screen.getByRole('button', { name: ITEM })).toHaveFocus());
   });
@@ -168,7 +168,7 @@ describe('checklist in the editor (#421)', () => {
 
   it('has no phone sheet and no What you\'ll need button in the page or the header', async () => {
     await openOverview();
-    expect(screen.queryByRole('button', { name: "What you'll need" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(document.querySelector('[data-checklist-opener]')).toBeNull();
   });
@@ -233,7 +233,7 @@ describe('checklist in the editor (#421)', () => {
     const group = page.getByRole('group', { name: ITEM });
     await user.click(within(group).getByRole('button', { name: 'Done' }));
     expect(stored().checklist).toEqual({ pronouncement: 'done' });
-    expect(screen.getByRole('heading', { level: 1, name: "What you'll need" })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: "We'll guide you, step by step" })).toBeInTheDocument();
     expect(within(group).getByRole('button', { name: 'Done' })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -262,8 +262,8 @@ describe('checklist in the editor (#421)', () => {
     const user = userEvent.setup();
     const view = renderApp(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Overview' });
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
-    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }));
+    await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" });
     const group = within(screen.getByRole('main')).getByRole('group', {
       name: ITEM,
     });
@@ -277,8 +277,8 @@ describe('checklist in the editor (#421)', () => {
       await screen.findByRole('button', { name: 'Harold Price' }),
     );
     await screen.findByRole('heading', { level: 1, name: 'Overview' });
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
-    await screen.findByRole('heading', { level: 1, name: "What you'll need" });
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }));
+    await screen.findByRole('heading', { level: 1, name: "We'll guide you, step by step" });
     expect(storedChecklist('s2') ?? {}).toEqual({});
     const other = within(screen.getByRole('main')).getByRole('group', {
       name: ITEM,
@@ -302,7 +302,7 @@ describe('checklist in the editor (#421)', () => {
       name: 'One thing at a time.',
     });
     expect(
-      screen.queryByRole('complementary', { name: "What you'll need" }),
+      screen.queryByRole('complementary', { name: "We'll guide you, step by step" }),
     ).not.toBeInTheDocument();
   });
 });

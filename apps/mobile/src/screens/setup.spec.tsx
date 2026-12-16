@@ -295,7 +295,7 @@ const focusedIsChecklistButton = (focus: jest.SpiedFunction<typeof Accessibility
   const handle = focus.mock.calls.at(-1)?.[0];
   const handles = (globalThis as unknown as { nodeHandles: Map<any, number> }).nodeHandles;
   const node = [...handles].find(([, h]) => h === handle)?.[0];
-  const button = screen.getByRole('button', { name: "What you'll need" });
+  const button = screen.getByRole('button', { name: "We'll guide you, step by step" });
   return node?.props?.role === 'button' && typeof node.props.onClick === 'function' && node.props.onClick === button.props.onClick;
 };
 
@@ -303,7 +303,7 @@ describe('SetupScreen button tiers (#1065)', () => {
   it('draws Back and What you will need as secondary (#1075)', () => {
     setup();
     expect(tierOfButton('Back')).toBe('secondary');
-    expect(tierOfButton("What you'll need")).toBe('secondary');
+    expect(tierOfButton("We'll guide you, step by step")).toBe('secondary');
   });
 });
 
@@ -319,7 +319,7 @@ describe('SetupScreen What you will need (#699)', () => {
     setup();
     // Closed: no Modal is mounted at all (#1073).
     expect(screen.UNSAFE_queryAllByType(Modal).find((m) => m.props.testID === 'checklist-sheet')).toBeUndefined();
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(sheet().props.visible).toBe(true);
     expect(within(screen.getByTestId('checklist-sheet')).getByText('Ticks under “Gather when you can” stay on this phone.')).toBeTruthy();
     expect(screen.queryByText('Not today. Just so none of it surprises you.')).toBeNull();
@@ -327,7 +327,7 @@ describe('SetupScreen What you will need (#699)', () => {
 
   it('saves a tick through onSetItem with the item id', () => {
     const { onSetItem } = setup();
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     fireEvent.press(within(screen.getByTestId('checklist-sheet')).getByRole('button', { name: /^Right away/ }));
     fireEvent.press(within(screen.getByTestId('checklist-sheet')).getAllByRole('checkbox')[0]);
     expect(onSetItem).toHaveBeenCalledTimes(1);
@@ -341,7 +341,7 @@ describe('SetupScreen What you will need (#699)', () => {
     Platform.OS = 'ios';
     try {
       setup();
-      fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+      fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
       focus.mockClear();
       fireEvent.press(within(screen.getByTestId('checklist-sheet')).getByRole('button', { name: 'Close' }));
       expect(focus).not.toHaveBeenCalled();
@@ -360,7 +360,7 @@ describe('SetupScreen What you will need (#699)', () => {
     Platform.OS = 'android';
     try {
       setup();
-      fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+      fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
       focus.mockClear();
       fireEvent.press(within(screen.getByTestId('checklist-sheet')).getByRole('button', { name: 'Close' }));
       act(() => {

@@ -50,12 +50,12 @@ describe('"What you\'ll need" opens the same sheet on every screen (#194)', () =
   it.each(screens)('%s: top-bar button opens the sheet in place and Close returns focus', async (_name, ui, title) => {
     const user = userEvent.setup();
     render(ui());
-    const buttons = screen.getAllByRole('button', { name: "What you'll need" });
+    const buttons = screen.getAllByRole('button', { name: "We'll guide you, step by step" });
     expect(buttons).toHaveLength(1);
     const trigger = buttons[0];
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await user.click(trigger);
-    expect(screen.getByRole('dialog', { name: "What you'll need" })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: "We'll guide you, step by step" })).toBeInTheDocument();
     if (title) {
       expect(screen.getByRole('heading', { level: 1, name: title, hidden: true })).toBeInTheDocument();
     }

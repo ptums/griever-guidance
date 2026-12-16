@@ -26,7 +26,7 @@ describe('App onboarding', () => {
   it('starts a first visit at Home with nobody listed and no account step', () => {
     renderApp(<App />);
     expect(screen.getByRole('heading', { level: 1, name: "Who you're writing about" })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: "What you'll need" })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: "Start with someone I've lost" })).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();

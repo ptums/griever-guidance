@@ -11,7 +11,7 @@ const copy: WhoShouldKnowCopy = {
   introGrouped: "Send to close family now, everyone else when you're ready.",
   introUngrouped: 'Select everyone who should get this.',
   back: 'Back',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   tierFirst: 'Close family',
   tierFamily: 'Friends & family',
   selectAll: 'Select all',
@@ -151,13 +151,13 @@ describe('WhoShouldKnow (mobile props, #652)', () => {
   it('draws Back and What you will need as secondary (#1075)', () => {
     setup({ onWhatYoullNeed: jest.fn() });
     expect(tierOfButton('Back')).toBe('secondary');
-    expect(tierOfButton("What you'll need")).toBe('secondary');
+    expect(tierOfButton("We'll guide you, step by step")).toBe('secondary');
   });
 
   it('with scrollList, Close does what Back did, and What you\'ll need is hidden', () => {
     const { onBack } = setup({ grouped: false, scrollList: true, closeLabel: 'Close', onWhatYoullNeed: jest.fn() });
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
-    expect(screen.queryByRole('button', { name: "What you'll need" })).toBeNull();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).toBeNull();
     fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });

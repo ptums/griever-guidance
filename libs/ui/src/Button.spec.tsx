@@ -93,8 +93,8 @@ describe('Button', () => {
   });
 
   it('says it opens a dialog', () => {
-    render(<Button label="What you'll need" onPress={vi.fn()} opensDialog />);
-    expect(screen.getByRole('button', { name: "What you'll need" })).toHaveAttribute('aria-haspopup', 'dialog');
+    render(<Button label="We'll guide you, step by step" onPress={vi.fn()} opensDialog />);
+    expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toHaveAttribute('aria-haspopup', 'dialog');
   });
 
   it('gives the caller the button node for focus return', () => {

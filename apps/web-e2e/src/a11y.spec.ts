@@ -48,7 +48,7 @@ const screens: Record<string, (page: Page) => Promise<void>> = {
   },
   'what you will need': async (page) => {
     await onboard(page);
-    await page.getByRole('button', { name: "What you'll need" }).first().click();
+    await page.getByRole('button', { name: "We'll guide you, step by step" }).first().click();
     await page.getByRole('button', { name: /Life insurance policies/ }).click();
   },
   'announce form': async (page) => {

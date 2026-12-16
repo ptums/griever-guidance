@@ -289,7 +289,7 @@ describe('PathLanding "What you\'ll need" in the header (#194)', () => {
 
   it('is a top-bar button next to Home, and the body has no second one', () => {
     renderPath();
-    const buttons = screen.getAllByRole('button', { name: "What you'll need" });
+    const buttons = screen.getAllByRole('button', { name: "We'll guide you, step by step" });
     expect(buttons).toHaveLength(1);
     expect(buttons[0]).toHaveAttribute('aria-haspopup', 'dialog');
     expect(buttons[0].parentElement).toBe(screen.getByRole('button', { name: 'Home' }).parentElement);
@@ -301,7 +301,7 @@ describe('PathLanding "What you\'ll need" in the header (#194)', () => {
     await user.tab();
     expect(screen.getByRole('button', { name: 'Home' })).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('button', { name: "What you'll need" })).toHaveFocus();
+    expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Edit person' })).toHaveFocus();
   });
@@ -309,7 +309,7 @@ describe('PathLanding "What you\'ll need" in the header (#194)', () => {
   it('opens the closable sheet without leaving the hub, and returns focus', async () => {
     const user = userEvent.setup();
     renderPath();
-    const trigger = screen.getByRole('button', { name: "What you'll need" });
+    const trigger = screen.getByRole('button', { name: "We'll guide you, step by step" });
     await user.click(trigger);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'One thing at a time.' })).toBeInTheDocument();
