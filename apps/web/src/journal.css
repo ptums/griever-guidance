@@ -1,23 +1,25 @@
 /* ──────────────────────────────────────────────────────────────────────
    EXPERIMENT: the journal look. Only when <html data-look="journal"> (set by lib/journalLook.ts, only with
-   VITE_FEATURE_JOURNEY on). Flat paper, one ink colour, square corners, rules instead of bubbles.
-   Contrast (computed, WCAG relative luminance):
-     paper #faf6ec   ink #12304a   ink-dark #0a2236 (hover)   focus #006786   quiet #4f5a66   label #3d4753   track #7f8a94
-     ink on paper 12.57   paper on ink 12.57   paper on ink-dark 15.03   ink-dark on paper 15.03
-     focus ring on paper 5.92 (needs 3)   placeholder quiet on paper 6.51   label on paper 8.75
-     disabled label (#55606c) on paper 5.94   progress track on paper 3.26   dashed edge (#55606c) on paper 5.94
+   VITE_FEATURE_JOURNEY on). Warm paper, a soft ink, thin pen strokes, rounded but not bubbly.
+   Contrast (computed, WCAG relative luminance, against paper #faf6ec):
+     ink #34506a 7.78 (text and primary fill; paper on ink 7.78)   ink-deep #2a4459 9.40 (hover)
+     field rule #7d8994 3.31 (needs 3, 1.4.11)   disabled text and edge #5f6b77 5.05   label #3d4753 8.75
+     placeholder #5f6b77 5.05   focus #006786 5.92 (needs 3)
+     track #d8d0bf 1.42: decorative only; the done part (ink) carries the progress at 7.78.
    Fields are transparent over the paper, so the field background is the paper. Unlayered, so these beat the
    component layer and the react-native-web Button reset.
    ────────────────────────────────────────────────────────────────────── */
 html[data-look='journal'] {
   --j-paper: #faf6ec;
-  --j-ink: #12304a;
-  --j-ink-dark: #0a2236;
-  --j-quiet: #4f5a66;
+  --j-ink: #34506a;
+  --j-ink-deep: #2a4459;
+  --j-rule: #7d8994;
+  --j-quiet: #5f6b77;
   --j-label: #3d4753;
-  --j-disabled: #55606c;
-  --j-track: #7f8a94;
+  --j-disabled: #5f6b77;
+  --j-track: #d8d0bf;
   --j-focus: #006786;
+  --j-wash: rgba(52, 80, 106, 0.06);
   --color-v2-page: var(--j-paper);
   --color-v2-field-fill: transparent;
   --text-hint: var(--j-label);
@@ -25,37 +27,40 @@ html[data-look='journal'] {
 html[data-look='journal'] body::before { display: none; }
 html[data-look='journal'] :focus-visible { outline-color: var(--j-focus); }
 
-/* Fields: no bubble, a ruled line. The rule thickens on focus and the 2px focus outline sits 2px off it. */
+/* Fields: a soft ruled line, no box. The line turns ink on focus and the focus outline sits off it. */
 html[data-look='journal'] .gg-field > label,
 html[data-look='journal'] .gg-field > .gg-label { font-size: 13px; margin-bottom: 2px; color: var(--j-label); }
 html[data-look='journal'] .gg-input,
 html[data-look='journal'] [data-gg-field] {
   background: transparent;
   border: 0;
-  border-bottom: 2px solid var(--j-ink);
+  border-bottom: 1.5px solid var(--j-rule);
   border-radius: 0;
-  padding: 10px 2px 8px;
+  padding: 10px 4px 8px;
+  transition: border-color var(--dur-2, 160ms) ease;
 }
-html[data-look='journal'] .gg-input:hover { border-bottom-color: var(--j-ink-dark); }
+html[data-look='journal'] .gg-input:hover { border-bottom-color: var(--j-ink); }
 html[data-look='journal'] .gg-input:focus-visible,
 html[data-look='journal'] [data-gg-field]:focus-visible {
-  border-bottom: 3px solid var(--j-ink);
-  padding-bottom: 7px;
+  border-bottom: 2px solid var(--j-ink);
+  padding-bottom: 7.5px;
   outline: 2px solid var(--j-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 html[data-look='journal'] .gg-input::placeholder { color: var(--j-quiet); opacity: 1; }
-html[data-look='journal'] .gg-datebox-trigger { border-radius: 0; color: var(--j-ink); }
-html[data-look='journal'] .gg-datebox-trigger:hover { background: transparent; text-decoration: underline; }
-html[data-look='journal'] .gg-datebox-trigger:focus-visible { outline: 2px solid var(--j-focus); outline-offset: -2px; }
+html[data-look='journal'] .gg-datebox-trigger { border-radius: 999px; color: var(--j-ink); }
+html[data-look='journal'] .gg-datebox-trigger:hover { background: var(--j-wash); }
+html[data-look='journal'] .gg-datebox-trigger:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 0; }
 
-/* Buttons: flat, 8px corners, no shadow or swirl. 44px targets come from the base rules. */
+/* Buttons: soft rounded ends, thin pen edge, no shadow or swirl. 44px targets come from the base rules. */
 html[data-look='journal'] :is(.gg-btn-primary, .gg-btn-secondary, button[data-gg-btn='primary'], button[data-gg-btn='secondary']) {
-  border: 2px solid var(--j-ink);
-  border-radius: 8px;
+  border: 1.5px solid var(--j-ink);
+  border-radius: 14px;
   box-shadow: none;
   background-image: none;
   animation: none;
+  transition: background-color var(--dur-2, 160ms) ease, border-color var(--dur-2, 160ms) ease;
 }
 html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary']) {
   background-color: var(--j-ink);
@@ -66,62 +71,63 @@ html[data-look='journal'] :is(.gg-btn-secondary, button[data-gg-btn='secondary']
   color: var(--j-ink);
 }
 html[data-look='journal'] button[data-gg-btn='secondary'][aria-pressed='true'],
-html[data-look='journal'] .gg-btn-secondary[aria-pressed='true'] { background-color: transparent; box-shadow: inset 0 0 0 1px var(--j-ink); }
+html[data-look='journal'] .gg-btn-secondary[aria-pressed='true'] { background-color: var(--j-wash); }
 @media (hover: hover) {
   html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary']):not(:disabled):not([aria-disabled='true']):hover {
     background-image: none;
-    background-color: var(--j-ink-dark);
-    text-decoration: underline;
+    background-color: var(--j-ink-deep);
+    border-color: var(--j-ink-deep);
   }
   html[data-look='journal'] :is(.gg-btn-secondary, button[data-gg-btn='secondary']):not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):hover {
     background-image: none;
-    text-decoration: underline;
+    background-color: var(--j-wash);
   }
 }
 html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):not(:disabled):not([aria-disabled='true']):active {
   background-image: none;
 }
-html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary']):not(:disabled):not([aria-disabled='true']):active { background-color: var(--j-ink-dark); }
+html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary']):not(:disabled):not([aria-disabled='true']):active { background-color: var(--j-ink-deep); }
 html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):is(:disabled, [aria-disabled='true']) {
   background-color: transparent;
   background-image: none;
-  border: 2px dashed var(--j-disabled);
+  border: 1.5px dashed var(--j-disabled);
   color: var(--j-disabled);
 }
 html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):focus-visible { outline-color: var(--j-focus); }
 
-/* Chips and the ready toggle: a box drawn with a pen. */
+/* Chips and the ready toggle: a soft pen outline, a small rounded box for the tick. */
 html[data-look='journal'] .gg-chip {
-  border: 2px solid var(--j-ink);
-  border-radius: 8px;
+  border: 1.5px solid var(--j-ink);
+  border-radius: 14px;
 }
-html[data-look='journal'] .gg-chip:hover { background: transparent; text-decoration: underline; }
-html[data-look='journal'] .gg-chip[aria-pressed='true'] { background: transparent; box-shadow: inset 0 0 0 1px var(--j-ink); border-color: var(--j-ink); }
-html[data-look='journal'] .gg-check-box { border: 2px solid var(--j-ink); border-radius: 0; color: var(--j-ink); }
+html[data-look='journal'] .gg-chip:hover { background: var(--j-wash); }
+html[data-look='journal'] .gg-chip[aria-pressed='true'] { background: var(--j-wash); border-color: var(--j-ink); }
+html[data-look='journal'] .gg-check-box { border: 1.5px solid var(--j-ink); border-radius: 5px; color: var(--j-ink); }
 html[data-look='journal'] .gg-chip[aria-pressed='true'] .gg-check-box { border-color: var(--j-ink); }
 
-/* Progress: a thin ink-grey line (track), a thicker ink stroke for the part done. Square ends. */
+/* Progress: a soft track with a rounded ink stroke for the part done. */
 html[data-look='journal'] [role='progressbar'] {
   height: 6px;
   border: 0;
-  border-radius: 0;
-  overflow: visible;
-  background: linear-gradient(var(--j-track), var(--j-track)) center / 100% 2px no-repeat;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--j-track);
 }
-html[data-look='journal'] [role='progressbar'] > div { background: var(--j-ink); border-radius: 0; }
+html[data-look='journal'] [role='progressbar'] > div { background: var(--j-ink); border-radius: 999px; }
 
 /* Tooltip and the welcome Sheet (libs/ui Sheet sets its look inline, so !important is the only way in). */
 html[data-look='journal'] .gg-tooltip-text {
   color: var(--j-ink);
   background: var(--j-paper);
-  border: 2px solid var(--j-ink);
-  border-radius: 2px;
-  box-shadow: none;
+  border: 1.5px solid var(--j-ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(52, 80, 106, 0.08);
 }
 html[data-look='journal'] [role='dialog'][aria-modal='true'] {
   background: var(--j-paper) !important;
-  border: 2px solid var(--j-ink) !important;
-  border-radius: 2px !important;
-  box-shadow: none !important;
+  border: 1.5px solid var(--j-ink) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 32px rgba(52, 80, 106, 0.10) !important;
 }
-html[data-look='journal'] .gg-card { border-radius: 2px; box-shadow: none; }
+html[data-look='journal'] .gg-card { border-radius: 14px; box-shadow: none; }
+html[data-look='journal'] input[type='checkbox'] { accent-color: var(--j-ink); }
