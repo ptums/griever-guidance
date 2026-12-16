@@ -174,6 +174,8 @@ describe('editor on (#395)', () => {
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^The person/ }));
     await screen.findByRole('heading', { level: 1, name: 'The person' });
     expect(screen.queryByRole('button', { name: "I'm comfortable sharing this" })).toBeNull();
+    expect(screen.queryByTestId('ready-box')).toBeNull();
+    expect(document.querySelector('main button[aria-pressed]')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
   });
 

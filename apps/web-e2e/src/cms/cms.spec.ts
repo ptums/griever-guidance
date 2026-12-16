@@ -205,6 +205,7 @@ test('Ready leads on: The person has no ready toggle; Service ready, Next opens 
   await startPerson(page);
   await page.getByLabel('Their name').fill('Margaret Hayes');
   await expect(page.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveCount(0);
+  await expect(page.getByRole('main').locator('[aria-pressed]')).toHaveCount(0);
   await openSection(page, 'Service', 'Service');
   await goToServiceStep(page, 'Review');
   await page.getByRole('button', { name: "I'm comfortable sharing this" }).click();

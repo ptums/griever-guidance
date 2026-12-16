@@ -90,6 +90,8 @@ describe('PersonSection', () => {
   it('has no ready toggle or Next control, even with old data that says ready', () => {
     setup({ personName: 'Margaret Hayes', sectionStatus: { person: 'ready' } } as never);
     expect(screen.queryByRole('button', { name: "I'm comfortable sharing this" })).toBeNull();
+    expect(screen.queryByTestId('ready-box')).toBeNull();
+    expect(document.querySelector('button[aria-pressed]')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
   });
 
