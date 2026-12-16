@@ -199,30 +199,33 @@ export function Journey(props: Props) {
   return (
     <div ref={container} className="flex flex-col gap-6">
       <ProgressAtTop steps={steps} index={index} />
-      {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
-      <div key={bodyKey} className="gg-enter jr-card min-h-[min(60vh,34rem)]">
-        <StepBody {...props} step={step} />
-      </div>
-      {finished ? (
-        <p role="status" className="m-0">
-          {copy.finishedNote}
-        </p>
-      ) : null}
-      <div role="group" aria-label={copy.barLabel} className="flex flex-wrap items-center gap-3 gg-print-hide">
-        {first ? null : (
-          <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
-            {copy.back}
-          </button>
-        )}
-        {last ? (
-          <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => setFinished(true)}>
-            {copy.finish}
-          </button>
-        ) : (
-          <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
-            {copy.next}
-          </button>
-        )}
+      {/* The step and its Back / Next share one card. */}
+      <div className="jr-card flex flex-col gap-6">
+        {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
+        <div key={bodyKey} className="gg-enter min-h-[min(50vh,30rem)]">
+          <StepBody {...props} step={step} />
+        </div>
+        {finished ? (
+          <p role="status" className="m-0">
+            {copy.finishedNote}
+          </p>
+        ) : null}
+        <div role="group" aria-label={copy.barLabel} className="flex flex-wrap items-center gap-3 gg-print-hide">
+          {first ? null : (
+            <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
+              {copy.back}
+            </button>
+          )}
+          {last ? (
+            <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => setFinished(true)}>
+              {copy.finish}
+            </button>
+          ) : (
+            <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
+              {copy.next}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

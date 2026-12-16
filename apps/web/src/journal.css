@@ -200,6 +200,8 @@ html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
    web Heading sets its weight and size through atomic classes, so these need !important. */
 html[data-look='journal'] main > h1 {
   font-weight: 700 !important;
+  font-size: 1.625rem !important;
+  line-height: 1.2 !important;
   margin: 1rem 0 0.75rem; /* plus the column gap: the step card starts about 1.75rem below the title */
 }
 html[data-look='journal'] [data-journey-heading] {
@@ -215,7 +217,7 @@ html[data-look='journal'] [data-journey-heading] {
 html[data-look='journal'] .jr-card {
   border: 1px solid rgba(52, 80, 106, 0.16);
   border-top: 5px solid var(--j-ink);
-  border-radius: 20px;
+  border-radius: 20px 20px 6px 6px;
   box-shadow: 0 6px 20px rgba(52, 80, 106, 0.07);
   padding: 1.25rem 1rem 1.5rem;
 }
