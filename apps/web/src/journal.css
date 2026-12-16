@@ -195,3 +195,19 @@ html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
   opacity: 1;
   color: var(--j-quiet);
 }
+
+/* Journey page title: bold, with a thin rule under it. The step title (h2) is the main reading title. The
+   web Heading sets its weight and size through atomic classes, so these need !important. */
+html[data-look='journal'] main > h1 {
+  font-weight: 700 !important;
+  margin: 0 0 0.5rem; /* the column's 1rem gap adds to this: 1.5rem below the rule */
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--j-rule);
+}
+html[data-look='journal'] [data-journey-heading] {
+  font-size: 1.5rem !important;
+  line-height: 1.25 !important;
+}
+@media (min-width: 48rem) {
+  html[data-look='journal'] [data-journey-heading] { font-size: 1.75rem !important; }
+}
