@@ -200,21 +200,7 @@ html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
    web Heading sets its weight and size through atomic classes, so these need !important. */
 html[data-look='journal'] main > h1 {
   font-weight: 700 !important;
-  margin: 1rem 0 2rem; /* room for the band, then space before the step */
-  padding-bottom: 1.75rem;
-  position: relative;
-}
-/* Under the title, an ink band that curves down at both ends, like the top edge of a page. Decoration only. */
-html[data-look='journal'] main > h1::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 20px;
-  border-top: 5px solid var(--j-ink);
-  border-radius: 20px 20px 0 0;
-  pointer-events: none;
+  margin: 1rem 0 0.75rem; /* plus the column gap: the step card starts about 1.75rem below the title */
 }
 html[data-look='journal'] [data-journey-heading] {
   font-size: 1.5rem !important;
@@ -224,9 +210,11 @@ html[data-look='journal'] [data-journey-heading] {
   html[data-look='journal'] [data-journey-heading] { font-size: 1.75rem !important; }
 }
 
-/* The current step: a thin outline and a light shadow on the paper itself (no fill). Panels inside it lose their own box. */
+/* The current step: an ink band across the top that curves into thin side lines, a light shadow, no fill.
+   The band is also the separator under the page title. Panels inside it lose their own box. */
 html[data-look='journal'] .jr-card {
   border: 1px solid rgba(52, 80, 106, 0.16);
+  border-top: 5px solid var(--j-ink);
   border-radius: 20px;
   box-shadow: 0 6px 20px rgba(52, 80, 106, 0.07);
   padding: 1.25rem 1rem 1.5rem;
