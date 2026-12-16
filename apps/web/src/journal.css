@@ -35,8 +35,8 @@ html[data-look='journal'] .gg-input,
 html[data-look='journal'] [data-gg-field] {
   background: transparent;
   border: 1px solid var(--j-rule);
-  border-radius: 6px;
-  padding: 9px 10px;
+  border-radius: 20px 20px 6px 6px; /* the same shape as the step card */
+  padding: 9px 14px;
   transition: border-color var(--dur-2, 160ms) ease;
 }
 html[data-look='journal'] .gg-input:hover { border-color: var(--j-ink); }
