@@ -10,26 +10,26 @@ import { resetSessionDismissed } from './PhoneNudge';
 describe('MarkReady', () => {
   it('is a toggle button that is not pressed when not ready', () => {
     render(<MarkReady ready={false} onChange={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('has the outlined chip style', () => {
     render(<MarkReady ready={false} onChange={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveClass('gg-chip', 'gg-chip-outlined');
+    expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveClass('gg-chip', 'gg-chip-outlined');
   });
 
   it('is pressed when ready', () => {
     render(<MarkReady ready onChange={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('asks for the opposite state on click', async () => {
     const onChange = vi.fn();
     const { rerender } = render(<MarkReady ready={false} onChange={onChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(onChange).toHaveBeenLastCalledWith(true);
     rerender(<MarkReady ready onChange={onChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
 
@@ -46,7 +46,7 @@ describe('MarkReady', () => {
     expect(container.querySelector('svg')).toBeNull();
     rerender(<MarkReady ready onChange={() => undefined} />);
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toBeInTheDocument();
   });
 
   it('shows a bordered empty box when not ready, and the check inside the box when ready', () => {
@@ -58,19 +58,18 @@ describe('MarkReady', () => {
     expect(screen.getByTestId('ready-box').querySelector('svg')).not.toBeNull();
   });
 
-  it('shows the person hint without a phone nudge and ties it to the toggle', () => {
-    render(<MarkReady ready={false} onChange={() => undefined} />);
-    const text = 'Mark as ready when these details are settled. You can still change them.';
-    expect(screen.getByText(text)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAccessibleDescription(text);
-  });
-
-  it('shows the phone hint with a phone nudge and ties it to the toggle', () => {
-    render(<MarkReady ready={false} onChange={() => undefined} phoneNudge="service" />);
-    const text = 'Mark as ready when you want to send this from your phone.';
-    expect(screen.getByText(text)).toBeInTheDocument();
-    expect(screen.queryByText(/details are settled/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveAccessibleDescription(text);
+  it('shows one italic note under the toggle, tied to it, with or without a phone nudge', () => {
+    const text = 'Nothing is sent until you choose who to share it with. You can make changes at any time.';
+    const { rerender } = render(<MarkReady ready={false} onChange={() => undefined} />);
+    const note = screen.getByText(text);
+    const toggle = screen.getByRole('button', { name: "I'm comfortable sharing this" });
+    expect(note).toHaveClass('gg-hint', 'italic');
+    expect(note.parentElement).toHaveClass('flex-col');
+    expect(toggle.nextElementSibling).toBe(note);
+    expect(toggle).toHaveAccessibleDescription(text);
+    rerender(<MarkReady ready={false} onChange={() => undefined} phoneNudge="service" />);
+    expect(screen.getAllByText(text)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveAccessibleDescription(text);
   });
 
   it('shows no continue button when not ready', () => {
@@ -94,9 +93,9 @@ describe('MarkReady', () => {
 
   it('uses the chip and hint styles, and the next button enters calmly', () => {
     render(<MarkReady ready onChange={() => undefined} nextSection="service" onNext={() => undefined} />);
-    const toggle = screen.getByRole('button', { name: 'Mark as ready' });
+    const toggle = screen.getByRole('button', { name: "I'm comfortable sharing this" });
     expect(toggle).toHaveClass('gg-chip');
-    expect(screen.getByText(/Mark as ready when/)).toHaveClass('gg-hint');
+    expect(screen.getByText(/Nothing is sent/)).toHaveClass('gg-hint');
     expect(screen.getByRole('button', { name: 'Next: Service' })).toHaveClass('gg-enter');
   });
 
@@ -106,7 +105,7 @@ describe('MarkReady', () => {
       return <MarkReady ready={ready} onChange={setReady} nextSection="service" onNext={() => undefined} />;
     };
     render(<Harness />);
-    const toggle = screen.getByRole('button', { name: 'Mark as ready' });
+    const toggle = screen.getByRole('button', { name: "I'm comfortable sharing this" });
     await userEvent.click(toggle);
     expect(screen.getByRole('button', { name: 'Next: Service' })).toBeInTheDocument();
     expect(toggle).toHaveFocus();
@@ -143,7 +142,7 @@ describe('MarkReady', () => {
 
     it('puts the nudge between the toggle row and the Next button', () => {
       render(<Harness start onNext={() => undefined} />);
-      const toggle = screen.getByRole('button', { name: 'Mark as ready' });
+      const toggle = screen.getByRole('button', { name: "I'm comfortable sharing this" });
       const nudge = screen.getByRole('region', { name: 'The announcement is ready.' });
       const next = screen.getByRole('button', { name: /^(Next|Back to Overview)/ });
       expect(toggle.compareDocumentPosition(nudge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -153,7 +152,7 @@ describe('MarkReady', () => {
 
     it('moves focus to the nudge when marked ready, and hides it when un-marked', async () => {
       render(<Harness />);
-      const toggle = screen.getByRole('button', { name: 'Mark as ready' });
+      const toggle = screen.getByRole('button', { name: "I'm comfortable sharing this" });
       await userEvent.click(toggle);
       const nudge = screen.getByRole('region', { name: 'The announcement is ready.' });
       expect(nudge).toHaveTextContent(line);
@@ -182,14 +181,14 @@ describe('MarkReady', () => {
       screen.getByRole('button', { name: 'Got it' }).focus();
       rerender(<MarkReady ready={false} onChange={() => undefined} phoneNudge="announcement" />);
       expect(screen.queryByRole('region')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveFocus();
+      expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveFocus();
     });
 
     it('moves focus to the toggle when ready turns false while the region itself has focus', () => {
       const { rerender } = render(<MarkReady ready onChange={() => undefined} phoneNudge="announcement" />);
       screen.getByRole('region').focus();
       rerender(<MarkReady ready={false} onChange={() => undefined} phoneNudge="announcement" />);
-      expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveFocus();
+      expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveFocus();
     });
 
     it('Got it hides the nudge, saves it and focuses the toggle', async () => {
@@ -197,13 +196,13 @@ describe('MarkReady', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
       expect(screen.queryByRole('region')).toBeNull();
       await expect.poll(() => window.localStorage.getItem('gg.cmsPhoneNudge.v2')).toBe('["announcement"]');
-      expect(screen.getByRole('button', { name: 'Mark as ready' })).toHaveFocus();
+      expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveFocus();
     });
 
     it('Got it, then un-mark and re-mark shows the nudge again with focus', async () => {
       render(<Harness start />);
       await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
-      const toggle = screen.getByRole('button', { name: 'Mark as ready' });
+      const toggle = screen.getByRole('button', { name: "I'm comfortable sharing this" });
       await userEvent.click(toggle);
       await expect.poll(() => window.localStorage.getItem('gg.cmsPhoneNudge.v2')).toBe('[]');
       await userEvent.click(toggle);
@@ -213,7 +212,7 @@ describe('MarkReady', () => {
     it('un-marking one section leaves another dismissed section dismissed', async () => {
       window.localStorage.setItem('gg.cmsPhoneNudge.v2', '["announcement","service"]');
       render(<Harness phoneNudge="service" start />);
-      await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+      await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
       await expect.poll(() => window.localStorage.getItem('gg.cmsPhoneNudge.v2')).toBe('["announcement"]');
     });
 
@@ -260,7 +259,7 @@ describe('MarkReady', () => {
 
   describe('blockedMessage', () => {
     const reason = 'Fill in the brackets first.';
-    const toggle = () => screen.getByRole('button', { name: 'Mark as ready' });
+    const toggle = () => screen.getByRole('button', { name: "I'm comfortable sharing this" });
 
     it('marks the toggle aria-disabled, keeps it focusable, and shows the message', async () => {
       render(<MarkReady ready={false} onChange={() => undefined} blockedMessage={reason} />);
@@ -282,14 +281,14 @@ describe('MarkReady', () => {
 
     it('describes the toggle with the phone hint, then the message, when a phone nudge is set', () => {
       render(<MarkReady ready={false} onChange={() => undefined} phoneNudge="obituary" blockedMessage={reason} />);
-      expect(toggle()).toHaveAccessibleDescription(`Mark as ready when you want to send this from your phone. ${reason}`);
+      expect(toggle()).toHaveAccessibleDescription(`Nothing is sent until you choose who to share it with. You can make changes at any time. ${reason}`);
     });
 
     it('lists the message id after the hint in aria-describedby', () => {
       render(<MarkReady ready={false} onChange={() => undefined} blockedMessage={reason} />);
       const ids = (toggle().getAttribute('aria-describedby') ?? '').split(' ');
       expect(ids).toHaveLength(2);
-      expect(document.getElementById(ids[0])).toHaveTextContent('Mark as ready when these details are settled');
+      expect(document.getElementById(ids[0])).toHaveTextContent('Nothing is sent until you choose who to share it with');
       expect(document.getElementById(ids[1])).toHaveTextContent(reason);
     });
 

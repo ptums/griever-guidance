@@ -353,17 +353,17 @@ describe('ServiceSection', () => {
     it('mark as ready follows sectionStatus.service and reports changes', async () => {
       const { onReadyChange } = setup({ sectionStatus: { service: 'ready' } });
       await goTo('Review');
-      const button = screen.getByRole('button', { name: 'Mark as ready' });
+      const button = screen.getByRole('button', { name: "I'm comfortable sharing this" });
       expect(button).toHaveAttribute('aria-pressed', 'true');
       await userEvent.click(button);
       expect(onReadyChange).toHaveBeenCalledWith(false);
     });
 
-    it('Mark as ready shows only on Review', async () => {
+    it('The ready toggle shows only on Review', async () => {
       setup();
-      expect(screen.queryByRole('button', { name: 'Mark as ready' })).toBeNull();
+      expect(screen.queryByRole('button', { name: "I'm comfortable sharing this" })).toBeNull();
       await goTo('Review');
-      expect(screen.getByRole('button', { name: 'Mark as ready' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).toBeInTheDocument();
     });
 
     it('shows the ready hint, and "Back to Overview" only once ready with nothing left', async () => {
@@ -372,7 +372,7 @@ describe('ServiceSection', () => {
         <ServiceSection personId="p1" values={{}} onChange={vi.fn()} onReadyChange={vi.fn()} nextSection={null} onNext={onNext} />,
       );
       await goTo('Review');
-      expect(screen.getByText('Mark as ready when you want to send this from your phone.')).toBeInTheDocument();
+      expect(screen.getByText('Nothing is sent until you choose who to share it with. You can make changes at any time.')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Back to Overview' })).toBeNull();
       rerender(
         <ServiceSection
@@ -645,15 +645,15 @@ describe('ServiceSection phone nudge', () => {
   it('shows its own line once marked ready and hides it when un-marked', async () => {
     await renderReadyToggle();
     expect(screen.queryByRole('region', { name: 'The service details are ready.' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.getByRole('region', { name: 'The service details are ready.' })).toHaveTextContent('begin sharing them with your loved ones');
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.queryByRole('region', { name: 'The service details are ready.' })).toBeNull();
   });
 
   it('Got it saves only the service dismissal', async () => {
     await renderReadyToggle();
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
     expect(screen.queryByRole('region', { name: 'The service details are ready.' })).toBeNull();
     await expect.poll(() => window.localStorage.getItem('gg.cmsPhoneNudge.v2')).toBe('["service"]');

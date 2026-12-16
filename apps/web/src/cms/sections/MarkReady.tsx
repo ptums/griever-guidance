@@ -14,7 +14,7 @@ interface Props {
   nextSection?: SectionKey | null;
   /** Without it no continue button shows. */
   onNext?: () => void;
-  /** Opt in to the phone nudge (WEB-13) for this section. Without it nothing extra renders, and the person hint (readyHintPerson) shows instead of the send hint. */
+  /** Opt in to the phone nudge (WEB-13) for this section. Without it nothing extra renders. */
   phoneNudge?: PhoneNudgeSection;
   /** Refuses to turn Ready on and says why. Ignored once ready, so the family can always take Ready back. */
   blockedMessage?: string;
@@ -85,7 +85,7 @@ export function MarkReady({ ready, onChange, nextSection = null, onNext, phoneNu
   }
   return (
     <div className="flex flex-col gap-3 items-start">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex flex-col items-start gap-1">
         <button
           ref={toggleRef}
           type="button"
@@ -107,8 +107,8 @@ export function MarkReady({ ready, onChange, nextSection = null, onNext, phoneNu
           </span>
           {copy.markReady}
         </button>
-        <p id={hintId} className="gg-hint">
-          {phoneNudge !== undefined ? copy.readyHint : copy.readyHintPerson}
+        <p id={hintId} className="gg-hint italic">
+          {copy.readyNote}
         </p>
       </div>
       {blocked ? (

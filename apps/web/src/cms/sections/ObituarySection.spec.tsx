@@ -184,9 +184,9 @@ describe('ObituarySection', () => {
     expect(await screen.findByText(/could not make the PDF/)).toBeInTheDocument();
   });
 
-  it('puts the text, then the memorial, then Mark as ready on the Review step', () => {
+  it('puts the text, then the memorial, then the ready toggle on the Review step', () => {
     setup({ ...person, servicePlace: 'Oak Chapel' });
-    const order = [text(), screen.getByRole('switch', { name: 'Add Memorial' }), screen.getByRole('button', { name: 'Mark as ready' })];
+    const order = [text(), screen.getByRole('switch', { name: 'Add Memorial' }), screen.getByRole('button', { name: "I'm comfortable sharing this" })];
     for (let i = 0; i < order.length - 1; i += 1) {
       expect(order[i].compareDocumentPosition(order[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -282,8 +282,8 @@ describe('ObituarySection', () => {
     expect(screen.queryByRole('button', { name: 'Use the details' })).toBeNull();
   });
 
-  describe('Mark as ready with blanks left (#1130)', () => {
-    const toggle = () => screen.getByRole('button', { name: 'Mark as ready' });
+  describe('The ready toggle with blanks left (#1130)', () => {
+    const toggle = () => screen.getByRole('button', { name: "I'm comfortable sharing this" });
 
     it('is not blocked by the untouched template, and has no placeholder message', async () => {
       const { onReadyChange } = setup(person);
@@ -333,7 +333,7 @@ describe('ObituarySection', () => {
     setup(person);
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('heading', { level: 2, name: 'Funeral home and place of worship' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Mark as ready' })).toBeNull();
+    expect(screen.queryByRole('button', { name: "I'm comfortable sharing this" })).toBeNull();
   });
 
   it('has no where-it-is-published inputs', () => {
@@ -345,7 +345,7 @@ describe('ObituarySection', () => {
   // The text is seeded: the untouched template has [BRACKETS], so Ready would be refused (#779).
   it('marks ready through MarkReady', async () => {
     const { onReadyChange } = setup({ obituaryText: 'Ann Lee loved gardens.' });
-    await userEvent.click(screen.getByRole('button', { name: /ready/i }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(onReadyChange).toHaveBeenCalledWith(true);
   });
 
@@ -370,7 +370,7 @@ describe('ObituarySection layout and groups', () => {
 
   it('does not block Ready for an empty memorial', () => {
     setup({ ...person, obituaryText: 'Ann Lee loved gardens.' });
-    expect(screen.getByRole('button', { name: 'Mark as ready' })).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: "I'm comfortable sharing this" })).not.toHaveAttribute('aria-disabled', 'true');
   });
 });
 
@@ -560,15 +560,15 @@ describe('ObituarySection phone nudge', () => {
   it('shows its own line once marked ready and hides it when un-marked', async () => {
     renderReadyToggle();
     expect(screen.queryByRole('region', { name: 'The obituary is ready.' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.getByRole('region', { name: 'The obituary is ready.' })).toHaveTextContent('begin sharing it with your loved ones');
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.queryByRole('region', { name: 'The obituary is ready.' })).toBeNull();
   });
 
   it('keeps every heading on Review below the level 2 step heading', async () => {
     renderReadyToggle();
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     const levels = screen.getAllByRole('heading').map((h) => h.tagName);
     expect(levels.filter((tag) => tag === 'H2')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 3, name: 'The obituary is ready.' })).toBeInTheDocument();

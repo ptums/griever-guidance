@@ -201,13 +201,13 @@ test('a typed name reaches the Overview, and "Private burial" keeps the Burial g
   await expect(page.getByText('Margaret Hayes', { exact: true }).first()).toBeVisible();
 });
 
-test('Ready leads on: The person has no Mark as ready; Service ready, Next opens Announcement with its h1; no axe violations after Ready (#1128)', async ({ page }) => {
+test('Ready leads on: The person has no ready toggle; Service ready, Next opens Announcement with its h1; no axe violations after Ready (#1128)', async ({ page }) => {
   await startPerson(page);
   await page.getByLabel('Their name').fill('Margaret Hayes');
-  await expect(page.getByRole('button', { name: 'Mark as ready' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveCount(0);
   await openSection(page, 'Service', 'Service');
   await goToServiceStep(page, 'Review');
-  await page.getByRole('button', { name: 'Mark as ready' }).click();
+  await page.getByRole('button', { name: "I'm comfortable sharing this" }).click();
   const next = page.getByRole('button', { name: 'Next: Announcement' });
   await expect(next).toBeVisible();
   expect(await violations(page)).toEqual([]);
@@ -239,7 +239,7 @@ test('Announcement phone nudge: shows when Ready with focus on it, Got it keeps 
   const nudge = page.getByRole('region', { name: 'The announcement is ready.' });
   const line = page.getByText('Open the Grievers Guidance phone app to begin sending it to your loved ones.');
   await expect(nudge).toHaveCount(0);
-  const toggle = page.getByRole('button', { name: 'Mark as ready' });
+  const toggle = page.getByRole('button', { name: "I'm comfortable sharing this" });
   await toggle.click();
   await expect(page.getByRole('heading', { level: 2, name: 'The announcement is ready.' })).toBeVisible();
   await expect(line).toBeVisible();
@@ -280,12 +280,12 @@ test('Announcement phone nudge: shows when Ready with focus on it, Got it keeps 
   await expect(toggle).toBeFocused();
   await page.reload();
   await openSection(page, 'Announcement', 'Announcement');
-  await expect(page.getByRole('button', { name: 'Mark as ready' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveAttribute('aria-pressed', 'true');
   await expect(nudge).toHaveCount(0);
   // Got it hides the nudge only until the section is marked ready again (#761).
-  await page.getByRole('button', { name: 'Mark as ready' }).click();
-  await expect(page.getByRole('button', { name: 'Mark as ready' })).toHaveAttribute('aria-pressed', 'false');
-  await page.getByRole('button', { name: 'Mark as ready' }).click();
+  await page.getByRole('button', { name: "I'm comfortable sharing this" }).click();
+  await expect(page.getByRole('button', { name: "I'm comfortable sharing this" })).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: "I'm comfortable sharing this" }).click();
   await expect(nudge).toBeFocused();
 });
 
