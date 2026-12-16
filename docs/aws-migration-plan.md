@@ -11,7 +11,7 @@ Updated 2026-10-24: decision 9 (start fresh, move no data).
 We remove Supabase completely. Clerk replaces Supabase Auth, and users sign in with a magic link
 (an email link, no password). Amazon DynamoDB replaces Supabase Postgres for all site data. We do
 not use RDS. DynamoDB also holds the content that we show to users: the samples, the examples and
-the "What you'll need" list. The API gateway stays on Cloudflare Workers. We remove Convex and add
+the "We'll guide you, step by step" list. The API gateway stays on Cloudflare Workers. We remove Convex and add
 short email alerts to Peter through Amazon SES. The AWS budget is $10 a month for all AWS services
 together.
 
@@ -24,7 +24,7 @@ Peter's decisions:
    alone is more than the $10 budget. DynamoDB holds profiles, memberships, invites and shared
    people (`flows`).
 3. **DynamoDB holds the content we show to users** (2026-10-20): the samples for the new-user intro
-   (GRI-12), the example messages (GRI-16) and the "What you'll need" list items with their reasons
+   (GRI-12), the example messages (GRI-16) and the "We'll guide you, step by step" list items with their reasons
    (GRI-9, GRI-11, GRI-13). Each user's ticks stay on the device, as today.
 4. The API gateway stays on Cloudflare Workers.
 5. Convex is removed. Its replacement is an email alert to Peter, not a database.
@@ -136,8 +136,8 @@ no extra charge. We do not use custom metrics, and the Worker makes no `PutMetri
 | Profile (`/me/profile`) | Supabase Postgres | Yes: Amazon DynamoDB, through AWS Lambda | One item per user, read by key. The access-rules module allows only the user's own item. |
 | Family sharing (members, invites) | Supabase Postgres (definer functions) | Yes: Amazon DynamoDB, through AWS Lambda | Transactions with conditions replace the row locks. This is the hardest part to port. |
 | Shared people (`/flows`) | Supabase Postgres (table built, routes not built yet) | Yes: Amazon DynamoDB, through AWS Lambda | One item per person, keyed by the id the device makes (C5). C11 moves into the access-rules module. |
-| Samples, examples and the "What you'll need" list | Code (`WhatYoullNeed.tsx`, `templates.ts`) | Yes: Amazon DynamoDB (`gg-content`), served by the gateway | Decision 3. Peter can change content without a deploy. The apps keep a bundled copy for offline use. |
-| "What you'll need" ticks | Device (IndexedDB, AsyncStorage) | No | Each user's ticks stay on the device. |
+| Samples, examples and the "We'll guide you, step by step" list | Code (`WhatYoullNeed.tsx`, `templates.ts`) | Yes: Amazon DynamoDB (`gg-content`), served by the gateway | Decision 3. Peter can change content without a deploy. The apps keep a bundled copy for offline use. |
+| "We'll guide you, step by step" ticks | Device (IndexedDB, AsyncStorage) | No | Each user's ticks stay on the device. |
 | Access rules and their tests (RLS, pgTAP) | Supabase Postgres, CI | Yes: TypeScript module, Vitest with DynamoDB Local in CI | One place for the rules. All 199 cases are ported before the switch. |
 | Gateway to data path | Supabase PostgREST | Yes: AWS Lambda function URL (`AWS_IAM`) | AWS rejects unsigned calls. The Worker's key can invoke only this function. |
 | Relational database | Supabase Postgres | No. Remove it (no RDS) | Decision 2. RDS costs more than the whole budget. |
