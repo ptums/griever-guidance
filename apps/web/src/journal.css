@@ -200,7 +200,7 @@ html[data-look='journal'] .gg-btn-plain[aria-disabled='true'] {
    web Heading sets its weight and size through atomic classes, so these need !important. */
 html[data-look='journal'] main > h1 {
   font-weight: 700 !important;
-  margin: 0 0 0.5rem; /* the column's 1rem gap adds to this: 1.5rem below the rule */
+  margin: 1rem 0 1.25rem; /* plus the column gap: about 2rem above the title and 2.25rem below the rule */
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--j-rule);
 }
