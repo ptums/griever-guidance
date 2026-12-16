@@ -87,9 +87,11 @@ describe('PersonSection', () => {
     expect(screen.getByText('Start with their name. The rest can wait.')).toBeInTheDocument();
   });
 
-  it('has no Mark as ready or Next control, even with old data that says ready', () => {
+  it('has no ready toggle or Next control, even with old data that says ready', () => {
     setup({ personName: 'Margaret Hayes', sectionStatus: { person: 'ready' } } as never);
-    expect(screen.queryByRole('button', { name: 'Mark as ready' })).toBeNull();
+    expect(screen.queryByRole('button', { name: "I'm comfortable sharing this" })).toBeNull();
+    expect(screen.queryByTestId('ready-box')).toBeNull();
+    expect(document.querySelector('button[aria-pressed]')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
   });
 

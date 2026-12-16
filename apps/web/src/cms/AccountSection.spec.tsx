@@ -638,7 +638,7 @@ describe('AccountSection phone and support panels', () => {
     profile();
     const panel = screen.getByRole('region', { name: 'On your phone' });
     expect(within(panel).queryByRole('list')).not.toBeInTheDocument();
-    expect(within(panel).getByText(/Nothing is marked ready yet/)).toBeInTheDocument();
+    expect(within(panel).getByText(/Nothing is ready to share yet/)).toBeInTheDocument();
   });
 
   it('links Help and support to the support address with mailto', () => {

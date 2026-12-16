@@ -42,7 +42,7 @@ interface Props {
   actions?: ReactNode;
 }
 
-/** The last obituary step: the whole draft to read and change, the memorial, and Mark as ready. Its headings sit below the Review h2. */
+/** The last obituary step: the whole draft to read and change, the memorial, and the ready toggle. Its headings sit below the Review h2. */
 export function ObituaryReview({ personName, draft, text, memorial, ready, onChange, onReadyChange, nextSection, onNext, actions }: Props) {
   const id = useId();
   const textRef = useRef<HTMLTextAreaElement>(null);

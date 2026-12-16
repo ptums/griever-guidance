@@ -1012,7 +1012,7 @@ describe('ShareObituaryScreen when the web has not marked the step Ready (#824, 
     nudgeSetup(notReady);
     expect(screen.getByRole('heading', { name: 'Share the obituary' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Write the obituary on the web first' })).toBeTruthy();
-    expect(screen.getByText(/mark it Ready/)).toBeTruthy();
+    expect(screen.getByText(/tick "I'm comfortable sharing this"/)).toBeTruthy();
     expect(screen.getByText(/web\.grieversguidance\.com/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
     expect(screen.queryByLabelText(BOX)).toBeNull();

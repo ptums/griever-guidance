@@ -43,10 +43,10 @@ function setup(initial: { text?: string; memorial?: string; ready?: boolean } = 
 
 const text = () => screen.getByLabelText('Obituary') as HTMLTextAreaElement;
 const memorialSwitch = () => screen.getByRole('switch', { name: 'Add Memorial' });
-const toggle = () => screen.getByRole('button', { name: 'Mark as ready' });
+const toggle = () => screen.getByRole('button', { name: "I'm comfortable sharing this" });
 
 describe('ObituaryReview', () => {
-  it('shows a short intro and the full draft, with the text, memorial and Mark as ready in order', () => {
+  it('shows a short intro and the full draft, with the text, memorial and the ready toggle in order', () => {
     setup();
     expect(screen.getByText(screenCopy('cmsObituary').reviewIntro)).toBeInTheDocument();
     expect(text().value).toBe(DRAFT);

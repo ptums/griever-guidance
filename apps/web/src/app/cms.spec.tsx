@@ -160,20 +160,22 @@ describe('editor on (#395)', () => {
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
     await nextToStep(user, 'Review');
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await user.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(stored()[0].sectionStatus).toEqual({ service: 'ready' });
     await user.click(screen.getByRole('link', { name: /^Overview/ }));
     await screen.findByRole('heading', { level: 1, name: 'Overview' });
     expect(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ })).toHaveTextContent('Ready');
   });
 
-  it('The person has no Mark as ready or Next; the name makes it Ready on the Overview and in the nav', async () => {
+  it('The person has no ready toggle or Next; the name makes it Ready on the Overview and in the nav', async () => {
     const user = userEvent.setup();
     await openMargaret();
     expect(within(screen.getByRole('main')).getByRole('button', { name: /^The person/ })).toHaveTextContent('Ready');
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^The person/ }));
     await screen.findByRole('heading', { level: 1, name: 'The person' });
-    expect(screen.queryByRole('button', { name: 'Mark as ready' })).toBeNull();
+    expect(screen.queryByRole('button', { name: "I'm comfortable sharing this" })).toBeNull();
+    expect(screen.queryByTestId('ready-box')).toBeNull();
+    expect(document.querySelector('main button[aria-pressed]')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
   });
 
@@ -182,12 +184,12 @@ describe('editor on (#395)', () => {
     await openMargaret();
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Announcement/ }));
     await screen.findByRole('heading', { level: 1, name: 'Announcement' });
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await user.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     await user.click(screen.getByRole('button', { name: 'Next: Service' }));
     const focused2 = await screen.findByRole('heading', { level: 1, name: 'Service' });
     await waitFor(() => expect(focused2).toHaveFocus());
     await nextToStep(user, 'Review');
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await user.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     await user.click(screen.getByRole('button', { name: 'Next: Obituary' }));
     const focused3 = await screen.findByRole('heading', { level: 1, name: 'Obituary' });
     await waitFor(() => expect(focused3).toHaveFocus());
@@ -200,7 +202,7 @@ describe('editor on (#395)', () => {
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
     await nextToStep(user, 'Review');
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await user.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.queryByRole('button', { name: 'Next: The person' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Next: Announcement' })).toBeInTheDocument();
   });
@@ -231,15 +233,15 @@ describe('editor on (#395)', () => {
     expect(stored()[0].personName).toBe('');
   });
 
-  it('taking "Mark as ready" back on Service sets In progress and clears serviceReady', async () => {
+  it('taking the ready toggle back on Service sets In progress and clears serviceReady', async () => {
     const user = userEvent.setup();
     await openMargaret();
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: /^Service/ }));
     await screen.findByRole('heading', { level: 1, name: 'Service' });
     await nextToStep(user, 'Review');
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await user.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(stored()[0]).toMatchObject({ serviceReady: true });
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await user.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(stored()[0].sectionStatus?.['service']).toBe('in_progress');
     expect(stored()[0]).toMatchObject({ serviceReady: false });
   });
@@ -343,7 +345,7 @@ describe('editor on (#395)', () => {
     await user.type(message, 'Margaret died peacefully.');
     expect(stored()[0].announcementMessage).toBe('Margaret died peacefully.');
     expect(stored()[0].sectionStatus).toEqual({ announcement: 'in_progress' });
-    await user.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await user.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(stored()[0].sectionStatus).toEqual({ announcement: 'ready' });
     await user.click(screen.getByRole('link', { name: /^Overview/ }));
     await screen.findByRole('heading', { level: 1, name: 'Overview' });

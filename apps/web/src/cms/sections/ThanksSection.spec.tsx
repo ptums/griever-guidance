@@ -116,9 +116,9 @@ describe('ThanksSection phone nudge', () => {
   it('shows its own line once marked ready and hides it when un-marked', async () => {
     renderReadyToggle();
     expect(screen.queryByRole('region', { name: 'The thank-you notes are ready.' })).toBeNull();
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.getByRole('region', { name: 'The thank-you notes are ready.' })).toHaveTextContent('begin sending them to the people who helped');
-    await userEvent.click(screen.getByRole('button', { name: 'Mark as ready' }));
+    await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.queryByRole('region', { name: 'The thank-you notes are ready.' })).toBeNull();
   });
 });

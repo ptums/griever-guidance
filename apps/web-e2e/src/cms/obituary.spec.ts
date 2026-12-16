@@ -8,7 +8,7 @@ import type { Page } from '@playwright/test';
  */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-// The old placeholder message, gone since #1130: Mark as ready is never blocked by blanks.
+// The old placeholder message, gone since #1130: the ready toggle is never blocked by blanks.
 const BLOCKED = 'Some placeholder text is still in [brackets]';
 
 async function violations(page: Page, { contrastOnly = false } = {}) {
@@ -41,7 +41,7 @@ async function openObituary(page: Page) {
 const obituary = (page: Page) => page.getByRole('textbox', { name: 'Obituary', exact: true });
 const memorial = (page: Page) => page.getByRole('textbox', { name: 'Memorial', exact: true });
 const memorialSwitch = (page: Page) => page.getByRole('switch', { name: 'Add Memorial' });
-const markReady = (page: Page) => page.getByRole('button', { name: 'Mark as ready' });
+const markReady = (page: Page) => page.getByRole('button', { name: "I'm comfortable sharing this" });
 
 /** The steps in the order the wizard shows them. The text on screen reads "Step N of 8: name". */
 const STEPS = [
@@ -114,7 +114,7 @@ test.describe('Obituary section (WEB-6)', () => {
     await expect(page.getByRole('textbox', { name: 'Date they passed (optional)', exact: true })).toHaveValue('June 1, 2026');
   });
 
-  test('fields fill the text, the memorial is added, and Mark as ready works with placeholders left', async ({ page }) => {
+  test('fields fill the text, the memorial is added, and the ready toggle works with placeholders left', async ({ page }) => {
     await openObituary(page);
 
     // Nothing typed yet: the name from The person is in paragraph 1, the rest are placeholders. The text is on Review.
@@ -156,7 +156,7 @@ test.describe('Obituary section (WEB-6)', () => {
     await expect(memorial(page)).toBeFocused();
     await expect(memorial(page)).toHaveValue(/^Memorial donations may be made to \[ORGANIZATION NAME\]/);
 
-    // Placeholders are left in both boxes: Mark as ready still works, and says nothing about brackets.
+    // Placeholders are left in both boxes: the ready toggle still works, and says nothing about brackets.
     const toggle = markReady(page);
     await expect(page.getByText(BLOCKED)).toHaveCount(0);
     await expect(toggle).not.toHaveAttribute('aria-disabled');

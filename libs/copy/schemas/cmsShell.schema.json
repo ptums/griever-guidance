@@ -32,8 +32,7 @@
     "backToOverview",
     "comingLater",
     "markReady",
-    "readyHint",
-    "readyHintPerson",
+    "readyNote",
     "phoneNudgeAnnouncementHeading",
     "phoneNudgeAnnouncement",
     "phoneNudgeServiceHeading",
@@ -190,10 +189,7 @@
     "phoneNudgeDismiss": {
       "$ref": "#/$defs/text"
     },
-    "readyHint": {
-      "$ref": "#/$defs/text"
-    },
-    "readyHintPerson": {
+    "readyNote": {
       "$ref": "#/$defs/text"
     },
     "peopleTitle": {
