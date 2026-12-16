@@ -4,7 +4,7 @@ import type { ChecklistItemId, ChecklistItemState, SectionKey } from '@griever/s
 import type { Session, SessionPatch } from '@griever/hooks';
 import { EmptySection } from './EmptySection';
 import { ItemStateToggles } from './checklist/ItemStateToggles';
-import { buildJourney, itemsForSection, journeyProgress } from './journeySteps';
+import { buildJourney, chapterLabel, itemsForSection, journeyParts, journeyProgress } from './journeySteps';
 import type { JourneyStep } from './journeySteps';
 import { readStep, writeStep } from './sectionStepStorage';
 import { AnnouncementSection } from './sections/AnnouncementSection';
@@ -19,12 +19,17 @@ const checklistCopy = screenCopy('cmsChecklist');
 /** The step is kept under this key prefix, per person on this device. It is never synced. */
 export const JOURNEY_STORAGE_PREFIX = 'gg.journeyStep.v1';
 
-/** The one progress bar for the whole journey. */
+/**
+ * The page marker for the whole journey: "Page 7 of 22" in small caps at the top right of the page, over a row
+ * of small ticks, one per part (inked once the part is behind you). The ticks are the progress bar, and they are
+ * decoration for the eye: the number is carried by aria-valuenow and the spoken text by aria-valuetext.
+ */
 export function JourneyProgress({ steps, index }: { steps: readonly JourneyStep[]; index: number }) {
-  const { n, total, text, percent } = journeyProgress(steps, index);
+  const { n, total, text, pageText } = journeyProgress(steps, index);
+  const { part, parts } = journeyParts(steps, index);
   return (
-    <div className="flex flex-col gap-2 gg-print-hide">
-      <p className="m-0">{text}</p>
+    <div className="jr-marker gg-print-hide">
+      <p className="jr-marker-text m-0">{pageText}</p>
       <div
         role="progressbar"
         aria-label={copy.progressLabel}
@@ -32,9 +37,11 @@ export function JourneyProgress({ steps, index }: { steps: readonly JourneyStep[
         aria-valuemax={total}
         aria-valuenow={n}
         aria-valuetext={text}
-        className="h-2 w-full overflow-hidden rounded-full border border-v2-field-edge bg-black/10"
+        className="jr-ticks"
       >
-        <div className="h-full bg-v2-link" style={{ width: `${percent}%` }} />
+        {Array.from({ length: parts }, (_, i) => (
+          <span key={i} className="jr-tick" data-state={i + 1 < part ? 'done' : i + 1 === part ? 'current' : 'todo'} />
+        ))}
       </div>
     </div>
   );
@@ -52,7 +59,7 @@ function CheckOffList({
 }) {
   const prefix = useId();
   return (
-    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+    <ul className="jr-todo m-0 flex list-none flex-col p-0">
       {items.map((id) => {
         const labelId = `${prefix}-${id}`;
         return (
@@ -64,7 +71,7 @@ function CheckOffList({
               state={checklist?.[id] ?? null}
               onChange={(state) => onChange(id, state)}
             >
-              <span id={labelId} className="min-w-0 flex-1 py-2">
+              <span id={labelId} className="jr-todo-label min-w-0 flex-1 py-2">
                 {checklistCopy.items[id]}
               </span>
             </ItemStateToggles>
@@ -84,7 +91,7 @@ function CheckOffBlock({ section, person, onChange }: { section: SectionKey; per
   }
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h3 id={titleId} className="m-0 text-base font-semibold">
+      <h3 id={titleId} className="jr-aside-title m-0 text-base font-semibold">
         {copy.checkOffTitle}
       </h3>
       <p className="gg-hint m-0">{copy.checkOffIntro}</p>
@@ -101,13 +108,16 @@ interface Props {
 }
 
 /** One page of the journey: the current part (or wizard step) and nothing else. */
-function StepBody({ step, person, onSectionChange, onReadyChange, onChecklistChange }: Props & { step: JourneyStep }) {
+function StepBody({ step, label, person, onSectionChange, onReadyChange, onChecklistChange }: Props & { step: JourneyStep; label: string }) {
   if (step.kind === 'check') {
     return (
       <section className="flex flex-col gap-4">
-        <h2 data-journey-heading="" tabIndex={-1} className="m-0">
-          {step.name}
-        </h2>
+        <div className="flex flex-col gap-1">
+          <p className="jr-chapter m-0">{label}</p>
+          <h2 data-journey-heading="" tabIndex={-1} className="m-0">
+            {step.name}
+          </h2>
+        </div>
         <p className="m-0">{copy.checkOnlyIntro}</p>
         <CheckOffList items={step.items} checklist={person.checklist} onChange={onChecklistChange} />
       </section>
@@ -120,7 +130,7 @@ function StepBody({ step, person, onSectionChange, onReadyChange, onChecklistCha
   const hasWizard = step.wizardKey !== undefined;
   return (
     <div className="flex flex-col gap-6">
-      {hasWizard ? <p className="gg-hint m-0">{step.part}</p> : null}
+      <p className="jr-chapter m-0">{label}</p>
       <section className="flex flex-col gap-4">
         {hasWizard ? null : (
           <h2 data-journey-heading="" tabIndex={-1} className="m-0">
@@ -154,7 +164,7 @@ function StepBody({ step, person, onSectionChange, onReadyChange, onChecklistCha
 
 /**
  * The editor as one linear journey for one person, one page at a time. It draws the one progress bar and
- * the one Back/Next bar; the Service and Obituary wizards run in controlled mode inside it.
+ * the one pair of page-turn controls; the Service and Obituary wizards run in controlled mode inside it.
  */
 export function Journey(props: Props) {
   const { person } = props;
@@ -191,26 +201,34 @@ export function Journey(props: Props) {
     <div ref={container} className="flex flex-col gap-6">
       <JourneyProgress steps={steps} index={index} />
       <div key={bodyKey} className="gg-enter">
-        <StepBody {...props} step={step} />
+        <StepBody {...props} step={step} label={chapterLabel(steps, index)} />
       </div>
       {finished ? (
         <p role="status" className="m-0">
           {copy.finishedNote}
         </p>
       ) : null}
-      <div role="group" aria-label={copy.barLabel} className="flex flex-wrap items-center gap-3 gg-print-hide">
-        {first ? null : (
-          <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
-            {copy.back}
+      <div role="group" aria-label={copy.barLabel} className="jr-turns gg-print-hide">
+        {first ? (
+          <span />
+        ) : (
+          <button type="button" className="jr-turn gg-btn gg-btn-plain min-h-[44px]" onClick={() => go(index - 1)}>
+            <span aria-hidden="true" className="jr-arrow-back">
+              ←
+            </span>
+            {copy.previous}
           </button>
         )}
         {last ? (
-          <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => setFinished(true)}>
-            {copy.finish}
+          <button type="button" className="jr-turn jr-turn-main gg-btn gg-btn-plain min-h-[44px]" onClick={() => setFinished(true)}>
+            {copy.close}
           </button>
         ) : (
-          <button type="button" className="gg-btn gg-btn-primary ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
-            {copy.next}
+          <button type="button" className="jr-turn jr-turn-main gg-btn gg-btn-plain min-h-[44px]" onClick={() => go(index + 1)}>
+            {copy.turn}
+            <span aria-hidden="true" className="jr-arrow-next">
+              →
+            </span>
           </button>
         )}
       </div>
@@ -225,9 +243,12 @@ export function JourneyEmpty({ canCreate, holding, onCreate }: { canCreate: bool
     <div className="flex flex-col gap-6">
       <JourneyProgress steps={steps} index={0} />
       <section className="flex flex-col gap-4">
-        <h2 tabIndex={-1} className="m-0">
-          {steps[0].kind === 'section' ? steps[0].part : steps[0].name}
-        </h2>
+        <div className="flex flex-col gap-1">
+          <p className="jr-chapter m-0">{chapterLabel(steps, 0)}</p>
+          <h2 tabIndex={-1} className="m-0">
+            {steps[0].kind === 'section' ? steps[0].part : steps[0].name}
+          </h2>
+        </div>
         <EmptySection canCreate={canCreate} holding={holding} onCreate={onCreate} />
       </section>
     </div>

@@ -74,13 +74,13 @@ export function CmsShell({ personName, section, onSelect, onPeople, onAccount, n
     </main>
   );
 
-  // Journey mode (experiment): no side navigation. Account and Add member sit in the header, and one centred column holds the page.
+  // Journey mode (experiment): no side navigation. Account and Add member sit in the header, and one centred page (the guide's page: running header, then the writing) holds everything.
   if (JOURNEY_ENABLED) {
     return (
-      <>
+      <div className="jr-page mx-auto flex w-full max-w-2xl flex-col">
         <AppHeader journey={{ onHome: onHome ?? (() => undefined), onAccount: () => select('account') }} />
-        <div className="mx-auto flex w-full max-w-2xl flex-col">{main}</div>
-      </>
+        {main}
+      </div>
     );
   }
 

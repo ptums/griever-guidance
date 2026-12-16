@@ -42,19 +42,19 @@ export function AppHeader({ journey }: { journey?: JourneyHeader }) {
     </span>
   );
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-h-11 py-3 mb-6 border-b border-[color:var(--color-v2-divider)]">
+    <header className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-h-11 py-3 mb-6 border-b border-[color:var(--color-v2-divider)]${journey ? ' jr-running-head' : ''}`}>
       {journey ? (
-        <button type="button" onClick={journey.onHome} className="gg-btn gg-btn-plain min-h-[44px] min-w-0">
+        <button type="button" onClick={journey.onHome} className="jr-runlink jr-wordmark gg-btn gg-btn-plain min-h-[44px] min-w-0">
           {wordmark}
         </button>
       ) : (
         wordmark
       )}
       {journey ? (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-x-5 gap-y-1">
           <AddMemberButton />
-          <button type="button" onClick={journey.onAccount} className="gg-btn gg-btn-plain min-h-[44px]">
-            <UserCircle size={24} weight="regular" aria-hidden="true" />
+          <button type="button" onClick={journey.onAccount} className="jr-runlink gg-btn gg-btn-plain min-h-[44px]">
+            <UserCircle size={18} weight="regular" aria-hidden="true" />
             {journeyCopy.account}
           </button>
         </div>

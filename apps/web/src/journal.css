@@ -1,11 +1,14 @@
 /* ──────────────────────────────────────────────────────────────────────
    EXPERIMENT: the journal look. Only when <html data-look="journal"> (set by lib/journalLook.ts, only with
-   VITE_FEATURE_JOURNEY on). Warm paper, a soft ink, thin pen strokes, rounded but not bubbly.
+   VITE_FEATURE_JOURNEY on). Warm paper, a soft ink, thin pen strokes, soft corners, not bubbly.
    Contrast (computed, WCAG relative luminance, against paper #faf6ec):
      ink #34506a 7.78 (text and primary fill; paper on ink 7.78)   ink-deep #2a4459 9.40 (hover)
      field rule #7d8994 3.31 (needs 3, 1.4.11)   disabled text and edge #5f6b77 5.05   label #3d4753 8.75
      placeholder #5f6b77 5.05   focus #006786 5.92 (needs 3)
      track #d8d0bf 1.42: decorative only; the done part (ink) carries the progress at 7.78.
+   The guide page (.jr-page, further down) is #fffcf5. Against it: ink 8.19, ink-deep 9.90, quiet 5.31, label 9.21,
+   focus 6.24, field rule 3.49, body text 15.22; body text on the faint ruled line #e6dfcf 11.75; ink on the hover
+   wash 7.49, quiet on it 4.86. Page edge, margin rule, ticks to come and faint lines are decorative (1.4 to 1.8).
    Fields are transparent over the paper, so the field background is the paper. Unlayered, so these beat the
    component layer and the react-native-web Button reset.
    ────────────────────────────────────────────────────────────────────── */
@@ -53,7 +56,7 @@ html[data-look='journal'] .gg-datebox-trigger { border-radius: 999px; color: var
 html[data-look='journal'] .gg-datebox-trigger:hover { background: var(--j-wash); }
 html[data-look='journal'] .gg-datebox-trigger:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 0; }
 
-/* Buttons: soft rounded ends, thin pen edge, no shadow or swirl. 44px targets come from the base rules. */
+/* Buttons: soft ends, thin pen edge, no shadow or swirl. 44px targets come from the base rules. */
 html[data-look='journal'] :is(.gg-btn-primary, .gg-btn-secondary, button[data-gg-btn='primary'], button[data-gg-btn='secondary']) {
   border: 1.5px solid var(--j-ink);
   border-radius: 14px;
@@ -95,7 +98,7 @@ html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .g
 }
 html[data-look='journal'] :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):focus-visible { outline-color: var(--j-focus); }
 
-/* Chips and the ready toggle: a soft pen outline, a small rounded box for the tick. */
+/* Chips and the ready toggle: a soft pen outline, a small soft-cornered box for the tick. */
 html[data-look='journal'] .gg-chip {
   border: 1.5px solid var(--j-ink);
   border-radius: 14px;
@@ -105,7 +108,7 @@ html[data-look='journal'] .gg-chip[aria-pressed='true'] { background: var(--j-wa
 html[data-look='journal'] .gg-check-box { border: 1.5px solid var(--j-ink); border-radius: 5px; color: var(--j-ink); }
 html[data-look='journal'] .gg-chip[aria-pressed='true'] .gg-check-box { border-color: var(--j-ink); }
 
-/* Progress: a soft track with a rounded ink stroke for the part done. */
+/* Progress: a soft track with a soft ink stroke for the part done. */
 html[data-look='journal'] [role='progressbar'] {
   height: 6px;
   border: 0;
@@ -131,3 +134,257 @@ html[data-look='journal'] [role='dialog'][aria-modal='true'] {
 }
 html[data-look='journal'] .gg-card { border-radius: 14px; box-shadow: none; }
 html[data-look='journal'] input[type='checkbox'] { accent-color: var(--j-ink); }
+
+/* ──────────────────────────────────────────────────────────────────────
+   The guide book. One page of a printed guide that the person writes in: warm paper, a margin rule, a chapter
+   label over the title, ink text in place of buttons, page turns at the foot. Everything is scoped to .jr-page
+   (CmsShell, journey mode only), so the welcome sheet keeps the soft-bordered buttons above.
+   ────────────────────────────────────────────────────────────────────── */
+html[data-look='journal'] {
+  --j-page: #fffcf5;
+  --j-edge: #e0d7c3;
+  --j-faint: #e6dfcf;
+  --j-margin: #dcb5ad;
+}
+html[data-look='journal'] .jr-page {
+  --jr-left: 2.25rem;
+  position: relative;
+  background: var(--j-page);
+  border: 1px solid var(--j-edge);
+  border-radius: 6px 12px 12px 6px;
+  box-shadow: 0 1px 0 #efe8d6, 0 10px 28px rgba(52, 80, 106, 0.07);
+  padding: 0.25rem 1rem 2rem var(--jr-left);
+  margin-block: 0.5rem 2rem;
+}
+@media (min-width: 640px) {
+  html[data-look='journal'] .jr-page { --jr-left: 4.25rem; padding: 0.5rem 2rem 2.5rem var(--jr-left); }
+}
+/* The margin rule and a small bookmark ribbon: both decoration. */
+html[data-look='journal'] .jr-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--jr-left) - 0.9rem);
+  width: 1px;
+  background: var(--j-margin);
+  pointer-events: none;
+}
+html[data-look='journal'] .jr-page::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 1rem;
+  width: 14px;
+  height: 30px;
+  background: var(--j-ink);
+  opacity: 0.55;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  pointer-events: none;
+}
+html[data-look='journal'] .jr-page h1 {
+  font-size: 1.125rem;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--j-label);
+}
+
+/* Running header, like the top of a book page: the name small on the left, quiet text links on the right. */
+html[data-look='journal'] .jr-running-head { border-bottom: 1px solid var(--j-edge); margin-bottom: 1rem; padding-block: 0.25rem; }
+html[data-look='journal'] .jr-runlink {
+  color: var(--j-ink);
+  background: transparent;
+  border-radius: 3px;
+  font-size: 14px;
+  font-weight: 400;
+  gap: 6px;
+  padding-inline: 4px;
+  opacity: 1;
+  text-decoration: none;
+}
+html[data-look='journal'] .jr-runlink:hover { background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+html[data-look='journal'] .jr-runlink:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 2px; }
+html[data-look='journal'] .jr-wordmark [data-testid='wordmark-name'] { font-size: 15px; letter-spacing: 0.02em; }
+html[data-look='journal'] .jr-runlink-locked { color: var(--j-quiet); cursor: not-allowed; }
+html[data-look='journal'] .jr-runlink-locked:hover { text-decoration: none; }
+html[data-look='journal'] .jr-tip {
+  color: var(--j-ink);
+  background: var(--j-page);
+  border: 1px solid var(--j-ink);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(52, 80, 106, 0.08);
+}
+
+/* Page marker: "Page 7 of 22" in small caps, with one small tick per part (inked once the part is done). */
+html[data-look='journal'] .jr-marker { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-right: 1.5rem; }
+html[data-look='journal'] .jr-marker-text { font-variant-caps: all-small-caps; letter-spacing: 0.1em; font-size: 15px; color: var(--j-quiet); }
+html[data-look='journal'] .jr-page .jr-ticks {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 10px;
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+html[data-look='journal'] .jr-tick { display: block; width: 14px; height: 3px; border-radius: 2px; background: var(--j-track); }
+html[data-look='journal'] .jr-tick[data-state='done'] { background: var(--j-ink); }
+html[data-look='journal'] .jr-tick[data-state='current'] { background: var(--j-ink); height: 9px; }
+
+/* The chapter label over the page title. */
+html[data-look='journal'] .jr-chapter { font-variant-caps: all-small-caps; letter-spacing: 0.12em; font-size: 15px; color: var(--j-quiet); }
+html[data-look='journal'] .jr-aside-title { font-variant-caps: all-small-caps; letter-spacing: 0.1em; font-size: 16px; font-weight: 500; color: var(--j-label); }
+
+/* Page turns: ink text with an underline, no box. The main one is a little heavier. */
+html[data-look='journal'] .jr-turns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--j-edge);
+}
+html[data-look='journal'] .jr-turn {
+  color: var(--j-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  padding: 8px 4px;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+html[data-look='journal'] .jr-turn-main { font-weight: 600; }
+html[data-look='journal'] .jr-turn:hover { background: transparent; color: var(--j-ink-deep); text-decoration-thickness: 2px; }
+html[data-look='journal'] .jr-turn:focus-visible { outline: 2px solid var(--j-focus); outline-offset: 3px; }
+html[data-look='journal'] .jr-turn > span { display: inline-block; text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-look='journal'] .jr-turn > span { transition: transform var(--dur-2, 160ms) ease; }
+  html[data-look='journal'] .jr-turn:hover > .jr-arrow-back { transform: translateX(-3px); }
+  html[data-look='journal'] .jr-turn:hover > .jr-arrow-next { transform: translateX(3px); }
+}
+
+/* Other actions on the page become ink text links: primary a little heavier with an arrow, secondary plain. */
+html[data-look='journal'] .jr-page :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']) {
+  width: auto;
+  align-self: flex-start;
+  padding: 8px 4px;
+  gap: 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: var(--j-ink);
+  font-size: 16px;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+html[data-look='journal'] .jr-page :is(.gg-btn-primary, button[data-gg-btn='primary']) { font-weight: 600; }
+html[data-look='journal'] .jr-page :is(.gg-btn-primary, button[data-gg-btn='primary'])::after { content: '→'; text-decoration: none; display: inline-block; }
+html[data-look='journal'] .jr-page :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):hover {
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  color: var(--j-ink-deep);
+  text-decoration-thickness: 2px;
+}
+html[data-look='journal'] .jr-page :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):not(:disabled):not([aria-disabled='true']):active {
+  background: transparent;
+  background-color: transparent;
+  background-image: none;
+  color: var(--j-ink-deep);
+}
+html[data-look='journal'] .jr-page :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary']):is(:disabled, [aria-disabled='true']) {
+  border: 0;
+  background: transparent;
+  color: var(--j-disabled);
+  text-decoration-style: dashed;
+}
+html[data-look='journal'] .jr-page :is(.gg-btn-tertiary, button[data-gg-btn='tertiary']) { color: var(--j-ink); font-size: 16px; }
+html[data-look='journal'] .jr-page :is(.gg-btn-tertiary, button[data-gg-btn='tertiary']):not(:disabled):not([aria-disabled='true']):hover {
+  background-image: none;
+  color: var(--j-ink-deep);
+}
+html[data-look='journal'] .jr-page :is(.gg-btn-primary, button[data-gg-btn='primary'], .gg-btn-secondary, button[data-gg-btn='secondary'], .gg-btn-tertiary):focus-visible {
+  outline: 2px solid var(--j-focus);
+  outline-offset: 3px;
+}
+
+/* The ready toggle: a hand-drawn-feeling tick box (an uneven soft-cornered square, ink tick) and a plain label. No chip outline. */
+html[data-look='journal'] .jr-page .gg-chip-outlined {
+  border: 0;
+  border-radius: 6px;
+  padding: 0 6px 0 2px;
+  gap: 12px;
+  font-size: 16px;
+  text-align: left;
+}
+html[data-look='journal'] .jr-page .gg-chip-outlined[aria-pressed='true'] { background: transparent; box-shadow: none; }
+html[data-look='journal'] .jr-page .gg-chip-outlined:hover { background: transparent; }
+html[data-look='journal'] .jr-page .gg-chip-outlined .gg-check-box {
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--j-ink);
+  border-radius: 6px 8px 7px 9px / 8px 6px 9px 7px;
+  color: var(--j-ink);
+}
+html[data-look='journal'] .jr-page .gg-chip-outlined .gg-check-box svg { width: 20px; height: 20px; }
+
+/* Check off: a to-do list written in the guide. A tick box at the left of each line, a faint ruled line under it. */
+html[data-look='journal'] .jr-todo > li { border-bottom: 1px solid var(--j-faint); }
+html[data-look='journal'] .jr-todo .gg-chip {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-look='journal'] .jr-todo .gg-chip[aria-pressed='true'] { background: transparent; box-shadow: none; }
+html[data-look='journal'] .jr-todo .gg-chip:hover { background: transparent; }
+html[data-look='journal'] .jr-todo .gg-done-mark { display: none; }
+html[data-look='journal'] .jr-todo .gg-chip::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--j-ink);
+  border-radius: 6px 8px 7px 9px / 8px 6px 9px 7px;
+}
+html[data-look='journal'] .jr-todo .gg-chip[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 L10 18 L19.5 5.5' fill='none' stroke='%2334506a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Writing areas show faint ruled lines, one per line of text. The lines sit under the text and do not touch its contrast. */
+html[data-look='journal'] .jr-page textarea.gg-input {
+  --jr-line: 30px;
+  line-height: var(--jr-line);
+  min-height: calc(var(--jr-line) * 5);
+  padding: 0 4px 4px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--jr-line) - 1px), var(--j-faint) calc(var(--jr-line) - 1px), var(--j-faint) var(--jr-line));
+  background-attachment: local;
+}
+
+@media print {
+  html[data-look='journal'] .jr-page { border: 0; box-shadow: none; background: transparent; padding: 0; margin: 0; }
+  html[data-look='journal'] .jr-page::before,
+  html[data-look='journal'] .jr-page::after { display: none; }
+}

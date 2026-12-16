@@ -26,7 +26,9 @@ describe('AppHeader in journey mode', () => {
     render(<AppHeader journey={journey()} />);
     expect(button()).toHaveAttribute('aria-disabled', 'true');
     expect(button()).not.toBeDisabled();
-    expect(button()).toHaveClass('gg-btn-secondary');
+    expect(button()).toHaveClass('jr-runlink-locked');
+    // A small lock marks it as not yet available; the icon is decoration.
+    expect(button().querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('keeps the tooltip hidden until hover, and ties it with aria-describedby', async () => {
