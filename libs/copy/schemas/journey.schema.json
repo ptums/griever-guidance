@@ -11,13 +11,10 @@
     "titleUnnamed",
     "progressLabel",
     "stepOf",
-    "pageOf",
     "partStep",
-    "partLabel",
-    "partLabelPlain",
-    "previous",
-    "turn",
-    "close",
+    "back",
+    "next",
+    "finish",
     "finishedNote",
     "barLabel",
     "checkOffTitle",
@@ -48,25 +45,16 @@
     "stepOf": {
       "$ref": "#/$defs/text"
     },
-    "pageOf": {
-      "$ref": "#/$defs/text"
-    },
     "partStep": {
       "$ref": "#/$defs/text"
     },
-    "partLabel": {
+    "back": {
       "$ref": "#/$defs/text"
     },
-    "partLabelPlain": {
+    "next": {
       "$ref": "#/$defs/text"
     },
-    "previous": {
-      "$ref": "#/$defs/text"
-    },
-    "turn": {
-      "$ref": "#/$defs/text"
-    },
-    "close": {
+    "finish": {
       "$ref": "#/$defs/text"
     },
     "finishedNote": {

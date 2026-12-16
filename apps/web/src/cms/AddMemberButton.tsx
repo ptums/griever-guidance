@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { screenCopy } from '@griever/copy';
-import { Lock } from '@phosphor-icons/react/Lock';
 
 const copy = screenCopy('journey');
 
@@ -27,7 +26,7 @@ export function AddMemberButton() {
     <span className="relative inline-flex" onMouseEnter={() => { setHovered(true); setDismissed(false); }} onMouseLeave={() => setHovered(false)}>
       <button
         type="button"
-        className="jr-runlink jr-runlink-locked gg-btn gg-btn-plain min-h-[44px] aria-disabled:cursor-not-allowed"
+        className="gg-btn gg-btn-secondary min-h-[44px] aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
         aria-disabled="true"
         aria-describedby={tipId}
         onClick={(event) => event.preventDefault()}
@@ -35,14 +34,13 @@ export function AddMemberButton() {
         onBlur={() => setFocused(false)}
         onKeyDown={onKeyDown}
       >
-        <Lock size={16} weight="regular" aria-hidden="true" />
         {copy.addMember}
       </button>
       <span
         id={tipId}
         role="tooltip"
         hidden={!visible}
-        className="jr-tip absolute right-0 top-full z-10 mt-2 w-64 border border-v2-field-edge bg-v2-wash p-3 text-sm"
+        className="absolute right-0 top-full z-10 mt-2 w-64 border border-v2-field-edge bg-v2-wash p-3 text-sm"
       >
         {copy.addMemberTooltip}
       </span>

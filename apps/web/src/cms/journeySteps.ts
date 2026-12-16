@@ -86,37 +86,10 @@ export function buildJourney(): JourneyStep[] {
   return slots.flatMap((slot) => slot.steps);
 }
 
-/** The values the page marker uses. n is 1-based. text is the full spoken form; pageText is the short one shown. */
+/** The values the progress bar and its text use. n is 1-based. */
 export function journeyProgress(steps: readonly JourneyStep[], index: number) {
   const n = index + 1;
   const total = steps.length;
   const text = fill(copy.stepOf, { n, total, name: steps[index]?.name ?? '' });
-  return { n, total, text, pageText: fill(copy.pageOf, { n, total }), percent: total === 0 ? 0 : (n / total) * 100 };
-}
-
-/** A page belongs to one part of the guide: a section, or (for the check-off-only pages) the page itself. */
-function partKey(step: JourneyStep): string {
-  return step.kind === 'section' ? step.section : step.key;
-}
-
-/** Which part page `index` is in (1-based), how many parts there are, and the part each page belongs to. */
-export function journeyParts(steps: readonly JourneyStep[], index: number) {
-  const keys = steps.map(partKey);
-  const distinct = [...new Set(keys)];
-  return {
-    part: distinct.indexOf(keys[index] ?? '') + 1,
-    parts: distinct.length,
-    /** The 1-based part number of every page, in page order. */
-    partOfPage: keys.map((key) => distinct.indexOf(key) + 1),
-  };
-}
-
-/** The small label above the page title: "Part 2 · Service" on a wizard page, "Part 1 of 8" on the others (the title already names the part). */
-export function chapterLabel(steps: readonly JourneyStep[], index: number): string {
-  const step = steps[index];
-  const { part, parts } = journeyParts(steps, index);
-  if (step?.kind === 'section' && step.wizardKey !== undefined) {
-    return fill(copy.partLabel, { n: part, part: step.part });
-  }
-  return fill(copy.partLabelPlain, { n: part, total: parts });
+  return { n, total, text, percent: total === 0 ? 0 : (n / total) * 100 };
 }
