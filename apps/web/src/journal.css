@@ -305,7 +305,7 @@ html[data-look='journal'] .jr-navbar { flex-wrap: nowrap; }
 
 /* ── Motion: a little life, never a show. Journal look only. Everything here is off under reduced motion.
    Each animation ends on the element's own resting style and does not fill forwards, so once it is over the
-   element holds no transform and no stacking context (a suggestion list can still sit over the field below). */
+   element holds no transform. */
 html[data-look='journal'] {
   /* A soft spring: it passes the end by about 7%, comes back, and settles. From a damped spring (ratio 0.65).
      A browser without linear() drops the value and uses the default ease. */
@@ -343,6 +343,12 @@ html[data-look='journal'] {
     }
     @media (max-width: 47.99rem) {
       html[data-look='journal'] { --j-fade-inset: 4.5rem; }
+    }
+    /* A row with a scroll animation is its own layer for good, even after it lands. Later rows would then paint
+       over anything that floats out of an earlier one (a tip, the place suggestions). So the row in use goes on top. */
+    html[data-look='journal'] :is(.jr-card .gg-field, .jr-card li:not([role='option'])):is(:hover, :focus-within) {
+      position: relative;
+      z-index: 1;
     }
     @keyframes jr-rise {
       from { opacity: 0; transform: translateY(10px); }

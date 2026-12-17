@@ -36,6 +36,11 @@ describe('journal motion', () => {
     expect(supports).toContain(":not(:focus-within, :has([aria-expanded='true']))");
   });
 
+  it('puts the row in use on top, because a row with a scroll animation stays its own layer', () => {
+    const supports = guarded.slice(guarded.indexOf('@supports (animation-timeline: view())'));
+    expect(supports).toMatch(/:is\(\.jr-card \.gg-field, \.jr-card li:not\(\[role='option'\]\)\):is\(:hover, :focus-within\) \{\s*position: relative;\s*z-index: 1;\s*\}/);
+  });
+
   it('only moves opacity and transform, which the browser can animate without layout', () => {
     const frames = [...guarded.matchAll(/from \{([^}]*)\}/g)].map((m) => m[1]);
     expect(frames).toHaveLength(3);
