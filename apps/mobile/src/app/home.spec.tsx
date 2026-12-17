@@ -46,7 +46,7 @@ describe('HomeScreen', () => {
 
   it('puts What you\'ll need first, and offers a first start when there are no people', () => {
     render(<HomeScreen {...props} sessions={[]} />);
-    expect(screen.getByText("What you'll need")).toBeTruthy();
+    expect(screen.getByText("We'll guide you, step by step")).toBeTruthy();
     expect(screen.getByText("Start with someone I've lost")).toBeTruthy();
     expect(screen.queryByText("Someone else I've lost")).toBeNull();
   });
@@ -236,7 +236,7 @@ describe('Home from every step', () => {
 describe('Home without the checklist link (accounts on)', () => {
   it('shows no What you\'ll need link when none is given, and keeps Your account', () => {
     render(<HomeScreen canCreate onOpen={noop} onCreate={noop} onAccount={noop} sessions={[]} />);
-    expect(screen.queryByText("What you'll need")).toBeNull();
+    expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
     expect(screen.getByText('Your account')).toBeTruthy();
   });
 });

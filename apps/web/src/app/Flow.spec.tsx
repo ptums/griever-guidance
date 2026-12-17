@@ -178,9 +178,9 @@ describe('Announce the passing', () => {
   it('opens What you will need as a dialog, and closing it puts focus back on the button', async () => {
     const user = userEvent.setup();
     renderFlow(freshDraft({ templateCategory: 'announcement', step: 'announce' }));
-    const button = screen.getByRole('button', { name: "What you'll need" });
+    const button = screen.getByRole('button', { name: "We'll guide you, step by step" });
     await user.click(button);
-    expect(await screen.findByRole('dialog', { name: "What you'll need" })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: "We'll guide you, step by step" })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(button).toHaveFocus();

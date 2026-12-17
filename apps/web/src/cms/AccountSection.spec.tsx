@@ -85,9 +85,9 @@ describe('AccountSection', () => {
     expect(props.onSaveDetails).not.toHaveBeenCalled();
   });
 
-  it("has no second What you'll need list on Your account", () => {
+  it("has no second We'll guide you, step by step list on Your account", () => {
     profile();
-    expect(screen.queryByRole('heading', { name: "What you'll need" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: "We'll guide you, step by step" })).not.toBeInTheDocument();
     expect(screen.queryByText('Not today. Just so none of it surprises you.')).not.toBeInTheDocument();
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
   });

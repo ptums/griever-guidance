@@ -6,7 +6,7 @@ test.describe('first visit', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
     await expect(page.getByRole('button', { name: "Start with someone I've lost" })).toBeVisible();
-    await expect(page.getByRole('button', { name: "What you'll need" })).toBeVisible();
+    await expect(page.getByRole('button', { name: "We'll guide you, step by step" })).toBeVisible();
     await expect(page.getByRole('list')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(0);
   });
@@ -43,7 +43,7 @@ test.describe('first visit', () => {
 test.describe('What you will need', () => {
   test('starts unticked, and ticks stay after a reload (#176)', async ({ page }) => {
     await onboard(page);
-    await page.getByRole('button', { name: "What you'll need" }).first().click();
+    await page.getByRole('button', { name: "We'll guide you, step by step" }).first().click();
     const row = page.getByRole('button', { name: /Life insurance policies/ });
     await expect(page.getByRole('button', { pressed: true })).toHaveCount(0);
     await row.click();
@@ -70,7 +70,7 @@ test.describe('What you will need', () => {
       )
       .toContain('life-insurance');
     await page.reload();
-    await page.getByRole('button', { name: "What you'll need" }).first().click();
+    await page.getByRole('button', { name: "We'll guide you, step by step" }).first().click();
     await expect(page.getByRole('button', { name: /Life insurance policies/ })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: /Military discharge papers/ })).toHaveAttribute('aria-pressed', 'false');
   });

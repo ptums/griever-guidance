@@ -138,7 +138,7 @@ describe('Profile', () => {
     it('lists the items with aria-pressed and at least 44px rows', async () => {
       render(<Profile {...props} />);
       await ready();
-      expect(screen.getByRole('heading', { level: 2, name: "What you'll need" })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: "We'll guide you, step by step" })).toBeInTheDocument();
       expect(row('Any will or written wishes')).toHaveAttribute('aria-pressed', 'false');
       expect(row('Military discharge papers')).toHaveClass('min-h-[44px]');
     });
@@ -146,20 +146,20 @@ describe('Profile', () => {
     it('drops the top-bar checklist button, since the list is on the page', async () => {
       render(<Profile {...props} />);
       await ready();
-      expect(screen.queryByRole('button', { name: "What you'll need" })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).not.toBeInTheDocument();
     });
 
     it('hides the list when the session has ended', () => {
       render(<Profile {...props} showChecklist={false} />);
-      expect(screen.queryByRole('heading', { level: 2, name: "What you'll need" })).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: "What you'll need" })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 2, name: "We'll guide you, step by step" })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toBeInTheDocument();
     });
 
     it('is left out of the name prompt and the first visit', () => {
       const { rerender } = render(<Profile {...props} asksName />);
-      expect(screen.queryByRole('heading', { level: 2, name: "What you'll need" })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 2, name: "We'll guide you, step by step" })).not.toBeInTheDocument();
       rerender(<Profile {...props} firstTime onContinue={vi.fn()} />);
-      expect(screen.queryByRole('heading', { level: 2, name: "What you'll need" })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 2, name: "We'll guide you, step by step" })).not.toBeInTheDocument();
     });
 
     it('shows a tick made here in the checklist screen, and the reverse', async () => {

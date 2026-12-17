@@ -320,7 +320,7 @@ describe('landing with the editor on (#448)', () => {
       'Obituary',
       'Thank-yous',
       "Who you've lost",
-      "What you'll need",
+      "We'll guide you, step by step",
       'Your account',
     ]);
     expect(within(nav).getByRole('link', { name: PEOPLE })).toHaveAttribute('aria-current', 'page');
@@ -349,8 +349,8 @@ describe('landing with the editor on (#448)', () => {
     expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     // What you'll need is the next item after Who you've lost, and opens the most recent person's checklist.
-    await user.click(within(nav).getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(within(nav).getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
     expect(screen.getByRole('main').querySelector('[data-checklist-item]')).not.toBeNull();
   });
@@ -397,12 +397,12 @@ describe('landing with the editor on (#448)', () => {
     await h1('Overview');
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "Who you've lost" }));
     await h1(PEOPLE);
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     const opener = document.querySelector<HTMLElement>('main [data-checklist-item]');
     expect(opener).not.toBeNull();
     await user.click(opener as HTMLElement);
-    await waitFor(() => expect(document.querySelector('h1')?.textContent).not.toBe("What you'll need"));
+    await waitFor(() => expect(document.querySelector('h1')?.textContent).not.toBe("We'll guide you, step by step"));
     expect(screen.getByRole('navigation', { name: 'Sections for Margaret Hayes' })).toBeInTheDocument();
   });
 
@@ -761,8 +761,8 @@ describe('navigation (#566)', () => {
     const titleX = document.querySelector('h1')?.textContent ?? '';
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await h1('Account');
-    await user.click(screen.getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(screen.getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     const panelItems = Array.from(document.querySelectorAll<HTMLElement>('main [data-checklist-item]'));
     const itemY = panelItems.find((node) => node.getAttribute('data-checklist-item') !== itemX);
     expect(itemY).toBeDefined();
@@ -771,7 +771,7 @@ describe('navigation (#566)', () => {
     await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: /^Overview/ }));
     await h1('Overview');
     // Browser Back: Overview, the item Y, What you'll need, Your account, then item X.
-    for (const expected of [() => document.querySelector('h1')?.textContent !== 'Overview', () => document.querySelector('h1')?.textContent === "What you'll need", () => document.querySelector('h1')?.textContent === 'Account', () => document.querySelector('h1')?.textContent === titleX]) {
+    for (const expected of [() => document.querySelector('h1')?.textContent !== 'Overview', () => document.querySelector('h1')?.textContent === "We'll guide you, step by step", () => document.querySelector('h1')?.textContent === 'Account', () => document.querySelector('h1')?.textContent === titleX]) {
       act(() => {
         window.history.back();
       });
@@ -929,15 +929,15 @@ describe('Who you\'ve lost and Your account paths: review fixes (#850)', () => {
     const user = userEvent.setup();
     const first = renderApp(<App />, { path: '/people' });
     await h1("Who you've lost");
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     const needPath = window.location.pathname;
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Get a legal pronouncement of death' }));
     await h1('Get a legal pronouncement of death');
     first.unmount();
     renderApp(<App />, { path: window.location.pathname });
     await user.click(await screen.findByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(window.location.pathname).toBe(needPath);
   });
 });

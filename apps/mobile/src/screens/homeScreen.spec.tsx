@@ -48,7 +48,7 @@ describe('HomeScreen layout (#363)', () => {
 
   it('draws What you will need as the secondary outline, not the primary swirl (#1075)', () => {
     render(<HomeScreen {...props} onWhatYoullNeed={jest.fn()} />);
-    const button = screen.getByRole('button', { name: "What you'll need" });
+    const button = screen.getByRole('button', { name: "We'll guide you, step by step" });
     expect(flat(button).borderColor).toBe(HEADER_BORDER);
     expect(within(button).UNSAFE_queryAllByType(LinearSwirl)).toHaveLength(0);
   });

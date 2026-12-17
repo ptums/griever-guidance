@@ -11,6 +11,7 @@ import { NOT_SAVED_NOTE_TEXT } from '../components/SavedNote';
 import { ACCENT, ACCENT_TINT, FIELD_BORDER, MUTED } from '../components/colors';
 
 const checklistCopy = screenCopy('cmsChecklist');
+const phoneCopy = screenCopy('phoneChecklist');
 
 // Which rows are ticked stays on this phone only. Nothing is sent anywhere, and nothing nags.
 export const CHECKLIST_KEY = 'gg.checklist.v1';
@@ -147,7 +148,8 @@ export function WhatYoullNeedScreen() {
         <Button label="Back" variant="secondary" onPress={() => navigation.goBack()} />
       </View>
 
-      <ScreenHeader>What you'll need</ScreenHeader>
+      <ScreenHeader>{phoneCopy.title}</ScreenHeader>
+      <Text style={styles.lead}>{phoneCopy.subtitle}</Text>
       <Text style={styles.subtitle}>Not today. Just so none of it surprises you.</Text>
 
       <View style={styles.card}>
@@ -171,6 +173,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: 24, paddingTop: 20 },
   backRow: { alignSelf: 'flex-start', marginBottom: 24 },
+  lead: { fontSize: 13, color: MUTED, marginBottom: 8 },
   subtitle: { fontSize: 13, color: MUTED, marginBottom: 24 },
   card: {
     borderWidth: 1,

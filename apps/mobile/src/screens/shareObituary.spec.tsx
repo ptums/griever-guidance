@@ -40,7 +40,7 @@ const focusedNode = (focus: jest.SpiedFunction<typeof AccessibilityInfo.setAcces
 
 // The focused node is the host view of the What you'll need button: the same press handler as the button the user sees.
 const isChecklistButton = (node: any) => {
-  const button = screen.getByRole('button', { name: "What you'll need" });
+  const button = screen.getByRole('button', { name: "We'll guide you, step by step" });
   return node?.props?.role === 'button' && typeof node.props.onClick === 'function' && node.props.onClick === button.props.onClick;
 };
 
@@ -337,7 +337,7 @@ describe('ShareObituaryScreen What you will need (#699)', () => {
     setup(linked);
     // Closed: no Modal is mounted at all (#1073).
     expect(screen.queryByTestId('checklist-sheet')).toBeNull();
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(checklistModal().props.visible).toBe(true);
     const sheet = within(screen.getByTestId('checklist-sheet'));
     expect(sheet.getByText('Ticks under “Gather when you can” stay on this phone.')).toBeTruthy();
@@ -347,7 +347,7 @@ describe('ShareObituaryScreen What you will need (#699)', () => {
   it('saves a tick through onSetItem', () => {
     const onSetItem = jest.fn();
     setup(linked, jest.fn(), onSetItem);
-    fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+    fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     fireEvent.press(within(screen.getByTestId('checklist-sheet')).getByRole('button', { name: /^Right away/ }));
     fireEvent.press(within(screen.getByTestId('checklist-sheet')).getAllByRole('checkbox')[0]);
     expect(onSetItem).toHaveBeenCalledTimes(1);
@@ -361,7 +361,7 @@ describe('ShareObituaryScreen What you will need (#699)', () => {
     Platform.OS = 'ios';
     try {
       setup(linked);
-      fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+      fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
       focus.mockClear();
       fireEvent.press(within(screen.getByTestId('checklist-sheet')).getByRole('button', { name: 'Close' }));
       expect(focus).not.toHaveBeenCalled();
@@ -384,7 +384,7 @@ describe('ShareObituaryScreen What you will need (#699)', () => {
       act(() => {
         jest.runAllTimers();
       });
-      fireEvent.press(screen.getByRole('button', { name: "What you'll need" }));
+      fireEvent.press(screen.getByRole('button', { name: "We'll guide you, step by step" }));
       focus.mockClear();
       fireEvent.press(within(screen.getByTestId('checklist-sheet')).getByRole('button', { name: 'Close' }));
       act(() => {
@@ -1029,7 +1029,7 @@ describe('ShareObituaryScreen when the web has not marked the step Ready (#824, 
     expect(screen.queryByLabelText(BOX)).toBeNull();
     expect(screen.queryByRole('button', { name: BUTTON })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy the text' })).toBeNull();
-    expect(screen.getByRole('button', { name: "What you'll need" })).toBeTruthy();
+    expect(screen.getByRole('button', { name: "We'll guide you, step by step" })).toBeTruthy();
     // Step 2 is hidden while the nudge shows (#889).
     expect(screen.queryByText(/Step 2/)).toBeNull();
     expect(screen.queryByLabelText('Link to the obituary')).toBeNull();

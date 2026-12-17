@@ -81,7 +81,7 @@ describe('Account (mobile save guard)', () => {
   it('has Back in the top bar and no other header button', () => {
     setup();
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: "What you'll need" })).toBeNull();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).toBeNull();
   });
 });
 

@@ -15,7 +15,7 @@ const copy: ReviewCopy = {
   softer: 'Softer tone',
   toneKept: 'Your own words are kept. Undo your edit to change the tone.',
   useSuggested: 'Use the suggested wording',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   blank: 'Add a message before you send it.',
   shareBlank: 'Add a message before you share it.',
   noRecipients: 'Choose who should get this message first.',
@@ -147,11 +147,11 @@ describe('Review', () => {
     const user = userEvent.setup();
     const onWhatYoullNeed = vi.fn();
     const { unmount } = render(<Harness onWhatYoullNeed={onWhatYoullNeed} />);
-    await user.click(screen.getByRole('button', { name: "What you'll need" }));
+    await user.click(screen.getByRole('button', { name: "We'll guide you, step by step" }));
     expect(onWhatYoullNeed).toHaveBeenCalledOnce();
     unmount();
     render(<Harness />);
-    expect(screen.queryByRole('button', { name: "What you'll need" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).not.toBeInTheDocument();
   });
 
   it('shows the send label and sends', async () => {

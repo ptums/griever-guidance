@@ -38,7 +38,7 @@ vi.mock('@griever/api-client', async (importOriginal) => {
 
 import { App } from './app';
 
-const NAV = ['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", "What you'll need", 'Your account'];
+const NAV = ['Overview', 'Announcement', 'Service', 'Obituary', 'Thank-yous', "Who you've lost", "We'll guide you, step by step", 'Your account'];
 const CREATE = "Start with someone I've lost";
 const MEMBER_LINE = 'This page fills in when someone shares a person with you.';
 const MEMBER_PREVIEW_LINE = 'Your ticks are kept once someone shares a person with you.';
@@ -115,8 +115,8 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
 
   async function openNeed(user: ReturnType<typeof userEvent.setup>) {
     // With nobody saved, What you'll need is a link to /start/need.
-    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
   }
 
   it('shows the full nav and the checklist preview on What you\'ll need', async () => {
@@ -127,7 +127,7 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     expect(main.querySelector('[data-checklist-item]')).not.toBeNull();
     expect(within(main).getByText(kind === 'owner' ? PREVIEW_LINE : MEMBER_PREVIEW_LINE)).toBeInTheDocument();
     expect(within(main).queryByRole('button', { name: /Done/ })).toBeNull();
-    expect(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "What you'll need" })).toHaveAttribute('aria-current', 'page');
+    expect(within(screen.getByRole('navigation', { name: /^Sections/ })).getByRole('link', { name: "We'll guide you, step by step" })).toHaveAttribute('aria-current', 'page');
   });
 
   it('shows the full nav on Who you\'ve lost, with no checklist beside it', async () => {
@@ -175,7 +175,7 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     expect(within(main).queryByRole('button', { name: /Done|Doesn't apply/ })).toBeNull();
     expectOneEditorLayout();
     await user.click(within(main).getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expect(stored()).toHaveLength(0);
   });
 
@@ -187,7 +187,7 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     await user.click(firstItem());
     await h1(label);
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     await user.click(screen.getByRole('link', { name: 'Your account' }));
     await h1('Account');
     await openNeed(user);
@@ -195,7 +195,7 @@ describe.each(['owner', 'member'] as const)('an empty %s account (#597)', (kind)
     await user.click(firstItem());
     await h1(label);
     await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Back' }));
-    await h1("What you'll need");
+    await h1("We'll guide you, step by step");
     expectFullNav();
   });
 
@@ -282,8 +282,8 @@ describe('an empty owner account starts from a section (#597)', () => {
     const nav = () => within(screen.getByRole('navigation', { name: /^Sections/ }));
     await user.click(nav().getByRole('link', { name: "Who you've lost" }));
     await h1("Who you've lost");
-    await user.click(nav().getByRole('link', { name: "What you'll need" }));
-    await h1("What you'll need");
+    await user.click(nav().getByRole('link', { name: "We'll guide you, step by step" }));
+    await h1("We'll guide you, step by step");
     // An item, then another page: the entries behind Start are What you'll need, the item, Obituary.
     const row = screen.getByRole('main').querySelector<HTMLElement>('[data-checklist-item]');
     await user.click(row as HTMLElement);

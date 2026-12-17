@@ -58,7 +58,7 @@ The code is in `libs/data-aws`. The scripts are in `infra/aws-local`.
   A later ticket can change it before any real data exists.
 - `gg-data` has time to live (TTL) on one attribute, named `ttl` (epoch seconds). The table script turns it on, and checks first, so a second run changes nothing.
 - The table script waits until each table is ACTIVE. If a table with the same name has other keys or indexes, it stops with an error. Run `pnpm aws:down` and start again.
-- `seed` loads the "What you'll need" items, three samples and one example into `gg-content`.
+- `seed` loads the "We'll guide you, step by step" items, three samples and one example into `gg-content`.
 - The checklist is a copy of the list in the web `WhatYoullNeed.tsx` (id, label, reason, and the SSN tip). A unit test compares them in full. It also compares label, reason and tip with the mobile screen, which has its own ids. `data-aws` depends on both apps in Nx, so `check:affected` runs this test when a screen changes.
 - The sample and example texts come from the templates in `libs/shared`.
 

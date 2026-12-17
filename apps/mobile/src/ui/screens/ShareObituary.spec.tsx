@@ -9,7 +9,7 @@ const copy: ShareObituaryCopy = {
   heading: 'Has the obituary been published?',
   intro: "Once it's up, this is how most people will learn about the service.",
   back: 'Back',
-  checklist: "What you'll need",
+  checklist: "We'll guide you, step by step",
   linkLabel: 'Link to the obituary',
   linkPlaceholder: 'Paste the link from the paper or funeral home',
   publisherLabel: 'Where it was published',
@@ -76,7 +76,7 @@ describe('ShareObituary button tiers (#1065)', () => {
   it('draws Back and What you will need as secondary (#1075)', () => {
     setup();
     expect(tierOfButton('Back')).toBe('secondary');
-    expect(tierOfButton("What you'll need")).toBe('secondary');
+    expect(tierOfButton("We'll guide you, step by step")).toBe('secondary');
   });
 });
 

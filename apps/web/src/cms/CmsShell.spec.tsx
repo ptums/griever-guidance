@@ -85,7 +85,7 @@ describe('CmsShell', () => {
     ['overview', 'Overview'],
     ['person', 'The person'],
     ['service', 'Service'],
-    ['need', "What you'll need"],
+    ['need', "We'll guide you, step by step"],
     ['account', 'Your account'],
   ])('renders one h1 matching the section %s', (section, title) => {
     setup(section);

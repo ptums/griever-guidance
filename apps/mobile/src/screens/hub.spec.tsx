@@ -82,7 +82,7 @@ const modalById = (testID: string) => {
 const switcherModal = () => modalById('switcher-sheet');
 const checklistModal = () => modalById('checklist-sheet');
 const paywallModal = () => modalById('paywall-sheet');
-const checklistButton = () => screen.getByRole('button', { name: "What you'll need" });
+const checklistButton = () => screen.getByRole('button', { name: "We'll guide you, step by step" });
 
 // The handle the fake findNodeHandle gave the node that was focused last.
 const handleOf = (predicate: (node: any) => boolean) => {
@@ -220,8 +220,8 @@ describe('HubScreen', () => {
   it('puts the button on the title row beside the person name, above the heading, and lets the row wrap', () => {
     setup();
     const tree = JSON.stringify(screen.toJSON());
-    expect(tree.indexOf('Anna')).toBeLessThan(tree.indexOf("What you'll need"));
-    expect(tree.indexOf("What you'll need")).toBeLessThan(tree.indexOf('Ready to send'));
+    expect(tree.indexOf('Anna')).toBeLessThan(tree.indexOf("We'll guide you, step by step"));
+    expect(tree.indexOf("We'll guide you, step by step")).toBeLessThan(tree.indexOf('Ready to send'));
     const slot = screen.getByTestId('hub-checklist-slot');
     const bar = screen.getByTestId('hub-top-bar');
     expect(within(bar).getByTestId('hub-checklist-slot')).toBeTruthy();
@@ -241,7 +241,7 @@ describe('HubScreen', () => {
     expect(screen.queryByTestId('checklist-sheet')).toBeNull();
     fireEvent.press(checklistButton());
     expect(checklistModal().props.visible).toBe(true);
-    expect(within(screen.getByTestId('checklist-sheet')).getByRole('heading', { name: "What you'll need" })).toBeTruthy();
+    expect(within(screen.getByTestId('checklist-sheet')).getByRole('heading', { name: "We'll guide you, step by step" })).toBeTruthy();
     expect(within(screen.getByTestId('checklist-sheet')).getByText('Ticks under “Gather when you can” stay on this phone.')).toBeTruthy();
   });
 

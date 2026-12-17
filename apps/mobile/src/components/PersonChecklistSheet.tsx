@@ -115,6 +115,7 @@ export function PersonChecklistSheet({
         />
       ) : (
         <>
+          <Text style={styles.note}>{copy.subtitle}</Text>
           <Text style={styles.note}>{copy.staysOnPhone}</Text>
           {groups.map((group) => (
             <Pressable

@@ -73,7 +73,7 @@ describe('AppHeader without a checklist toggle (#1132)', () => {
   it('draws the wordmark only: no button of any kind', () => {
     renderApp(<AppHeader />);
     expect(within(screen.getByRole('banner')).queryByRole('button')).toBeNull();
-    expect(screen.queryByText("What you'll need")).toBeNull();
+    expect(screen.queryByText("We'll guide you, step by step")).toBeNull();
   });
 });
 

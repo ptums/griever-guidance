@@ -51,7 +51,7 @@ export function TopBar({ onBack, hideChecklist = false }: { onBack?: () => void;
           className="gg-btn gg-btn-secondary ml-auto"
         >
           <ListChecks size={16} weight="duotone" aria-hidden="true" />
-          What you'll need
+          We'll guide you, step by step
         </button>
       )}
       {sheetOpen && <WhatYoullNeedSheet onClose={() => setSheetOpen(false)} returnFocusRef={checklistButton} />}

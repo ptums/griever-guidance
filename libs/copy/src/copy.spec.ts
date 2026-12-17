@@ -129,9 +129,9 @@ describe('findHardCodedCopy', () => {
   });
 
   it('treats straight, curly and HTML-escaped apostrophes the same', () => {
-    expect(found("<h2>What you\u2019ll need</h2>")).toEqual(["What you'll need"]);
-    expect(found('<h2>What you&apos;ll need</h2>')).toEqual(["What you'll need"]);
-    expect(found('<h2>What you&#39;ll need</h2>')).toEqual(["What you'll need"]);
+    expect(found("<h2>We\u2019ll guide you, step by step</h2>")).toEqual(["We'll guide you, step by step"]);
+    expect(found('<h2>We&apos;ll guide you, step by step</h2>')).toEqual(["We'll guide you, step by step"]);
+    expect(found('<h2>We&#39;ll guide you, step by step</h2>')).toEqual(["We'll guide you, step by step"]);
   });
 
   it('ignores copy read from the JSON and unrelated code', () => {

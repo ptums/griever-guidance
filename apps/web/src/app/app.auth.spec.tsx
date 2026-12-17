@@ -135,7 +135,7 @@ describe('flag on', () => {
     renderApp(<App />);
     await screen.findByRole('button', { name: 'Your account' });
     // With accounts on, the list lives on Your account, so Home has no link to it.
-    expect(screen.queryByRole('button', { name: "What you'll need" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step" })).not.toBeInTheDocument();
     await act(async () => {});
     expect(screen.queryByRole('button', { name: 'Sign in with the test provider' })).not.toBeInTheDocument();
     expect(document.activeElement).toBe(document.body);

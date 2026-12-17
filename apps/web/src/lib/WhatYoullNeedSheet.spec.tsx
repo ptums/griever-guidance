@@ -2,12 +2,14 @@
 import { useState } from 'react';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { screenCopy } from '@griever/copy';
 import { accountStore } from '@griever/data-local';
 import type { Session } from '@griever/hooks';
 import { SessionSetup } from '../screens/SessionSetup';
 import { Profile } from '../screens/Profile';
 import { TopBar } from './ui';
 
+const copy = screenCopy('cmsChecklist');
 const empty = { personName: '', senderName: '' } as Session;
 
 function Harness() {
@@ -25,7 +27,7 @@ function Harness() {
   );
 }
 
-const trigger = () => screen.getByRole('button', { name: "What you'll need" });
+const trigger = () => screen.getByRole('button', { name: "We'll guide you, step by step" });
 
 describe('What you will need sheet (#193)', () => {
   // Runs even when a test fails, so saved ticks never leak into the next test.
@@ -39,7 +41,7 @@ describe('What you will need sheet (#193)', () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(trigger());
-    const dialog = screen.getByRole('dialog', { name: "What you'll need" });
+    const dialog = screen.getByRole('dialog', { name: "We'll guide you, step by step" });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('heading', { name: 'Who are we writing about?' })).toBeInTheDocument();
   });
@@ -109,11 +111,22 @@ describe('What you will need sheet (#193)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('shows the subtitle right under the heading, before the intro line (#1154)', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(trigger());
+    const heading = screen.getByRole('heading', { name: "We'll guide you, step by step", level: 2 });
+    const subtitle = screen.getByText(copy.subtitle);
+    const intro = screen.getByText('Not today. Just so none of it surprises you.');
+    expect(heading.compareDocumentPosition(subtitle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(subtitle.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('moves focus to the sheet heading and shows a ring that stays on screen', async () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(trigger());
-    const heading = screen.getByRole('heading', { name: "What you'll need", level: 2 });
+    const heading = screen.getByRole('heading', { name: "We'll guide you, step by step", level: 2 });
     expect(heading).toHaveFocus();
     expect(heading.style.boxShadow).toContain('inset');
   });
@@ -152,7 +165,7 @@ describe('What you will need sheet (#193)', () => {
     render(<TopBar onBack={vi.fn()} />);
     await user.click(trigger());
     expect(trigger()).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(screen.getByRole('dialog', { name: "What you'll need" })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: "We'll guide you, step by step" })).toBeInTheDocument();
   });
 
   it('keeps the death certificate card and the no-reminder line from the old page', async () => {
@@ -185,7 +198,7 @@ describe('What you will need sheet (#193)', () => {
     await user.click(trigger());
     // The screen changes behind the sheet, so the opening button unmounts.
     act(() => swap());
-    expect(screen.queryByRole('button', { name: "What you'll need", hidden: true })).toBeNull();
+    expect(screen.queryByRole('button', { name: "We'll guide you, step by step", hidden: true })).toBeNull();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Next screen' })).toHaveFocus();
