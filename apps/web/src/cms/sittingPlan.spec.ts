@@ -1,10 +1,13 @@
 import type { Session } from '@griever/hooks';
 import { buildJourney } from './journeySteps';
+import type { Sitting } from './sittingPlan';
 import { PAGES_PER_SITTING, PAGES_WHEN_FEW_TICKS, TICKS_PER_SITTING, buildSitting, localDay, readHandled, readPlan, writeHandled, writePlan } from './sittingPlan';
 
 const steps = buildJourney();
 const asPerson = (fields: object) => fields as Session;
 const fresh = asPerson({ id: 'p1', personName: '', checklist: {} });
+/** The pages that ask for something: the sitting's pages without the starter screens. */
+const asks = (sitting: Sitting) => sitting.pages.filter((page) => page.kind === 'section');
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -13,28 +16,27 @@ beforeEach(() => {
 describe('buildSitting', () => {
   it('starts a fresh person with the first pages and the first quick ticks, in journey order', () => {
     const sitting = buildSitting(steps, fresh, []);
-    expect(sitting.pages).toHaveLength(PAGES_PER_SITTING);
-    expect(sitting.pages[0]).toMatchObject({ kind: 'section', section: 'person' });
-    expect(sitting.pages[1]).toMatchObject({ kind: 'section', section: 'announcement' });
+    expect(asks(sitting)).toHaveLength(PAGES_PER_SITTING);
+    // Each part not seen before opens with its starter screen, also when the part begins mid-visit.
+    expect(sitting.pages.map((page) => page.key)).toEqual(['intro:start', 'person', 'intro:telling', 'announcement']);
     expect(sitting.ticks).toHaveLength(TICKS_PER_SITTING);
     // The first ticks are the urgent right-away items no section covers.
     expect(sitting.ticks[0]).toBe('pronouncement');
-    // A part not seen before opens with its starter screen.
-    expect(sitting.intro).toMatchObject({ kind: 'intro', partKey: 'start' });
   });
 
   it('shows a part\'s starter screen once: pressed Next on, it never comes back', () => {
     const again = buildSitting(steps, fresh, ['intro:start']);
-    expect(again.intro).toBeNull();
-    expect(again.pages[0]).toMatchObject({ kind: 'section', section: 'person' });
+    expect(again.pages.map((page) => page.key)).toEqual(['person', 'intro:telling', 'announcement']);
   });
 
   it('never offers a page taken care of, a ready section, or a ticked item again', () => {
     const personPage = steps.find((s) => s.kind === 'section' && s.section === 'person');
     const handledFirst = buildSitting(steps, fresh, [personPage?.key ?? '']);
-    expect(handledFirst.pages[0]).toMatchObject({ section: 'announcement' });
+    expect(asks(handledFirst)[0]).toMatchObject({ section: 'announcement' });
+    // No page of Getting started is left, so its starter screen has nothing to open.
+    expect(handledFirst.pages.map((page) => page.key)).not.toContain('intro:start');
     const ready = buildSitting(steps, asPerson({ id: 'p1', personName: 'Ann', checklist: {} }), []);
-    expect(ready.pages[0]).toMatchObject({ section: 'announcement' });
+    expect(asks(ready)[0]).toMatchObject({ section: 'announcement' });
     const ticked = buildSitting(steps, asPerson({ id: 'p1', personName: '', checklist: { pronouncement: 'done' } }), []);
     expect(ticked.ticks[0]).not.toBe('pronouncement');
   });
@@ -42,7 +44,7 @@ describe('buildSitting', () => {
   it('leans on pages when few ticks are left, and runs out to empty when everything is done', () => {
     const allTicked = Object.fromEntries(steps.flatMap((s) => (s.kind === 'check' ? s.items.map((id) => [id, 'done'] as const) : [])));
     const noTicks = buildSitting(steps, asPerson({ id: 'p1', personName: '', checklist: allTicked }), []);
-    expect(noTicks.pages).toHaveLength(PAGES_WHEN_FEW_TICKS);
+    expect(asks(noTicks)).toHaveLength(PAGES_WHEN_FEW_TICKS);
     expect(noTicks.ticks).toHaveLength(0);
     const everyPage = steps.flatMap((s) => (s.kind === 'section' ? [s.key] : []));
     const done = buildSitting(steps, asPerson({ id: 'p1', personName: '', checklist: allTicked }), everyPage);
@@ -72,7 +74,7 @@ describe('plan storage', () => {
     expect(saved?.index).toBe(1);
     expect(saved?.sitting.pages.map((p) => p.key)).toEqual(sitting.pages.map((p) => p.key));
     expect(readPlan('p1', steps, '2026-12-17')).toBeNull();
-    window.localStorage.setItem('gg.sittingPlan.v1.p2', JSON.stringify({ day: '2026-12-16', pageKeys: ['gone'], ticks: [], index: 0 }));
+    window.localStorage.setItem('gg.sittingPlan.v2.p2', JSON.stringify({ day: '2026-12-16', pageKeys: ['gone'], ticks: [], index: 0 }));
     expect(readPlan('p2', steps, '2026-12-16')).toBeNull();
   });
 });

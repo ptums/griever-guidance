@@ -13,7 +13,8 @@ const tickCount = (n: number) => (n === 1 ? copy.tickCountOne : fill(copy.tickCo
 
 /** The plan in words: what today asks for, and nothing about the length of the whole journey. */
 function planText(sitting: Sitting): string {
-  const pages = sitting.pages.length;
+  // Starter screens are for reading, so the plan counts only the pages that ask for something.
+  const pages = sitting.pages.filter((page) => page.kind === 'section').length;
   const ticks = sitting.ticks.length;
   if (pages > 0 && ticks > 0) {
     return fill(copy.todayPlanBoth, { pages: pageCount(pages), ticks: tickCount(ticks) });
@@ -24,9 +25,9 @@ function planText(sitting: Sitting): string {
   return fill(copy.todayPlanTicks, { ticks: tickCount(ticks) });
 }
 
-/** How many units today holds: a part's starter screen when one is due, each page, plus one tick page when there are ticks. */
+/** How many units today holds: each page (starter screens included), plus one tick page when there are ticks. */
 function unitCount(sitting: Sitting): number {
-  return (sitting.intro === null ? 0 : 1) + sitting.pages.length + (sitting.ticks.length > 0 ? 1 : 0);
+  return sitting.pages.length + (sitting.ticks.length > 0 ? 1 : 0);
 }
 
 interface Props extends JourneyHandlers {
@@ -55,10 +56,8 @@ export function SittingView(props: Props) {
 
   const units = unitCount(sitting);
   const resting = index >= units;
-  // The starter screen comes first; the page indexes shift past it.
-  const offset = sitting.intro === null ? 0 : 1;
-  const onIntro = !resting && sitting.intro !== null && index === 0;
-  const onTicks = !resting && index >= offset + sitting.pages.length;
+  const onTicks = !resting && index >= sitting.pages.length;
+  const page = resting || onTicks ? undefined : sitting.pages[index];
   // Caught up: the day opened, or Keep going arrived, with nothing left at all.
   const caughtUp = units === 0;
 
@@ -80,18 +79,10 @@ export function SittingView(props: Props) {
     setState({ sitting, index: next });
   }
 
-  /** Next on a page: taken care of, not offered again. Skip leaves it for another day. */
+  /** Next on a page: taken care of (a starter screen: read), not offered again. Skip leaves it for another day. */
   function nextFromPage(taken: boolean) {
-    if (taken) {
-      writeHandled(person.id, sitting.pages[index - offset].key);
-    }
-    go(index + 1);
-  }
-
-  /** Next on a starter screen: read once, never shown again. */
-  function nextFromIntro() {
-    if (sitting.intro !== null) {
-      writeHandled(person.id, sitting.intro.key);
+    if (taken && page !== undefined) {
+      writeHandled(person.id, page.key);
     }
     go(index + 1);
   }
@@ -119,9 +110,7 @@ export function SittingView(props: Props) {
       </h2>
       <p className="m-0">{copy.restBody}</p>
     </section>
-  ) : onIntro && sitting.intro !== null ? (
-    <StepBody {...props} step={sitting.intro} />
-  ) : onTicks ? (
+  ) : page === undefined ? (
     <section className="flex flex-col gap-4">
       <h2 data-journey-heading="" tabIndex={-1} className="m-0">
         {copy.ticksTitle}
@@ -130,27 +119,27 @@ export function SittingView(props: Props) {
       <CheckOffList items={sitting.ticks} checklist={person.checklist} onChange={onChecklistChange} />
     </section>
   ) : (
-    <StepBody {...props} step={sitting.pages[index - offset]} />
+    <StepBody {...props} step={page} />
   );
 
   return (
     <div ref={container} className="flex flex-col gap-6">
       <AtTopSlot>
-        <div className="flex flex-col gap-2 gg-print-hide">
-          <div className="flex flex-wrap items-center justify-between gap-x-3">
-            {/* Once the day is over, the plan line would contradict the rest screen, so the quiet label takes its place. */}
-            <p className="gg-hint m-0">{caughtUp || resting ? copy.todayLabel : planText(sitting)}</p>
-            <button type="button" className="gg-btn-tertiary min-h-[44px]" onClick={onAllSteps}>
-              {copy.allSteps}
-            </button>
-          </div>
-          {!caughtUp && !resting ? <p className="gg-hint m-0">{fill(copy.todayOf, { n: index + 1, total: units })}</p> : null}
+        {/* One line, so the page itself starts high on a phone: the plan as the visit opens, the place in it after
+            that, and the quiet label once the day is over (the plan would contradict the rest screen). */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gg-print-hide">
+          <p className="gg-hint m-0">
+            {caughtUp || resting ? copy.todayLabel : first ? planText(sitting) : fill(copy.todayOf, { n: index + 1, total: units })}
+          </p>
+          <button type="button" className="gg-btn-tertiary min-h-[44px]" onClick={onAllSteps}>
+            {copy.allSteps}
+          </button>
         </div>
       </AtTopSlot>
       <div className="jr-card flex flex-col gap-6">
         {/* The card keeps its height so nothing jumps; on the quiet screens the message sits in its middle, not lost at the top. */}
         <div
-          key={caughtUp ? 'caught-up' : resting ? 'rest' : onIntro ? 'intro' : onTicks ? 'ticks' : sitting.pages[index - offset].key}
+          key={caughtUp ? 'caught-up' : resting ? 'rest' : page === undefined ? 'ticks' : page.key}
           className={`gg-enter min-h-[min(50vh,30rem)]${caughtUp || resting ? ' flex flex-col justify-center' : ''}`}
         >
           {body}
@@ -166,13 +155,9 @@ export function SittingView(props: Props) {
               <button type="button" className="gg-btn-tertiary ml-auto min-h-[44px]" onClick={keepGoing}>
                 {copy.keepGoing}
               </button>
-            ) : onIntro ? (
-              // A starter screen asks for nothing, so there is nothing to skip: only Next.
-              <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={nextFromIntro}>
-                {copy.next}
-              </button>
-            ) : onTicks ? (
-              <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
+            ) : page?.kind !== 'section' ? (
+              // Ticks and starter screens ask for nothing that could be skipped: only Next.
+              <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={() => nextFromPage(true)}>
                 {copy.next}
               </button>
             ) : (

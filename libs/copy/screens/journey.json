@@ -5,7 +5,6 @@
   "titleNamed": "Planning for {name}",
   "titleUnnamed": "Planning",
   "progressLabel": "Your progress",
-  "stepOf": "Step {n} of {total}: {name}",
   "partStep": "{part}: {step}",
   "back": "Back",
   "next": "Next",
@@ -45,7 +44,7 @@
   "pageCountMany": "{n} pages",
   "tickCountOne": "1 thing",
   "tickCountMany": "{n} things",
-  "todayOf": "{n} of {total} today",
+  "todayOf": "Step {n} of {total} today",
   "ticksTitle": "Check off",
   "ticksIntro": "Tick anything that is already taken care of. The rest can wait for another day.",
   "restTitle": "That's enough for today",
@@ -77,9 +76,9 @@
     "service": {
       "body": "This part plans the service. You fill in dates, times, and places. Fill in only the parts you plan to have. You can change it all later.",
       "items": [
+        "Choose burial or cremation.",
         "Set the visitation time and place.",
         "Set the service time and place.",
-        "Fill in the burial or cremation plans.",
         "Tick off tasks like flowers and music."
       ]
     },
@@ -88,7 +87,7 @@
       "items": [
         "Share facts about their life.",
         "List the family they leave behind.",
-        "Add the service details.",
+        "Name the funeral home.",
         "Read the draft and make it yours."
       ]
     },

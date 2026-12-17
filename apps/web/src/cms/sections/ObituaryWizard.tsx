@@ -3,6 +3,7 @@ import { screenCopy } from '@griever/copy';
 import { PRECEDED_RELATIONS, SURVIVOR_RELATIONS } from '@griever/shared';
 import {
   ObituaryLifeFields,
+  lifeParts,
   useNameEdited,
   type ObituaryLifeGroup,
   type ObituaryLifePatch,
@@ -39,6 +40,20 @@ export const OBITUARY_STEPS: { key: StepKey; name: string }[] = [
   { key: 'review', name: copy.stepReview },
 ];
 
+type JourneyKey = StepKey | `life:${string}`;
+
+/**
+ * The journey's pages. Their life is one page per part: fifteen fields on one page is more than one
+ * tired sitting holds. Service and visitation is left out: the journey's Service part already asked
+ * for those same values, and asking twice makes a person wonder which answer counts.
+ */
+export const OBITUARY_JOURNEY_STEPS = OBITUARY_STEPS.flatMap((step): { key: JourneyKey; name: string }[] => {
+  if (step.key === 'life') {
+    return lifeParts.map((part) => ({ key: `life:${part.key}`, name: part.heading }));
+  }
+  return step.key === 'events' ? [] : [step];
+});
+
 interface Props {
   /** The step is kept on this device for this person. */
   personId: string;
@@ -59,7 +74,7 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
   // The name boxes are kept here: the name step unmounts on every step change, and a cleared box must stay cleared.
   const nameEdit = useNameEdited(values.personName?.trim() ?? '');
 
-  function body(key: StepKey) {
+  function body(key: JourneyKey) {
     if (key === 'survivedBy') {
       return (
         <ObituaryPeople
@@ -85,9 +100,11 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
     if (key === 'review') {
       return review;
     }
+    const lifePart = key.startsWith('life:') ? key.slice(5) : undefined;
     return (
       <ObituaryLifeFields
-        only={key}
+        only={lifePart ? 'life' : (key as ObituaryLifeGroup)}
+        lifePart={lifePart}
         values={values}
         nameEdit={nameEdit}
         onChange={onChange}
@@ -97,7 +114,8 @@ export function ObituaryWizard({ personId, values, onChange, onServiceChange, on
     );
   }
 
-  const steps: WizardStep[] = OBITUARY_STEPS.map((step) => ({ ...step, body: () => body(step.key) }));
+  const list = journeyStep === undefined ? OBITUARY_STEPS : OBITUARY_JOURNEY_STEPS;
+  const steps: WizardStep[] = list.map((step) => ({ ...step, body: () => body(step.key) }));
 
   return (
     <SectionWizard

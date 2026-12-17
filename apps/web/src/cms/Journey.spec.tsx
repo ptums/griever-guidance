@@ -109,10 +109,16 @@ describe('Journey', () => {
     expect(screen.getByText('Everything is saved as you type. You can stop at any time, and this page keeps your place.')).toBeInTheDocument();
   });
 
-  it('offers Skip for now, which moves on like Next, and drops it on the last step', async () => {
+  it('offers Skip for now only on a page that asks for writing, where it moves on like Next', async () => {
     setup();
+    // A starter screen asks for nothing: a second button that does the same as Next is one choice too many.
+    expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
+    await userEvent.click(next());
     await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
-    expect(bar()).toHaveAttribute('aria-valuenow', '2');
+    expect(bar()).toHaveAttribute('aria-valuenow', '3');
+    // A check-off page: ticks are optional by nature, so again only Next.
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Check off');
+    expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
   });
 
   it('moves focus to the step heading after a step change, not on load', async () => {

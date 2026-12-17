@@ -24,13 +24,16 @@ html[data-look='journal'] {
   --color-v2-page: var(--j-paper);
   --color-v2-field-fill: transparent;
   --text-hint: var(--j-label);
+  /* Reading sizes: the reader is tired and often older. Body 16px, a field's label (the question) 15px, hints 14px. */
+  --v2-body-size: 16px;
 }
+html[data-look='journal'] .gg-hint { font-size: 14px; }
 html[data-look='journal'] body::before { display: none; }
 html[data-look='journal'] :focus-visible { outline-color: var(--j-focus); }
 
 /* Fields: one thin, even outline (the rule colour, 3.1:1 or more, so the field stays findable: WCAG 1.4.11). Ink on hover and focus. */
 html[data-look='journal'] .gg-field > label,
-html[data-look='journal'] .gg-field > .gg-label { font-size: 13px; margin-bottom: 2px; color: var(--j-label); }
+html[data-look='journal'] .gg-field > .gg-label { font-size: 15px; margin-bottom: 2px; color: var(--j-label); }
 html[data-look='journal'] .gg-input,
 html[data-look='journal'] [data-gg-field] {
   background: transparent;
@@ -284,6 +287,8 @@ html[data-look='journal'] .jr-steplist-state[data-state='done'] { color: var(--j
 /* Back / Skip / Next. On a phone the bar sticks to the bottom of the screen and Next takes the rest of the row. */
 html[data-look='journal'] .jr-navbar { flex-wrap: nowrap; }
 @media (max-width: 47.99rem) {
+  /* On a phone the title gives room to the page: one size down, closer to the card. */
+  html[data-look='journal'] main > h1 { font-size: 1.5rem !important; margin: 0.5rem 0 0.25rem; }
   html[data-look='journal'] .jr-navbar {
     position: sticky;
     bottom: 0;

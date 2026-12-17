@@ -1,6 +1,6 @@
 import { CHECKLIST_PHASES, SECTION_ORDER } from '@griever/shared';
 import type { Session } from '@griever/hooks';
-import { buildJourney, itemsForSection, journeyParts, journeyProgress, partOf, partProgress, stepDone } from './journeySteps';
+import { buildJourney, itemsForSection, journeyParts, partOf, partProgress, stepDone } from './journeySteps';
 
 describe('buildJourney', () => {
   const steps = buildJourney();
@@ -54,6 +54,18 @@ describe('buildJourney', () => {
     expect(rightAway).toBeLessThan(service);
   });
 
+  it('gives Their life one page per part, and never asks for the service details a second time', () => {
+    const obituary = steps.flatMap((s) => (s.kind === 'section' && s.section === 'obituary' ? [s.wizardKey] : []));
+    expect(obituary).toEqual(['name', 'life:personal', 'life:education', 'life:career', 'life:interests', 'family', 'survivedBy', 'precededBy', 'service', 'review']);
+  });
+
+  it('opens the service part with the first-days choices (burial or cremation), before its pages', () => {
+    const choices = steps.findIndex((s) => s.key === 'check:first-days');
+    expect(partOf(steps[choices])).toBe('service');
+    expect(steps[choices - 1]).toMatchObject({ kind: 'intro', partKey: 'service' });
+    expect(steps[choices + 1]).toMatchObject({ kind: 'section', section: 'service' });
+  });
+
   it('a starter screen is never marked done or started', () => {
     expect(stepDone(steps[0], { personName: 'Ann', checklist: {} } as Session)).toBe('none');
   });
@@ -97,18 +109,6 @@ describe('stepDone', () => {
     expect(stepDone(announcement, asPerson({ personName: 'Ann' }))).toBe('none');
     expect(stepDone(announcement, asPerson({ personName: 'Ann', sectionStatus: { announcement: 'in_progress' } }))).toBe('started');
     expect(stepDone(announcement, asPerson({ personName: 'Ann', sectionStatus: { announcement: 'ready' } }))).toBe('done');
-  });
-});
-
-describe('journeyProgress', () => {
-  const steps = buildJourney();
-
-  it('counts from 1 and reaches 100 percent on the last step', () => {
-    const first = journeyProgress(steps, 0);
-    expect(first.n).toBe(1);
-    expect(first.total).toBe(steps.length);
-    expect(first.text).toBe(`Step 1 of ${steps.length}: Getting started`);
-    expect(journeyProgress(steps, steps.length - 1).percent).toBe(100);
   });
 });
 

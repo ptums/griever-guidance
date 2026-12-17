@@ -10,7 +10,6 @@
     "titleNamed",
     "titleUnnamed",
     "progressLabel",
-    "stepOf",
     "partStep",
     "back",
     "next",
@@ -79,9 +78,6 @@
       "$ref": "#/$defs/text"
     },
     "progressLabel": {
-      "$ref": "#/$defs/text"
-    },
-    "stepOf": {
       "$ref": "#/$defs/text"
     },
     "partStep": {

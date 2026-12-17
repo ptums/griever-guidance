@@ -4,7 +4,7 @@ import type { ChecklistFields, ChecklistItemId, ChecklistPhaseKey, SectionKey } 
 import { sectionStatuses } from '@griever/hooks';
 import type { Session } from '@griever/hooks';
 import { navTitle } from './SideNav';
-import { OBITUARY_STEPS } from './sections/ObituaryWizard';
+import { OBITUARY_JOURNEY_STEPS } from './sections/ObituaryWizard';
 import { SERVICE_STEPS } from './sections/ServiceSection';
 
 const copy = screenCopy('journey');
@@ -45,7 +45,7 @@ export type JourneyStep =
 
 const WIZARD_STEPS: Partial<Record<SectionKey, readonly { key: string; name: string }[]>> = {
   service: SERVICE_STEPS,
-  obituary: OBITUARY_STEPS,
+  obituary: OBITUARY_JOURNEY_STEPS,
 };
 
 /** The earliest phase holding one of the section's items. A section with none (The person) comes first. */
@@ -120,14 +120,6 @@ export function buildJourney(): JourneyStep[] {
   return out;
 }
 
-/** The values the progress bar and its text use. n is 1-based. */
-export function journeyProgress(steps: readonly JourneyStep[], index: number) {
-  const n = index + 1;
-  const total = steps.length;
-  const text = fill(copy.stepOf, { n, total, name: steps[index]?.name ?? '' });
-  return { n, total, text, percent: total === 0 ? 0 : (n / total) * 100 };
-}
-
 /** The five parts the journey is grouped into, so a tired person sees "Part 1 of 5", not "Step 1 of 22". */
 export const JOURNEY_PARTS = ['start', 'telling', 'service', 'obituary', 'after'] as const;
 export type JourneyPartKey = (typeof JOURNEY_PARTS)[number];
@@ -150,7 +142,8 @@ const SECTION_PART: Partial<Record<SectionKey, JourneyPartKey>> = {
 
 const PHASE_PART: Partial<Record<ChecklistPhaseKey, JourneyPartKey>> = {
   'right-away': 'start',
-  'first-days': 'telling',
+  // Burial or cremation, a casket or urn, pallbearers: the choices the service pages build on.
+  'first-days': 'service',
   'planning-service': 'service',
   obituary: 'obituary',
 };

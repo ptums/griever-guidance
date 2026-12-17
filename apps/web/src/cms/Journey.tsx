@@ -360,11 +360,14 @@ export function Journey({ onToday, startWithList, ...props }: Props & { onToday?
             </button>
           ) : (
             <>
-              {/* Everything saves as it is typed, so skipping loses nothing. Saying so out loud takes the pressure off. */}
-              <button type="button" className="gg-btn-tertiary jr-skip ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
-                {copy.skip}
-              </button>
-              <button type="button" className="gg-btn gg-btn-primary jr-next min-h-[44px]" onClick={() => go(index + 1)}>
+              {/* Everything saves as it is typed, so skipping loses nothing. Saying so out loud takes the pressure off.
+                  Only pages that ask for writing have it: on the rest, a second button that does the same is one choice too many. */}
+              {step.kind === 'section' ? (
+                <button type="button" className="gg-btn-tertiary jr-skip ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
+                  {copy.skip}
+                </button>
+              ) : null}
+              <button type="button" className={`gg-btn gg-btn-primary jr-next min-h-[44px]${step.kind === 'section' ? '' : ' ml-auto'}`} onClick={() => go(index + 1)}>
                 {copy.next}
               </button>
             </>
