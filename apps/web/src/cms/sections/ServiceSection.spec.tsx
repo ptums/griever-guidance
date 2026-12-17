@@ -215,14 +215,12 @@ describe('ServiceSection', () => {
     expect(group.querySelector('legend')?.nextElementSibling).toBe(box.closest('label'));
   });
 
-  it('type of service comes after the place in the funeral group', async () => {
+  it('keeps the name of the place and the street address together, before the type of service, in the funeral group', async () => {
     setup();
     await goTo('Funeral or memorial service');
     const group = screen.getByRole('group', { name: 'Funeral or memorial service' });
     const order = Array.from(group.querySelectorAll('label')).map((l) => l.textContent);
-    expect(order.indexOf('Name of the place')).toBeGreaterThan(-1);
-    expect(order.indexOf('Type of service (optional)')).toBeGreaterThan(order.indexOf('Name of the place'));
-    expect(order.indexOf('Date')).toBeLessThan(order.indexOf('Name of the place'));
+    expect(order).toEqual(['Date', 'Time (HH:MM AM/PM)', 'Name of the place', 'Street address', 'Type of service (optional)', 'Who will lead it (officiant)']);
   });
 
   it('the step legends are for screen readers only, since the step heading says the same', async () => {

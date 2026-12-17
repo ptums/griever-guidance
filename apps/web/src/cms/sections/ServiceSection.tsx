@@ -161,14 +161,7 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
       placeSuggestion={sameAs(values.visitationPlace, copy.sameAsVisitation, (servicePlace) => onChange({ servicePlace }))}
       extra={(legendId) => (
         <>
-          <GroupText
-            id={`${id}-type`}
-            legendId={legendId}
-            label={copy.typeLabel}
-            placeholder={copy.typePlaceholder}
-            value={values.serviceType}
-            onChange={(serviceType) => onChange({ serviceType })}
-          />
+          {/* The street address sits right under the name of the place: the two say where. */}
           <GroupText
             id={`${id}-address`}
             legendId={legendId}
@@ -176,6 +169,14 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
             autoComplete="street-address"
             value={values.serviceAddress}
             onChange={(serviceAddress) => onChange({ serviceAddress })}
+          />
+          <GroupText
+            id={`${id}-type`}
+            legendId={legendId}
+            label={copy.typeLabel}
+            placeholder={copy.typePlaceholder}
+            value={values.serviceType}
+            onChange={(serviceType) => onChange({ serviceType })}
           />
           <GroupText
             id={`${id}-officiant`}
