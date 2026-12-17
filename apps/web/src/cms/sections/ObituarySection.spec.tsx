@@ -104,14 +104,13 @@ describe('ObituarySection', () => {
     expect(patches).toEqual([]);
   });
 
-  it('starts the text from the template, with brackets for what is missing, and follows new details until edited', async () => {
+  it('starts the text from the details that are given, asks for nothing, and follows new details until edited', async () => {
     setup(person);
-    expect(text().value).toContain('Ann Lee, 86, of [CITY], [STATE], passed away on June 1, 2026.');
-    expect(text().value).toContain('Ann Lee was born in [BIRTH PLACE] to [MOTHER\'S NAME] and [FATHER\'S NAME] on May 2, 1940.');
+    expect(text().value).toBe('Ann Lee, 86, passed away on June 1, 2026.\n\nAnn Lee was born on May 2, 1940.');
     await goTo('Their life');
     await userEvent.type(screen.getByLabelText(/City where they lived/), 'Tulsa');
     await goTo('Review');
-    expect(text().value).toContain('Ann Lee, 86, of Tulsa, [STATE]');
+    expect(text().value).toContain('Ann Lee, 86, of Tulsa, passed away');
     await goTo('Their life');
     await userEvent.type(screen.getByLabelText(/Job title/), 'teacher');
     await goTo('Review');
@@ -220,13 +219,13 @@ describe('ObituarySection', () => {
     expect(text().value).toContain('Annie');
   });
 
-  it('adding a survivor row updates paragraph 4', async () => {
+  it('adding a survivor row adds the family paragraph', async () => {
     const { patches } = setup(person, 'Survived by');
     await userEvent.click(screen.getByRole('button', { name: 'Add a person' }));
     await userEvent.type(screen.getByLabelText('Name, person 1'), 'Sam Lee');
     expect(patches.at(-1)).toHaveProperty('obituarySurvivorList');
     await goTo('Review');
-    expect(text().value.split('\n\n')[3]).toContain('Sam Lee');
+    expect(text().value.split('\n\n').at(-1)).toBe('Ann Lee is survived by spouse, Sam Lee.');
   });
 
   it('never saves the worked-out age', async () => {
@@ -250,20 +249,19 @@ describe('ObituarySection', () => {
       visitationTime: '6:00 PM',
     });
     expect(text().value).toContain(
-      'Funeral service will be held at Oak Chapel on June 5, 2026 at 2:00 PM with Reverend Sam Cole officiating. Burial will follow at Oak Hill, [CEMETERY LOCATION]. Visitation will be held at Oak Chapel on June 4, 2026 at 6:00 PM.',
+      'Funeral service will be held at Oak Chapel on June 5, 2026 at 2:00 PM with Reverend Sam Cole officiating. Burial will follow at Oak Hill. Visitation will be held at Oak Chapel on June 4, 2026 at 6:00 PM.',
     );
   });
 
-  it('typing the cemetery goes to onServiceChange and removes [CEMETERY NAME] from the unedited text', async () => {
+  it('typing the cemetery goes to onServiceChange and adds the burial sentence to the unedited text', async () => {
     const { patches, servicePatches } = setup(person);
-    expect(text().value).toContain('[CEMETERY NAME]');
+    expect(text().value).not.toContain('Burial');
     await goTo('Funeral home and place of worship');
     await userEvent.type(screen.getByLabelText(screenCopy('cmsService').eventCemetery), 'Oak Hill');
     expect(servicePatches.at(-1)).toEqual({ burialPlace: 'Oak Hill' });
     expect(patches).toEqual([]);
     await goTo('Review');
-    expect(text().value).not.toContain('[CEMETERY NAME]');
-    expect(text().value).toContain('Oak Hill');
+    expect(text().value).toContain('Burial will follow at Oak Hill.');
   });
 
   it('keeps an edit, shows the edited hint, and resets with focus on the text', async () => {
@@ -277,7 +275,7 @@ describe('ObituarySection', () => {
     expect(text().value).not.toContain('Tulsa');
     await userEvent.click(screen.getByRole('button', { name: 'Use the details' }));
     expect(patches.at(-1)).toEqual({ obituaryText: undefined });
-    expect(text().value).toContain('Ann Lee, 86, of Tulsa, [STATE]');
+    expect(text().value).toContain('Ann Lee, 86, of Tulsa, passed away');
     expect(text()).toHaveFocus();
     expect(screen.queryByRole('button', { name: 'Use the details' })).toBeNull();
   });
@@ -285,9 +283,9 @@ describe('ObituarySection', () => {
   describe('The ready toggle with blanks left (#1130)', () => {
     const toggle = () => screen.getByRole('button', { name: "I'm comfortable sharing this" });
 
-    it('is not blocked by the untouched template, and has no placeholder message', async () => {
+    it('is not blocked for an untouched draft, and has no placeholder message', async () => {
       const { onReadyChange } = setup(person);
-      expect(text().value).toContain('[STATE]');
+      expect(text().value).not.toContain('[');
       expect(toggle()).not.toHaveAttribute('aria-disabled', 'true');
       expect(screen.queryByText(/placeholder text is still/)).toBeNull();
       await userEvent.click(toggle());

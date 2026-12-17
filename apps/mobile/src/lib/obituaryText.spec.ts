@@ -21,13 +21,14 @@ describe('obituaryTextFor', () => {
     const person = { ...empty, personName: 'Anna Lee', dateOfPassing: 'May 1, 2026', birthDate: 'June 2, 1950', obituaryCity: 'Tulsa', obituaryCareer: 'a nurse', obituarySurvivors: 'her sons', obituaryNote: 'She sang.' };
     const web = buildObituaryDraft(person, screenCopy('obituaryDraft'));
     expect(obituaryTextFor(person)).toBe(web.trim());
-    expect(web).toContain('Anna Lee, 75, of Tulsa, [STATE], passed away on May 1, 2026');
-    expect(web).toContain('[He/She] worked as a nurse.');
+    expect(web).toContain('Anna Lee, 75, of Tulsa, passed away on May 1, 2026.');
+    expect(web).toContain('Anna Lee was born on June 2, 1950. Anna Lee worked as a nurse.');
+    expect(web).not.toContain('[');
   });
 
   it('builds a draft from the Service fields alone', () => {
     const text = obituaryTextFor({ ...empty, personName: 'Anna', servicePlace: 'Oak Chapel', serviceDate: 'May 5, 2026', serviceTime: '2:00 PM' });
-    expect(text).toContain('Funeral service will be held at Oak Chapel on May 5, 2026 at 2:00 PM with [OFFICIANT]');
+    expect(text).toBe('Anna passed away.\n\nFuneral service will be held at Oak Chapel on May 5, 2026 at 2:00 PM.');
   });
 
   it('writes a private burial', () => {
