@@ -4,16 +4,42 @@ import { partOf, stepDone } from './journeySteps';
 import type { JourneyStep } from './journeySteps';
 
 /**
- * One sitting is what one person can face in one short visit: a couple of pages that ask for
- * writing or decisions (while there is energy), then a handful of one-tap ticks (to wind down),
- * then rest. The numbers follow that arc, not the length of the journey.
+ * One sitting is what one person can face in one short visit: the pages that ask for writing or
+ * decisions (while there is energy), then a handful of one-tap ticks (to wind down), then rest.
+ *
+ * A visit is sized by what its pages ask, not by how many there are: about 15 fields. That is two
+ * to three of the heaviest pages (six fields each) or four to five light ones. Counted in pages,
+ * a one-field page cost a whole day slot and the obituary came up in the second week; counted in
+ * fields, the service is planned by day 2 and the obituary is ready to read by day 5, in time for
+ * a service held within the week.
  */
-export const PAGES_PER_SITTING = 2;
-/** With little ticking left, a third page fills the visit instead. */
-export const PAGES_WHEN_FEW_TICKS = 3;
+export const FIELDS_PER_SITTING = 15;
 export const TICKS_PER_SITTING = 5;
-/** Fewer ticks than this left means the visit leans on pages instead. */
-const FEW_TICKS = 4;
+/** A page with little or nothing to type (a draft to read, a list to add to) still takes attention. */
+const LIGHTEST_PAGE = 2;
+
+/** The fields each page shows, by step key. Sitting.spec renders every page and counts, so this cannot drift. */
+export const PAGE_FIELDS: Record<string, number> = {
+  person: 3,
+  announcement: 1,
+  'service:visitation': 3,
+  'service:funeral': 6,
+  'service:burial': 4,
+  'service:reception': 3,
+  'service:notes': 1,
+  'service:review': 0,
+  'obituary:name': 6,
+  'obituary:life:personal': 5,
+  'obituary:life:education': 4,
+  'obituary:life:career': 3,
+  'obituary:life:interests': 3,
+  'obituary:family': 2,
+  'obituary:survivedBy': 0,
+  'obituary:precededBy': 0,
+  'obituary:service': 6,
+  'obituary:review': 1,
+  thanks: 1,
+};
 
 /** Today's plan: the pages in order, then the ticks. */
 export interface Sitting {
@@ -59,8 +85,8 @@ export function writeHandled(personId: string, key: string): void {
 }
 
 /**
- * Builds today's sitting from what is left: the next pages not yet taken care of (in journey order),
- * then the next unticked items from the check-off pages. Items a section page carries are never in
+ * Builds today's sitting from what is left: the next pages not yet taken care of (in journey order,
+ * as many as the visit holds), then the next unticked items from the check-off pages. Items a section page carries are never in
  * the ticks (they live on their part's last page), so nothing shows twice.
  */
 export function buildSitting(steps: readonly JourneyStep[], person: Session, handled: readonly string[]): Sitting {
@@ -71,14 +97,20 @@ export function buildSitting(steps: readonly JourneyStep[], person: Session, han
     step.kind === 'check' ? step.items.filter((id) => person.checklist?.[id] === undefined) : [],
   );
   const pages: JourneyStep[] = [];
-  openPages.slice(0, openTicks.length < FEW_TICKS ? PAGES_WHEN_FEW_TICKS : PAGES_PER_SITTING).forEach((page) => {
+  let load = 0;
+  for (const page of openPages) {
+    load += Math.max(LIGHTEST_PAGE, PAGE_FIELDS[page.key] ?? LIGHTEST_PAGE);
+    // The visit stops before it asks for more than it holds. The first page always fits.
+    if (load > FIELDS_PER_SITTING && pages.length > 0) {
+      break;
+    }
     // A new part opens with its starter screen, once, wherever in the visit the part begins: Next on it puts it in handled.
     const intro = steps.find((step) => step.kind === 'intro' && partOf(step) === partOf(page));
     if (intro !== undefined && !handled.includes(intro.key) && !pages.includes(intro)) {
       pages.push(intro);
     }
     pages.push(page);
-  });
+  }
   return { pages, ticks: openTicks.slice(0, TICKS_PER_SITTING) };
 }
 

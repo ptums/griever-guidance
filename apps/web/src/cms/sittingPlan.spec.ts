@@ -1,7 +1,7 @@
 import type { Session } from '@griever/hooks';
 import { buildJourney } from './journeySteps';
 import type { Sitting } from './sittingPlan';
-import { PAGES_PER_SITTING, PAGES_WHEN_FEW_TICKS, TICKS_PER_SITTING, buildSitting, localDay, readHandled, readPlan, writeHandled, writePlan } from './sittingPlan';
+import { FIELDS_PER_SITTING, PAGE_FIELDS, TICKS_PER_SITTING, buildSitting, localDay, readHandled, readPlan, writeHandled, writePlan } from './sittingPlan';
 
 const steps = buildJourney();
 const asPerson = (fields: object) => fields as Session;
@@ -16,9 +16,16 @@ beforeEach(() => {
 describe('buildSitting', () => {
   it('starts a fresh person with the first pages and the first quick ticks, in journey order', () => {
     const sitting = buildSitting(steps, fresh, []);
-    expect(asks(sitting)).toHaveLength(PAGES_PER_SITTING);
     // Each part not seen before opens with its starter screen, also when the part begins mid-visit.
-    expect(sitting.pages.map((page) => page.key)).toEqual(['intro:start', 'person', 'intro:telling', 'announcement']);
+    expect(sitting.pages.map((page) => page.key)).toEqual([
+      'intro:start',
+      'person',
+      'intro:telling',
+      'announcement',
+      'intro:service',
+      'service:visitation',
+      'service:funeral',
+    ]);
     expect(sitting.ticks).toHaveLength(TICKS_PER_SITTING);
     // The first ticks are the urgent right-away items no section covers.
     expect(sitting.ticks[0]).toBe('pronouncement');
@@ -26,7 +33,7 @@ describe('buildSitting', () => {
 
   it('shows a part\'s starter screen once: pressed Next on, it never comes back', () => {
     const again = buildSitting(steps, fresh, ['intro:start']);
-    expect(again.pages.map((page) => page.key)).toEqual(['person', 'intro:telling', 'announcement']);
+    expect(again.pages.map((page) => page.key).slice(0, 3)).toEqual(['person', 'intro:telling', 'announcement']);
   });
 
   it('never offers a page taken care of, a ready section, or a ticked item again', () => {
@@ -41,11 +48,26 @@ describe('buildSitting', () => {
     expect(ticked.ticks[0]).not.toBe('pronouncement');
   });
 
-  it('leans on pages when few ticks are left, and runs out to empty when everything is done', () => {
+  it('sizes a visit by what its pages ask: never more than the visit holds, light pages together', () => {
+    const handled: string[] = [];
+    const days: string[][] = [];
+    for (let sitting = buildSitting(steps, fresh, handled); sitting.pages.length > 0; sitting = buildSitting(steps, fresh, handled)) {
+      const load = asks(sitting).reduce((sum, page) => sum + Math.max(2, PAGE_FIELDS[page.key]), 0);
+      expect(load).toBeLessThanOrEqual(FIELDS_PER_SITTING);
+      days.push(asks(sitting).map((page) => page.key));
+      handled.push(...sitting.pages.map((page) => page.key));
+    }
+    // The point of the pacing: a service held within the week. Planned by day 2, obituary ready to read by day 5.
+    expect(days[1].at(-1)).toBe('service:review');
+    expect(days[4]).toContain('obituary:review');
+    expect(days).toHaveLength(5);
+    // Five light pages share one visit; three heavy ones fill another.
+    expect(days[3]).toHaveLength(5);
+    expect(days[2]).toEqual(['obituary:name', 'obituary:life:personal', 'obituary:life:education']);
+  });
+
+  it('runs out to empty when everything is done', () => {
     const allTicked = Object.fromEntries(steps.flatMap((s) => (s.kind === 'check' ? s.items.map((id) => [id, 'done'] as const) : [])));
-    const noTicks = buildSitting(steps, asPerson({ id: 'p1', personName: '', checklist: allTicked }), []);
-    expect(asks(noTicks)).toHaveLength(PAGES_WHEN_FEW_TICKS);
-    expect(noTicks.ticks).toHaveLength(0);
     const everyPage = steps.flatMap((s) => (s.kind === 'section' ? [s.key] : []));
     const done = buildSitting(steps, asPerson({ id: 'p1', personName: '', checklist: allTicked }), everyPage);
     expect(done.pages).toHaveLength(0);

@@ -36,7 +36,7 @@ interface Props extends JourneyHandlers {
 }
 
 /**
- * One day's visit: the next couple of pages that ask for writing or decisions, then a handful of
+ * One day's visit: the next pages that ask for writing or decisions (about 15 fields of them), then a handful of
  * one-tap ticks, then rest. The plan is built once per day from what is left and kept on this
  * device, so closing the tab mid-visit loses nothing and tomorrow starts fresh.
  */
