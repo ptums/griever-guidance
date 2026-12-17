@@ -175,7 +175,7 @@ const ITEM_LINKS: Partial<Record<ChecklistItemId, string>> = {
   'thank-you-notes': paths.flowers(),
 };
 
-const TIP = 'ml-12 flex flex-col gap-2 border border-v2-field-edge bg-v2-wash p-3';
+const TIP = 'jr-tip ml-12 flex flex-col gap-2 border border-v2-field-edge bg-v2-wash p-3';
 
 /**
  * A list of checklist items with their saved ticks. Each item has a short tip: what it is for and how to get

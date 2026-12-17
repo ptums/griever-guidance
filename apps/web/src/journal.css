@@ -302,3 +302,49 @@ html[data-look='journal'] .jr-navbar { flex-wrap: nowrap; }
   html[data-look='journal'] .jr-navbar .jr-next { flex: 1 1 auto; }
   html[data-look='journal'] .jr-navbar .jr-skip { margin-left: 0; white-space: nowrap; }
 }
+
+/* ── Motion: a little life, never a show. Journal look only. Everything here is off under reduced motion.
+   Each animation ends on the element's own resting style and does not fill forwards, so once it is over the
+   element holds no transform and no stacking context (a suggestion list can still sit over the field below). */
+html[data-look='journal'] {
+  /* A soft spring: it passes the end by about 20%, comes back, and settles. From a damped spring (ratio 0.45).
+     A browser without linear() drops the value and uses the default ease. */
+  --j-spring: linear(0, 0.026 2%, 0.095 4%, 0.255 7%, 0.45 10%, 0.651 13%, 0.833 16%, 0.984 19%, 1.095 22%, 1.166 25%, 1.2 28%, 1.204 31%, 1.185 34%, 1.138 38%, 1.083 42%, 1.033 46%, 0.994 50%, 0.965 55%, 0.958 60%, 0.967 66%, 0.983 72%, 1.002 80%, 1.009 90%, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A new screen rises into the card and lands softly. A section keeps one body across its steps, so its
+     step panel is named too. */
+  html[data-look='journal'] :is(.jr-card > .gg-enter, .jr-card .gg-panel.gg-enter) { animation: jr-screen 480ms var(--j-spring) backwards; }
+  @keyframes jr-screen {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  /* Dropdowns open from their top edge with the same spring: the two menus, the step list, the place
+     suggestions and a checklist tip. Longhands, so a delay set on the element (the tip's hover peek) stays. */
+  html[data-look='journal'] :is(.gg-loved-ones-panel, .gg-mobile-menu-panel, .jr-steplist, .jr-tip, [role='listbox']) {
+    transform-origin: top center;
+    animation-name: jr-drop;
+    animation-duration: 420ms;
+    animation-timing-function: var(--j-spring);
+    animation-fill-mode: backwards;
+  }
+  @keyframes jr-drop {
+    from { opacity: 0; transform: translateY(-8px) scale(0.94); }
+  }
+  /* Scroll: a field or a list row fades up as it comes into view, tied to the scroll position (no script).
+     Only small items: a tall block would stay half faded for a whole screen. Only where the browser has
+     scroll timelines; elsewhere everything is simply there. A focused item never fades. */
+  @supports (animation-timeline: view()) {
+    html[data-look='journal'] :is(.jr-card .gg-field, .jr-card li:not([role='option']), .jr-steplist-item):not(:focus-within) {
+      animation: jr-rise linear;
+      /* On a phone the Back / Next bar covers the bottom of the screen, so the fade starts above it. */
+      animation-timeline: view(0px var(--j-fade-inset, 0px));
+      animation-range: entry 0% entry 100%;
+    }
+    @media (max-width: 47.99rem) {
+      html[data-look='journal'] { --j-fade-inset: 4.5rem; }
+    }
+    @keyframes jr-rise {
+      from { opacity: 0; transform: translateY(10px); }
+    }
+  }
+}
