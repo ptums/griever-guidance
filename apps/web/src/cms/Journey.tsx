@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { screenCopy } from '@griever/copy';
 import type { ChecklistItemId, ChecklistItemState, SectionKey } from '@griever/shared';
 import type { Session, SessionPatch } from '@griever/hooks';
@@ -90,7 +91,7 @@ function StepList({ id, steps, index, person, onJump }: { id: string; steps: rea
  * The one progress bar for the whole journey: one segment per part, then "Part n of 5" below it. With onJump,
  * a "See all steps" toggle opens the full list so a person can go straight to what is on their mind.
  */
-export function JourneyProgress({ steps, index, person, onJump }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void }) {
+export function JourneyProgress({ steps, index, person, onJump, onToday }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void; onToday?: () => void }) {
   const { parts, text, valueText } = partProgress(steps, index);
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -116,17 +117,24 @@ export function JourneyProgress({ steps, index, person, onJump }: { steps: reado
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <p className="gg-hint m-0">{text}</p>
-        {onJump ? (
-          <button
-            type="button"
-            className="gg-btn-tertiary min-h-[44px]"
-            aria-expanded={open}
-            aria-controls={listId}
-            onClick={() => setOpen((was) => !was)}
-          >
-            {open ? copy.hideSteps : copy.allSteps}
-          </button>
-        ) : null}
+        <span className="flex items-center gap-2">
+          {onToday ? (
+            <button type="button" className="gg-btn-tertiary min-h-[44px]" onClick={onToday}>
+              {copy.backToToday}
+            </button>
+          ) : null}
+          {onJump ? (
+            <button
+              type="button"
+              className="gg-btn-tertiary min-h-[44px]"
+              aria-expanded={open}
+              aria-controls={listId}
+              onClick={() => setOpen((was) => !was)}
+            >
+              {open ? copy.hideSteps : copy.allSteps}
+            </button>
+          ) : null}
+        </span>
       </div>
       {onJump && person && open ? (
         <StepList
@@ -144,15 +152,23 @@ export function JourneyProgress({ steps, index, person, onJump }: { steps: reado
   );
 }
 
-/** Draws the progress in the shell's slot above the h1 when there is one; otherwise in place (the journey on its own). */
-function ProgressAtTop({ steps, index, person, onJump }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void }) {
+/** Draws the given header in the shell's slot above the h1 when there is one; otherwise in place. */
+export function AtTopSlot({ children }: { children: ReactNode }) {
   const slot = useJourneyTopSlot();
-  const progress = <JourneyProgress steps={steps} index={index} person={person} onJump={onJump} />;
-  return slot ? createPortal(progress, slot) : progress;
+  return slot ? createPortal(children, slot) : <>{children}</>;
+}
+
+/** Draws the progress in the shell's slot above the h1 when there is one; otherwise in place (the journey on its own). */
+function ProgressAtTop({ steps, index, person, onJump, onToday }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void; onToday?: () => void }) {
+  return (
+    <AtTopSlot>
+      <JourneyProgress steps={steps} index={index} person={person} onJump={onJump} onToday={onToday} />
+    </AtTopSlot>
+  );
 }
 
 /** A list of checklist items with their saved ticks. The labels are plain text: nothing here leads away. */
-function CheckOffList({
+export function CheckOffList({
   items,
   checklist,
   onChange,
@@ -204,15 +220,16 @@ function CheckOffBlock({ section, person, onChange }: { section: SectionKey; per
   );
 }
 
-interface Props {
+export interface JourneyHandlers {
   person: Session;
   onSectionChange: (section: SectionKey, patch: SessionPatch) => void;
   onReadyChange: (section: SectionKey, ready: boolean) => void;
   onChecklistChange: (id: ChecklistItemId, state: ChecklistItemState | null) => void;
 }
+type Props = JourneyHandlers;
 
 /** One page of the journey: the current part (or wizard step) and nothing else. */
-function StepBody({ step, person, onSectionChange, onReadyChange, onChecklistChange }: Props & { step: JourneyStep }) {
+export function StepBody({ step, person, onSectionChange, onReadyChange, onChecklistChange }: Props & { step: JourneyStep }) {
   if (step.kind === 'check') {
     return (
       <section className="flex flex-col gap-4">
@@ -267,7 +284,7 @@ function StepBody({ step, person, onSectionChange, onReadyChange, onChecklistCha
  * The editor as one linear journey for one person, one page at a time. It draws the one progress bar and
  * the one Back/Next bar; the Service and Obituary wizards run in controlled mode inside it.
  */
-export function Journey(props: Props) {
+export function Journey({ onToday, ...props }: Props & { onToday?: () => void }) {
   const { person } = props;
   const steps = useMemo(() => buildJourney(), []);
   const keys = useMemo(() => steps.map((s) => s.key), [steps]);
@@ -300,7 +317,7 @@ export function Journey(props: Props) {
   const bodyKey = step.kind === 'section' ? step.section : step.key;
   return (
     <div ref={container} className="flex flex-col gap-6">
-      <ProgressAtTop steps={steps} index={index} person={person} onJump={go} />
+      <ProgressAtTop steps={steps} index={index} person={person} onJump={go} onToday={onToday} />
       {/* The step and its Back / Next share one card. */}
       <div className="jr-card flex flex-col gap-6">
         {/* A floor on the page height keeps Back and Next in the same place on short pages. */}

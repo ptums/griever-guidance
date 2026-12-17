@@ -30,7 +30,8 @@ import { fill, screenCopy } from '@griever/copy';
 import { AUTH_ENABLED, SHARING_ENABLED } from '../lib/features';
 import { CMS_ENABLED } from '../lib/cmsFlag';
 import { JOURNEY_ENABLED } from '../lib/journeyFlag';
-import { Journey, JourneyEmpty } from '../cms/Journey';
+import { JourneyEmpty } from '../cms/Journey';
+import { JourneyHome } from '../cms/Sitting';
 import { SYNC_ENABLED } from '../lib/syncFlag';
 import { CmsShell } from '../cms/CmsShell';
 import { AccountSection, AccountSettingsSection } from '../cms/AccountSection';
@@ -2266,7 +2267,7 @@ function AppBody({
           lovedOnes={lovedOnes}
         >
           {JOURNEY_ENABLED ? (
-            <Journey
+            <JourneyHome
               key={active.id}
               person={active}
               onSectionChange={(section, patch) => sessions.updateSection(active.id, section, patch)}

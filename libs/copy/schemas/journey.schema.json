@@ -41,7 +41,24 @@
     "youAreHere",
     "stepDone",
     "stepStarted",
-    "savedNote"
+    "savedNote",
+    "todayLabel",
+    "todayPlanBoth",
+    "todayPlanPages",
+    "todayPlanTicks",
+    "pageCountOne",
+    "pageCountMany",
+    "tickCountOne",
+    "tickCountMany",
+    "todayOf",
+    "ticksTitle",
+    "ticksIntro",
+    "restTitle",
+    "restBody",
+    "keepGoing",
+    "caughtUpTitle",
+    "caughtUpBody",
+    "backToToday"
   ],
   "properties": {
     "account": {
@@ -156,6 +173,57 @@
       "$ref": "#/$defs/text"
     },
     "savedNote": {
+      "$ref": "#/$defs/text"
+    },
+    "todayLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "todayPlanBoth": {
+      "$ref": "#/$defs/text"
+    },
+    "todayPlanPages": {
+      "$ref": "#/$defs/text"
+    },
+    "todayPlanTicks": {
+      "$ref": "#/$defs/text"
+    },
+    "pageCountOne": {
+      "$ref": "#/$defs/text"
+    },
+    "pageCountMany": {
+      "$ref": "#/$defs/text"
+    },
+    "tickCountOne": {
+      "$ref": "#/$defs/text"
+    },
+    "tickCountMany": {
+      "$ref": "#/$defs/text"
+    },
+    "todayOf": {
+      "$ref": "#/$defs/text"
+    },
+    "ticksTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "ticksIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "restTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "restBody": {
+      "$ref": "#/$defs/text"
+    },
+    "keepGoing": {
+      "$ref": "#/$defs/text"
+    },
+    "caughtUpTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "caughtUpBody": {
+      "$ref": "#/$defs/text"
+    },
+    "backToToday": {
       "$ref": "#/$defs/text"
     }
   },

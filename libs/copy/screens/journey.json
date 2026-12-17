@@ -36,5 +36,22 @@
   "youAreHere": "You are here",
   "stepDone": "Done",
   "stepStarted": "Started",
-  "savedNote": "Everything is saved as you type. You can stop at any time, and this page keeps your place."
+  "savedNote": "Everything is saved as you type. You can stop at any time, and this page keeps your place.",
+  "todayLabel": "Today's visit",
+  "todayPlanBoth": "A short visit is enough. Today: {pages} to fill in, then {ticks} to tick off.",
+  "todayPlanPages": "A short visit is enough. Today: {pages} to fill in.",
+  "todayPlanTicks": "A short visit is enough. Today: {ticks} to tick off.",
+  "pageCountOne": "1 page",
+  "pageCountMany": "{n} pages",
+  "tickCountOne": "1 small thing",
+  "tickCountMany": "{n} small things",
+  "todayOf": "{n} of {total} today",
+  "ticksTitle": "Quick ticks",
+  "ticksIntro": "Small things, one tap each. Tick what is done, and leave the rest for another day.",
+  "restTitle": "That's enough for today",
+  "restBody": "You did what you set out to do. Everything is saved. The rest will keep until you are ready.",
+  "keepGoing": "Keep going",
+  "caughtUpTitle": "Nothing is waiting",
+  "caughtUpBody": "Everything has been filled in or ticked off. You can look anything over from See all steps.",
+  "backToToday": "Back to today"
 }
