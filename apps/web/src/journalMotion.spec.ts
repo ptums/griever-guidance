@@ -33,7 +33,7 @@ describe('journal motion', () => {
     expect(guarded.slice(0, guarded.length - supports.length)).not.toContain('animation-timeline');
     // The shorthand resets the timeline, so the timeline must come after it.
     expect(supports.indexOf('animation: jr-rise')).toBeLessThan(supports.indexOf('animation-timeline: view(0px'));
-    expect(supports).toContain(':not(:focus-within)');
+    expect(supports).toContain(":not(:focus-within, :has([aria-expanded='true']))");
   });
 
   it('only moves opacity and transform, which the browser can animate without layout', () => {

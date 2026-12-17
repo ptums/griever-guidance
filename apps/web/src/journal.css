@@ -332,9 +332,10 @@ html[data-look='journal'] {
   }
   /* Scroll: a field or a list row fades up as it comes into view, tied to the scroll position (no script).
      Only small items: a tall block would stay half faded for a whole screen. Only where the browser has
-     scroll timelines; elsewhere everything is simply there. A focused item never fades. */
+     scroll timelines; elsewhere everything is simply there. A focused item never fades, and neither does a
+     row with something open in it (a tip or the calls tracker makes the row tall). */
   @supports (animation-timeline: view()) {
-    html[data-look='journal'] :is(.jr-card .gg-field, .jr-card li:not([role='option']), .jr-steplist-item):not(:focus-within) {
+    html[data-look='journal'] :is(.jr-card .gg-field, .jr-card li:not([role='option']), .jr-steplist-item):not(:focus-within, :has([aria-expanded='true'])) {
       animation: jr-rise linear;
       /* On a phone the Back / Next bar covers the bottom of the screen, so the fade starts above it. */
       animation-timeline: view(0px var(--j-fade-inset, 0px));

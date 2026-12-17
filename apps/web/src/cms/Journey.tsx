@@ -5,6 +5,9 @@ import { Info } from '@phosphor-icons/react/Info';
 import { checklistDetail, fill, screenCopy } from '@griever/copy';
 import type { ChecklistItemId, ChecklistItemState, SectionKey } from '@griever/shared';
 import type { Session, SessionPatch } from '@griever/hooks';
+import { CallsTracker, OpenClaims } from './CallsTracker';
+import { isTracked, readCalls, writeCalls } from './callsStorage';
+import type { CallRow, TrackedItem } from './callsStorage';
 import { useJourneyTopSlot } from './CmsShell';
 import { EmptySection } from './EmptySection';
 import { ItemStateToggles } from './checklist/ItemStateToggles';
@@ -182,19 +185,34 @@ const TIP = 'jr-tip ml-12 flex flex-col gap-2 border border-v2-field-edge bg-v2-
  * it done. A mouse over the row peeks at it (the tip floats after a short wait, and the pointer passes through
  * it to the rows below). The About button pins it into the page, where a phone and a screen reader can read
  * it. One tip at a time; Escape puts it away.
+ *
+ * With a `person`, an item that means "tell several companies" also carries the calls tracker (words to say
+ * and a list of names with a status each), and "Follow up on claims" lists the claims still open.
  */
 export function CheckOffList({
   items,
   checklist,
   onChange,
+  person,
 }: {
   items: readonly ChecklistItemId[];
   checklist: Session['checklist'];
+  person?: Session;
   onChange: (id: ChecklistItemId, state: ChecklistItemState | null) => void;
 }) {
   const prefix = useId();
   const [pinned, setPinned] = useState<ChecklistItemId | null>(null);
   const [peeked, setPeeked] = useState<ChecklistItemId | null>(null);
+  const [tracking, setTracking] = useState<ChecklistItemId | null>(null);
+  const personId = person?.id;
+  const [calls, setCalls] = useState(() => (personId ? readCalls(personId) : {}));
+  function saveRows(item: TrackedItem, rows: CallRow[]) {
+    const next = { ...calls, [item]: rows };
+    setCalls(next);
+    if (personId) {
+      writeCalls(personId, next);
+    }
+  }
   return (
     <ul
       className="m-0 flex list-none flex-col gap-1 p-0"
@@ -260,7 +278,8 @@ export function CheckOffList({
             {tip ? (
               <div
                 id={tipId}
-                hidden={!open && peeked !== id}
+                // An open tracker makes the row tall, and the peek floats under the whole row: no peek then.
+                hidden={!open && (peeked !== id || tracking === id)}
                 className={open ? TIP : `${TIP} gg-enter pointer-events-none absolute left-0 right-0 top-full z-10 shadow-md [animation-delay:250ms]`}
               >
                 {tip.map((paragraph) => (
@@ -270,6 +289,20 @@ export function CheckOffList({
                 ))}
               </div>
             ) : null}
+            {person && isTracked(id) ? (
+              <CallsTracker
+                item={id}
+                person={person}
+                rows={calls[id] ?? []}
+                open={tracking === id}
+                onToggle={() => {
+                  setTracking(tracking === id ? null : id);
+                  setPeeked(null);
+                }}
+                onRows={(rows) => saveRows(id, rows)}
+              />
+            ) : null}
+            {person && id === 'follow-up-claims' ? <OpenClaims calls={calls} /> : null}
           </li>
         );
       })}
@@ -290,7 +323,7 @@ function CheckOffBlock({ section, person, onChange }: { section: SectionKey; per
         {copy.checkOffTitle}
       </h3>
       <p className="gg-hint m-0">{copy.checkOffIntro}</p>
-      <CheckOffList items={items} checklist={person.checklist} onChange={onChange} />
+      <CheckOffList items={items} checklist={person.checklist} onChange={onChange} person={person} />
     </section>
   );
 }
@@ -330,7 +363,7 @@ export function StepBody({ step, person, onSectionChange, onReadyChange, onCheck
           {step.name}
         </h2>
         <p className="m-0">{copy.checkOnlyIntro}</p>
-        <CheckOffList items={step.items} checklist={person.checklist} onChange={onChecklistChange} />
+        <CheckOffList items={step.items} checklist={person.checklist} onChange={onChecklistChange} person={person} />
       </section>
     );
   }

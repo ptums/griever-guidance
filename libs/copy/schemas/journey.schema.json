@@ -22,6 +22,31 @@
     "checkOffIntro",
     "checkOnlyIntro",
     "tipButton",
+    "trackOpen",
+    "trackSummary",
+    "trackSayTitle",
+    "trackScript",
+    "trackDied",
+    "trackDiedNoDate",
+    "trackNoName",
+    "trackListTitle",
+    "trackHint",
+    "trackAdd",
+    "trackNameLabel",
+    "trackStatusLabel",
+    "trackRemove",
+    "trackTodo",
+    "trackTold",
+    "trackWaiting",
+    "trackDone",
+    "trackCopy",
+    "trackCopied",
+    "trackCopyFailed",
+    "trackLetterLabel",
+    "trackLetter",
+    "trackClaimsOpen",
+    "trackClaimsItem",
+    "trackAsk",
     "flowersTitle",
     "flowersBody",
     "flowersBack",
@@ -121,6 +146,114 @@
     },
     "tipButton": {
       "$ref": "#/$defs/text"
+    },
+    "trackOpen": {
+      "$ref": "#/$defs/text"
+    },
+    "trackSummary": {
+      "$ref": "#/$defs/text"
+    },
+    "trackSayTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "trackScript": {
+      "$ref": "#/$defs/text"
+    },
+    "trackDied": {
+      "$ref": "#/$defs/text"
+    },
+    "trackDiedNoDate": {
+      "$ref": "#/$defs/text"
+    },
+    "trackNoName": {
+      "$ref": "#/$defs/text"
+    },
+    "trackListTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "trackHint": {
+      "$ref": "#/$defs/text"
+    },
+    "trackAdd": {
+      "$ref": "#/$defs/text"
+    },
+    "trackNameLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "trackStatusLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "trackRemove": {
+      "$ref": "#/$defs/text"
+    },
+    "trackTodo": {
+      "$ref": "#/$defs/text"
+    },
+    "trackTold": {
+      "$ref": "#/$defs/text"
+    },
+    "trackWaiting": {
+      "$ref": "#/$defs/text"
+    },
+    "trackDone": {
+      "$ref": "#/$defs/text"
+    },
+    "trackCopy": {
+      "$ref": "#/$defs/text"
+    },
+    "trackCopied": {
+      "$ref": "#/$defs/text"
+    },
+    "trackCopyFailed": {
+      "$ref": "#/$defs/text"
+    },
+    "trackLetterLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "trackLetter": {
+      "$ref": "#/$defs/text"
+    },
+    "trackClaimsOpen": {
+      "$ref": "#/$defs/text"
+    },
+    "trackClaimsItem": {
+      "$ref": "#/$defs/text"
+    },
+    "trackAsk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notify-community",
+        "notify-banks",
+        "life-insurance-claims",
+        "pension-retirement",
+        "utilities-housing",
+        "cancel-subscriptions",
+        "online-accounts"
+      ],
+      "properties": {
+        "notify-community": {
+          "$ref": "#/$defs/text"
+        },
+        "notify-banks": {
+          "$ref": "#/$defs/text"
+        },
+        "life-insurance-claims": {
+          "$ref": "#/$defs/text"
+        },
+        "pension-retirement": {
+          "$ref": "#/$defs/text"
+        },
+        "utilities-housing": {
+          "$ref": "#/$defs/text"
+        },
+        "cancel-subscriptions": {
+          "$ref": "#/$defs/text"
+        },
+        "online-accounts": {
+          "$ref": "#/$defs/text"
+        }
+      }
     },
     "flowersTitle": {
       "$ref": "#/$defs/text"

@@ -116,7 +116,7 @@ export function SittingView(props: Props) {
         {copy.ticksTitle}
       </h2>
       <p className="gg-hint m-0">{copy.ticksIntro}</p>
-      <CheckOffList items={sitting.ticks} checklist={person.checklist} onChange={onChecklistChange} />
+      <CheckOffList items={sitting.ticks} checklist={person.checklist} onChange={onChecklistChange} person={person} />
     </section>
   ) : (
     <StepBody {...props} step={page} />
