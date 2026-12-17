@@ -559,7 +559,7 @@ describe('ObituarySection phone nudge', () => {
     renderReadyToggle();
     expect(screen.queryByRole('region', { name: 'The obituary is ready.' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
-    expect(screen.getByRole('region', { name: 'The obituary is ready.' })).toHaveTextContent('begin sharing it with your loved ones');
+    expect(screen.getByRole('region', { name: 'The obituary is ready.' })).toHaveTextContent('helps you share the obituary with people you choose. Premium members get the app.');
     await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.queryByRole('region', { name: 'The obituary is ready.' })).toBeNull();
   });

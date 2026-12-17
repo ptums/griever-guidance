@@ -117,7 +117,7 @@ describe('ThanksSection phone nudge', () => {
     renderReadyToggle();
     expect(screen.queryByRole('region', { name: 'The thank-you notes are ready.' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
-    expect(screen.getByRole('region', { name: 'The thank-you notes are ready.' })).toHaveTextContent('begin sending them to the people who helped');
+    expect(screen.getByRole('region', { name: 'The thank-you notes are ready.' })).toHaveTextContent('helps you send the thank-you notes to the people who helped. Premium members get the app.');
     await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.queryByRole('region', { name: 'The thank-you notes are ready.' })).toBeNull();
   });

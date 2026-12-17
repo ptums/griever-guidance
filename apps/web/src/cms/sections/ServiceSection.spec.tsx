@@ -646,7 +646,7 @@ describe('ServiceSection phone nudge', () => {
     await renderReadyToggle();
     expect(screen.queryByRole('region', { name: 'The service details are ready.' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
-    expect(screen.getByRole('region', { name: 'The service details are ready.' })).toHaveTextContent('begin sharing them with your loved ones');
+    expect(screen.getByRole('region', { name: 'The service details are ready.' })).toHaveTextContent('helps you share the service details with people you choose. Premium members get the app.');
     await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
     expect(screen.queryByRole('region', { name: 'The service details are ready.' })).toBeNull();
   });
