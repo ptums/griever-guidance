@@ -83,10 +83,13 @@ describe('ShareObituaryScreen step 1 (email the publisher)', () => {
     expect(screen.getByRole('button', { name: BUTTON })).toBeTruthy();
   });
 
-  it('shows one calm line above Email while [brackets] remain, and Email and Copy still work', async () => {
+  // A draft no longer writes bracket words. A text saved from an older draft can still hold them.
+  const OLDER_TEXT = 'Anna Lee, [AGE], of Tulsa, [STATE], passed away on [DATE OF DEATH].';
+
+  it('shows one calm line above Email while [brackets] remain in a saved text, and Email and Copy still work', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     jest.mocked(Clipboard.setStringAsync).mockResolvedValue(true);
-    const session = { ...base, personName: 'Anna Lee', obituaryCity: 'Tulsa' } as Session;
+    const session = { ...base, personName: 'Anna Lee', obituaryText: OLDER_TEXT } as Session;
     setup(session);
     expect(screen.getByText('Some parts are still in [brackets]. Fill them in or delete them before you send.')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', { name: BUTTON }));
@@ -96,8 +99,16 @@ describe('ShareObituaryScreen step 1 (email the publisher)', () => {
   });
 
   it('gives the Email button the blanks line as its hint', () => {
-    setup({ ...base, personName: 'Anna Lee', obituaryCity: 'Tulsa' } as Session);
+    setup({ ...base, personName: 'Anna Lee', obituaryText: OLDER_TEXT } as Session);
     expect(screen.getByRole('button', { name: BUTTON }).props.accessibilityHint).toBe('Some parts are still in [brackets]. Fill them in or delete them before you send.');
+  });
+
+  it('shows no brackets line for a draft built from the details, however few', () => {
+    const session = { ...base, personName: 'Anna Lee', obituaryCity: 'Tulsa' } as Session;
+    expect(obituaryTextFor(session)).toBe('Anna Lee, of Tulsa, passed away.');
+    setup(session);
+    expect(screen.getByRole('button', { name: BUTTON }).props.accessibilityHint).toBeUndefined();
+    expect(screen.queryByText(/still in \[brackets\]/)).toBeNull();
   });
 
   it('shows no brackets line when the text has none', () => {

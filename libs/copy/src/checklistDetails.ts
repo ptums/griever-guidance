@@ -8,6 +8,8 @@ export interface ChecklistDetail {
   whoToCall?: string;
   whatToBring?: string;
   doesNotApplyWhen?: string;
+  /** The short version for the journey: one to three paragraphs, what it is for and how to get it done. */
+  tip: string[];
   sources?: string[];
 }
 

@@ -10,6 +10,7 @@
  *   /people/:flowId/:section       person | announcement | service | obituary | thanks | need (What you'll need)
  *   /people/:flowId/guide/:itemId  one checklist item
  *   /start, /start/:section, /start/guide/:itemId   the same, before a person exists
+ *   /flower-arrangement            flowers, programs and music (coming soon)
  *   /account, /join                account; join (the invitation's `#t=` is read and removed at boot, #128)
  */
 
@@ -28,6 +29,7 @@ export type Route =
   | { name: 'start' }
   | { name: 'startSection'; section: Section }
   | { name: 'startGuide'; itemId: string }
+  | { name: 'flowers' }
   | { name: 'account' }
   | { name: 'join' };
 
@@ -59,6 +61,8 @@ function matchPathname(pathname: string): Exclude<Route, { name: 'signIn' }> | {
       return count === 1 ? { name: 'signIn' } : null;
     case 'sign-up':
       return count === 1 ? { name: 'signUp' } : null;
+    case 'flower-arrangement':
+      return count === 1 ? { name: 'flowers' } : null;
     case 'account':
       return count === 1 ? { name: 'account' } : null;
     case 'join':
@@ -161,6 +165,7 @@ export const paths = {
   start: () => '/start',
   startSection: (section: Section) => `/start/${section}`,
   startGuide: (itemId: string) => `/start/guide/${id(itemId)}`,
+  flowers: () => '/flower-arrangement',
   account: () => '/account',
   join: () => '/join',
 } as const;

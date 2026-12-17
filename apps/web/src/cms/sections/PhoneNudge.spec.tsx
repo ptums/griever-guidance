@@ -12,10 +12,10 @@ afterEach(() => {
 });
 
 const CASES = [
-  ['announcement', 'The announcement is ready.', 'Open the Grievers Guidance phone app to begin sending it to your loved ones. Sign in with this same account to find it there.'],
-  ['service', 'The service details are ready.', 'Open the Grievers Guidance phone app to begin sharing them with your loved ones. Sign in with this same account to find them there.'],
-  ['obituary', 'The obituary is ready.', 'Open the Grievers Guidance phone app to begin sharing it with your loved ones. Sign in with this same account to find it there.'],
-  ['thanks', 'The thank-you notes are ready.', 'Open the Grievers Guidance phone app to begin sending them to the people who helped. Sign in with this same account to find them there.'],
+  ['announcement', 'The announcement is ready.', 'When you are ready, the Grievers Guidance phone app helps you send the announcement to people you choose. Premium members get the app. Sign in there with this account. It will be waiting.'],
+  ['service', 'The service details are ready.', 'When you are ready, the Grievers Guidance phone app helps you share the service details with people you choose. Premium members get the app. Sign in there with this account. They will be waiting.'],
+  ['obituary', 'The obituary is ready.', 'When you are ready, the Grievers Guidance phone app helps you share the obituary with people you choose. Premium members get the app. Sign in there with this account. It will be waiting.'],
+  ['thanks', 'The thank-you notes are ready.', 'When you are ready, the Grievers Guidance phone app helps you send the thank-you notes to the people who helped. Premium members get the app. Sign in there with this account. They will be waiting.'],
 ] as const;
 
 describe('PhoneNudge', () => {

@@ -43,25 +43,97 @@ const filled: ObituaryDraftFields = {
 };
 
 describe('buildObituaryDraft: empty', () => {
-  it('keeps every core bracket and writes no optional sentence', () => {
-    expect(build({})).toBe(
-      [
-        '[GIVEN NAME] [SURNAME], [AGE], of [CITY], [STATE], passed away on [DATE OF DEATH].',
-        "Funeral service will be held at [SERVICE LOCATION] on [SERVICE DATE] at [SERVICE TIME] with [OFFICIANT] officiating. Burial will follow at [CEMETERY NAME], [CEMETERY LOCATION]. Visitation will be held at [VISITATION LOCATION] on [VISITATION DATE] at [VISITATION TIME].",
-        "[NAME] was born in [BIRTH PLACE] to [MOTHER'S NAME] and [FATHER'S NAME] on [DATE OF BIRTH]. [He/She] went to high school at [HIGH SCHOOL] and graduated in [GRADUATION YEAR]. [He/She] worked as a [JOB TITLE] for [COMPANY] for [NUMBER OF YEARS].",
-        '[NAME] is survived by [his/her] [RELATION], [SURVIVOR NAME] of [SURVIVOR CITY].',
-      ].join('\n\n'),
-    );
+  it('writes one plain sentence when only the name is known', () => {
+    expect(build({ personName: 'Anna Lee' })).toBe('Anna Lee passed away.');
+    // No person on the web is without a name. This word is all that is left of the old template.
+    expect(build({})).toBe('[NAME] passed away.');
   });
 
   it('treats fields with only spaces as empty', () => {
     const spaces = Object.fromEntries(Object.entries(filled).map(([key, value]) => [key, typeof value === 'string' ? ' \t\n ' : value]));
     expect(build({ ...spaces, burialPrivate: false })).toBe(build({}));
   });
+});
 
-  it('gives each slot its own bracket word', () => {
-    const words = Object.values(copy.blanks);
-    expect(new Set(words).size).toBe(words.length);
+describe('buildObituaryDraft: never asks for anything', () => {
+  const keys = Object.keys(filled) as (keyof ObituaryDraftFields)[];
+  const clean = (text: string, label: string): void => {
+    expect(text, label).not.toMatch(/[[\]<>{}]|undefined/);
+    expect(text, label).not.toMatch(/  | [.,;]|\.\.|,,|,\./);
+    for (const paragraph of text.split('\n\n')) {
+      expect(paragraph, label).toMatch(/^[A-Z].*\.$/s);
+    }
+  };
+
+  it('writes no bracket and no broken sentence when any one detail is left out', () => {
+    for (const key of keys) {
+      clean(build({ personName: 'Margaret Hayes', ...filled, [key]: '' }), `without ${key}`);
+    }
+  });
+
+  it('writes no bracket and no broken sentence when only one detail is given', () => {
+    for (const key of keys) {
+      clean(build({ personName: 'Anna Lee', [key]: filled[key] }), `only ${key}`);
+    }
+  });
+
+  it('writes no bracket when any two details are given', () => {
+    for (const a of keys) {
+      for (const b of keys) {
+        clean(build({ personName: 'Anna Lee', [a]: filled[a], [b]: filled[b] }), `${a} and ${b}`);
+      }
+    }
+  });
+});
+
+describe('buildObituaryDraft: a detail leaves with its joining words', () => {
+  const anna = { personName: 'Anna Lee' };
+  const first = (fields: ObituaryDraftFields): string => paragraphs({ ...anna, ...fields })[0];
+  const second = (fields: ObituaryDraftFields): string => paragraphs({ ...anna, ...fields })[1];
+
+  it('writes the first sentence from the age, the home and the date that are given', () => {
+    expect(first({ obituaryAge: '84' })).toBe('Anna Lee, 84, passed away.');
+    expect(first({ obituaryCity: 'Boston' })).toBe('Anna Lee, of Boston, passed away.');
+    expect(first({ obituaryState: 'MA', dateOfPassing: 'June 7, 2025' })).toBe('Anna Lee, of MA, passed away on June 7, 2025.');
+    expect(first({ obituaryAge: '84', obituaryCity: 'Boston', obituaryState: 'MA' })).toBe('Anna Lee, 84, of Boston, MA, passed away.');
+    expect(first({ obituaryDeathPlace: 'Mercy Hospital' })).toBe('Anna Lee passed away in Mercy Hospital.');
+  });
+
+  it('writes the service sentence from the place, date, time and officiant that are given', () => {
+    expect(second({ servicePlace: 'Oak Chapel' })).toBe('Funeral service will be held at Oak Chapel.');
+    expect(second({ serviceDate: 'June 10, 2025', serviceTime: '2:00 p.m.' })).toBe('Funeral service will be held on June 10, 2025 at 2:00 p.m.');
+    expect(second({ serviceOfficiant: 'Pastor John Cole' })).toBe('Funeral service will be held with Pastor John Cole officiating.');
+  });
+
+  it('writes no burial sentence without a cemetery, so a cremation reads right', () => {
+    expect(build({ ...filled, burialPlace: '', obituaryCemeteryLocation: '' })).not.toContain('Burial');
+    expect(second({ burialPlace: 'Oak Hill Cemetery' })).toBe('Burial will follow at Oak Hill Cemetery.');
+    expect(second({ obituaryCemeteryLocation: 'Boston, MA.' })).toBe('Burial will follow at Boston, MA.');
+    expect(second({ burialPrivate: true })).toBe('Burial will be private.');
+  });
+
+  it('writes the visitation sentence from what is given, and no service paragraph from nothing', () => {
+    expect(second({ visitationDate: 'June 9, 2025' })).toBe('Visitation will be held on June 9, 2025.');
+    expect(second({ visitationPlace: 'Hayes Home', visitationTime: '6 p.m.' })).toBe('Visitation will be held at Hayes Home at 6 p.m.');
+    expect(build({ ...anna, birthDate: 'May 2, 1940' })).toBe('Anna Lee passed away.\n\nAnna Lee was born on May 2, 1940.');
+  });
+
+  it('writes the birth sentence from the place, the parents and the date that are given', () => {
+    expect(second({ obituaryBirthPlace: 'Salem, MA' })).toBe('Anna Lee was born in Salem, MA.');
+    expect(second({ obituaryMotherName: 'Ruth Hayes' })).toBe('Anna Lee was born to Ruth Hayes.');
+    expect(second({ obituaryMotherName: 'Ruth', obituaryFatherName: 'Paul', birthDate: 'May 2, 1940' })).toBe('Anna Lee was born to Ruth and Paul on May 2, 1940.');
+  });
+
+  it('writes the school and job sentences from what is given', () => {
+    expect(second({ obituaryHighSchool: 'Salem High School' })).toBe('Anna Lee went to high school at Salem High School.');
+    expect(second({ obituaryGradYear: '1959' })).toBe('Anna Lee went to high school and graduated in 1959.');
+    expect(second({ obituaryJobTitle: 'teacher' })).toBe('Anna Lee worked as a teacher.');
+    expect(second({ obituaryCompany: 'Boston Schools', obituaryJobYears: '30' })).toBe('Anna Lee worked for Boston Schools for 30 years.');
+  });
+
+  it('names the person in the first sentence of a paragraph, whichever sentence that is', () => {
+    expect(second({ obituaryPronoun: 'she', obituaryHobbies: 'chess', obituaryAwards: 'a medal' })).toBe('Anna Lee enjoyed chess. She received a medal.');
+    expect(second({ obituaryPronoun: 'they', obituaryOrganizations: 'the choir' })).toBe('Anna Lee was involved in the choir.');
   });
 });
 
@@ -118,10 +190,10 @@ describe('buildObituaryDraft: parts that drop out', () => {
     expect(p2.endsWith('at 6:00 PM.')).toBe(true);
   });
 
-  it('drops the degree sentence only when degree and college are both empty', () => {
+  it('drops the degree sentence when degree and college are both empty, and writes what is given of the two', () => {
     expect(paragraphs({ ...filled, obituaryDegree: '', obituaryCollege: '' })[2]).not.toContain('went on to earn');
-    expect(paragraphs({ ...filled, obituaryDegree: '' })[2]).toContain('earn a [DEGREE] from Boston College.');
-    expect(paragraphs({ ...filled, obituaryCollege: '' })[2]).toContain('earn a Bachelor of Arts from [COLLEGE].');
+    expect(paragraphs({ ...filled, obituaryDegree: '' })[2]).toContain('She went on to study at Boston College. She worked');
+    expect(paragraphs({ ...filled, obituaryCollege: '' })[2]).toContain('She went on to earn a Bachelor of Arts. She worked');
     expect(paragraphs({ ...filled, obituaryDegree: 'Associate degree' })[2]).toContain('earn an Associate degree from');
   });
 
@@ -150,9 +222,9 @@ describe('buildObituaryDraft: age', () => {
     expect(paragraphs({ ...filled, obituaryAge: '', birthDate: '6/8/1941' })[0]).toContain(', 83, of');
   });
 
-  it('keeps [AGE] when a date is partial, impossible or in the wrong order', () => {
+  it('leaves the age out when a date is partial, impossible or in the wrong order', () => {
     for (const birthDate of ['1941', 'March 2', 'Feb 30, 1941', 'June 8, 2025', '']) {
-      expect(paragraphs({ ...filled, obituaryAge: '', birthDate })[0]).toContain(', [AGE], of');
+      expect(paragraphs({ ...filled, obituaryAge: '', birthDate })[0]).toMatch(/^Margaret Ellen Hayes, of Boston, MA, passed away/);
     }
   });
 });
@@ -160,6 +232,7 @@ describe('buildObituaryDraft: age', () => {
 const people = (...rows: [relation: string, name: string, city: string][]): string =>
   JSON.stringify(rows.map(([relation, name, city]) => ({ name, city, relation })));
 const preceded = people(['spouse', 'Tom', 'Salem']);
+const survivor = people(['child', 'Bo', '']);
 
 describe('buildObituaryDraft: pronoun', () => {
   const { obituaryPronoun: _pronoun, ...noPronoun } = filled;
@@ -167,32 +240,32 @@ describe('buildObituaryDraft: pronoun', () => {
   it('uses He for he and She for she', () => {
     expect(paragraphs({ ...filled, obituaryPronoun: 'he' })[2]).toContain('He went to high school');
     expect(paragraphs({ ...filled, obituaryPronoun: 'he' })[2]).toContain('He received the Teacher of the Year award and was involved in');
-    expect(paragraphs({ ...filled, obituaryPronoun: 'she', obituaryPrecededList: preceded })[3]).toContain('She is preceded in death by her spouse, Tom');
+    expect(paragraphs({ ...filled, obituaryPronoun: 'she', obituarySurvivorList: survivor, obituaryPrecededList: preceded })[3]).toContain('She is preceded in death by her spouse, Tom');
   });
 
   it('uses They with verbs that agree', () => {
-    const [, , p3, p4] = paragraphs({ ...filled, obituaryPronoun: 'they', obituaryPrecededList: preceded });
+    const [, , p3, p4] = paragraphs({ ...filled, obituaryPronoun: 'they', obituarySurvivorList: survivor, obituaryPrecededList: preceded });
     expect(p3).toContain('They went to high school');
     expect(p3).toContain('They received the Teacher of the Year award and were involved in the parish choir.');
     expect(p4).toContain('They are preceded in death by their spouse, Tom');
   });
 
-  it('keeps [He/She] and [his/her] when no pronoun is set, and when the value is unknown', () => {
+  it('uses the name, and no "his" or "her", when no pronoun is set, and when the value is unknown', () => {
     for (const fields of [noPronoun, { ...noPronoun, obituaryPronoun: 'it' }]) {
-      const [, , p3, p4] = paragraphs({ ...fields, obituaryPrecededList: preceded });
-      expect(p3).toContain('[He/She] went to high school');
-      expect(p3).toContain('and was involved in');
-      expect(p4).toContain('[He/She] is preceded in death by [his/her] spouse, Tom');
+      const [, , p3, p4] = paragraphs({ ...fields, obituarySurvivorList: survivor, obituaryPrecededList: preceded });
+      expect(p3).toContain('Margaret went to high school');
+      expect(p3).toContain('Margaret received the Teacher of the Year award and was involved in');
+      expect(p4).toBe('Margaret is survived by child, Bo. Margaret is preceded in death by spouse, Tom of Salem.');
     }
   });
 });
 
 describe('buildObituaryDraft: older values', () => {
   it('uses the name from The person when given, middle and surname are all empty', () => {
-    const text = build({ personName: 'Anna Lee' });
-    expect(text.startsWith('Anna Lee, [AGE], of')).toBe(true);
-    expect(text).toContain('Anna Lee was born in');
-    expect(text).toContain('Anna Lee is survived by');
+    const text = build({ personName: 'Anna Lee', obituaryAge: '86', obituaryBirthPlace: 'Tulsa', obituarySurvivors: 'her son, Tom' });
+    expect(text.startsWith('Anna Lee, 86, passed away.')).toBe(true);
+    expect(text).toContain('Anna Lee was born in Tulsa.');
+    expect(text).toContain('Anna Lee is survived by her son, Tom.');
   });
 
   it('uses the name from The person when the three parts synced back as empty strings', () => {
@@ -202,7 +275,7 @@ describe('buildObituaryDraft: older values', () => {
       obituaryMiddleName: '',
       obituarySurname: '',
     });
-    expect(text.startsWith('Anna Lee, ')).toBe(true);
+    expect(text).toBe('Anna Lee passed away.');
   });
 
   it('uses the given name for [NAME] and the typed parts for the full name', () => {
@@ -211,19 +284,19 @@ describe('buildObituaryDraft: older values', () => {
     expect(p3.startsWith('Margaret was born in')).toBe(true);
   });
 
-  it('keeps [GIVEN NAME] or [SURNAME] when only one of them is typed', () => {
-    expect(build({ obituarySurname: 'Hayes', personName: 'Anna Lee' }).startsWith('[GIVEN NAME] Hayes, ')).toBe(true);
+  it('writes the name parts that are typed when only some of them are', () => {
+    expect(build({ obituarySurname: 'Hayes', personName: 'Anna Lee' })).toBe('Hayes passed away.');
+    expect(build({ obituaryGivenName: 'Margaret', birthDate: 'May 2, 1940' })).toBe('Margaret passed away.\n\nMargaret was born on May 2, 1940.');
   });
 
   it('writes the older career text when the job fields are empty', () => {
-    const text = build({ obituaryCareer: 'a teacher for Boston Schools for 30 years.' });
-    expect(text).toContain('[He/She] worked as a teacher for Boston Schools for 30 years.');
-    expect(text).not.toContain('[JOB TITLE]');
+    const text = build({ personName: 'Anna Lee', obituaryCareer: 'a teacher for Boston Schools for 30 years.' });
+    expect(text).toBe('Anna Lee passed away.\n\nAnna Lee worked as a teacher for Boston Schools for 30 years.');
   });
 
   it('prefers the job fields over the older career text', () => {
     const text = build({ obituaryCareer: 'a nurse', obituaryJobTitle: 'cook' });
-    expect(text).toContain('worked as a cook for [COMPANY] for [NUMBER OF YEARS].');
+    expect(text).toContain('worked as a cook.');
     expect(text).not.toContain('a nurse');
   });
 
@@ -235,13 +308,14 @@ describe('buildObituaryDraft: older values', () => {
   it('keeps the older note as the last paragraph, trimmed, and adds none when blank', () => {
     const text = build({ personName: 'Anna Lee', obituaryNote: '  She will be missed.\n' });
     expect(text.endsWith('\n\nShe will be missed.')).toBe(true);
-    expect(text.split('\n\n')).toHaveLength(5);
-    expect(build({ personName: 'Anna Lee', obituaryNote: ' \n' }).split('\n\n')).toHaveLength(4);
+    expect(text.split('\n\n')).toHaveLength(2);
+    expect(build({ personName: 'Anna Lee', obituaryNote: ' \n' }).split('\n\n')).toHaveLength(1);
+    expect(build({ ...filled, obituaryNote: 'She will be missed.' }).split('\n\n')).toHaveLength(4);
   });
 });
 
 describe('paragraph 4: survivors and preceded', () => {
-  const p4 = (fields: ObituaryDraftFields): string => paragraphs(fields)[3];
+  const p4 = (fields: ObituaryDraftFields): string => paragraphs(fields).at(-1) ?? '';
   const base = { obituaryGivenName: 'Anna' };
   const one = people(['spouse', 'Ann', 'Boston']);
   const several = people(['spouse', 'Ann', 'Boston'], ['child', 'Bo', ''], ['child', 'Cy', 'Salem']);
@@ -250,7 +324,7 @@ describe('paragraph 4: survivors and preceded', () => {
     expect(p4({ ...base, obituaryPronoun: 'he', obituarySurvivorList: one })).toBe('Anna is survived by his spouse, Ann of Boston.');
     expect(p4({ ...base, obituaryPronoun: 'she', obituarySurvivorList: one })).toBe('Anna is survived by her spouse, Ann of Boston.');
     expect(p4({ ...base, obituaryPronoun: 'they', obituarySurvivorList: one })).toBe('Anna is survived by their spouse, Ann of Boston.');
-    expect(p4({ ...base, obituarySurvivorList: one })).toBe('Anna is survived by [his/her] spouse, Ann of Boston.');
+    expect(p4({ ...base, obituarySurvivorList: one })).toBe('Anna is survived by spouse, Ann of Boston.');
   });
 
   it('groups several survivors, joins with "and" before the last, and leaves out "of" without a city', () => {
@@ -274,14 +348,14 @@ describe('paragraph 4: survivors and preceded', () => {
     ];
     for (const [list, expected] of cases) {
       expect(p4({ ...base, obituaryPronoun: 'he', obituarySurvivorList: list })).toBe(`Anna is survived by ${expected}.`);
-      expect(p4({ ...base, obituaryPronoun: 'he', obituaryPrecededList: list })).toContain(`He is preceded in death by ${expected}.`);
+      expect(p4({ ...base, obituaryPronoun: 'he', obituaryPrecededList: list })).toBe(`Anna is preceded in death by ${expected}.`);
+      expect(p4({ ...base, obituaryPronoun: 'he', obituarySurvivorList: one, obituaryPrecededList: list })).toContain(` He is preceded in death by ${expected}.`);
     }
   });
 
-  it('keeps the bracket when there are no rows, and for a list that does not parse', () => {
-    const bracket = 'Anna is survived by [his/her] [RELATION], [SURVIVOR NAME] of [SURVIVOR CITY].';
+  it('writes no family paragraph when there are no rows, and for a list that does not parse', () => {
     for (const list of [undefined, '', '[]', 'not json', '{"a":1}', people(['uncle', 'X', ''])]) {
-      expect(p4({ ...base, obituarySurvivorList: list }), String(list)).toBe(bracket);
+      expect(build({ ...base, obituarySurvivorList: list }), String(list)).toBe('Anna passed away.');
     }
   });
 
@@ -295,7 +369,7 @@ describe('paragraph 4: survivors and preceded', () => {
   it('writes the preceded sentence with agreeing verbs, and drops it when empty', () => {
     const list = people(['parent', 'Joe', ''], ['parent', 'Sue', ''], ['child', 'Max', 'Lynn']);
     expect(p4({ ...base, obituaryPronoun: 'he', obituaryPrecededList: list })).toBe(
-      'Anna is survived by his [RELATION], [SURVIVOR NAME] of [SURVIVOR CITY]. He is preceded in death by his parents, Joe and Sue; and his child, Max of Lynn.',
+      'Anna is preceded in death by his parents, Joe and Sue; and his child, Max of Lynn.',
     );
     expect(p4({ ...base, obituaryPronoun: 'they', obituarySurvivorList: one, obituaryPrecededList: preceded })).toContain(
       ' They are preceded in death by their spouse, Tom of Salem.',
@@ -305,10 +379,11 @@ describe('paragraph 4: survivors and preceded', () => {
     }
   });
 
-  it('uses a blank name for a row without one', () => {
-    expect(p4({ ...base, obituaryPronoun: 'he', obituarySurvivorList: people(['child', '', 'Boston']) })).toBe(
-      'Anna is survived by his child, [SURVIVOR NAME] of Boston.',
+  it('leaves out a row without a name', () => {
+    expect(p4({ ...base, obituaryPronoun: 'he', obituarySurvivorList: people(['child', '', 'Boston'], ['child', 'Bo', ''], ['sibling', ' ', '']) })).toBe(
+      'Anna is survived by his child, Bo.',
     );
+    expect(build({ ...base, obituarySurvivorList: people(['child', '', 'Boston']) })).toBe('Anna passed away.');
   });
 
   it('has no "!" and no double space', () => {
@@ -360,14 +435,14 @@ describe('church', () => {
     expect(p2).not.toContain(' of St. Mark');
   });
 
-  it('keeps [OFFICIANT] when the officiant is empty', () => {
-    expect(paragraphs({ ...filled, serviceOfficiant: '' })[1]).toContain('with [OFFICIANT] of St. Mark officiating.');
+  it('leaves out the officiant and the place of worship when there is no officiant', () => {
+    expect(paragraphs({ ...filled, serviceOfficiant: '' })[1]).toMatch(/^Funeral service will be held at St\. Mark Church on June 10, 2025 at 2:00 PM\. Burial will follow/);
   });
 });
 
 describe('articles before a job title or degree', () => {
-  const job = (obituaryJobTitle: string): string => build({ obituaryJobTitle });
-  const degree = (obituaryDegree: string): string => build({ obituaryDegree });
+  const job = (obituaryJobTitle: string): string => build({ obituaryJobTitle, obituaryCompany: 'Acme' });
+  const degree = (obituaryDegree: string): string => build({ obituaryDegree, obituaryCollege: 'State College' });
 
   it('adds a or an by the first letter', () => {
     expect(job('teacher')).toContain('worked as a teacher for');
@@ -402,18 +477,17 @@ describe('articles before a job title or degree', () => {
 });
 
 describe('findTemplateBlanks and hasTemplateBlanks', () => {
-  it('is true for the untouched template and finds every distinct bracket in it', () => {
-    const empty = build({});
-    expect(hasTemplateBlanks(empty, copy)).toBe(true);
-    expect(new Set(findTemplateBlanks(empty, copy))).toEqual(new Set(empty.match(/\[[^\]]*\]/g)));
+  it('is false for a draft, with many details or few', () => {
+    expect(hasTemplateBlanks(build(filled), copy)).toBe(false);
+    expect(hasTemplateBlanks(build({ personName: 'Anna Lee' }), copy)).toBe(false);
   });
 
-  it('finds the new words', () => {
+  it('still finds the words the drafts wrote before they left empty details out', () => {
     expect(findTemplateBlanks('Died in [SERVICE LOCATION] with [COLLEGE].', copy)).toEqual(['[SERVICE LOCATION]', '[COLLEGE]']);
   });
 
-  it('still finds every bracket word from the Step 1 template', () => {
-    expect(copy.legacyBlanks.length).toBeGreaterThan(30);
+  it('still finds every bracket word from the older templates', () => {
+    expect(copy.legacyBlanks.length).toBeGreaterThan(50);
     for (const word of copy.legacyBlanks) {
       expect(findTemplateBlanks(`Text ${word} text`, copy), word).toEqual([word]);
     }

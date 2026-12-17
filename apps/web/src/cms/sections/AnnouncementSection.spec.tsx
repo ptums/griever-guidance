@@ -96,6 +96,6 @@ describe('AnnouncementSection', () => {
     render(<Ready />);
     expect(screen.queryByRole('region', { name: 'The announcement is ready.' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: "I'm comfortable sharing this" }));
-    expect(screen.getByRole('region', { name: 'The announcement is ready.' })).toHaveTextContent('begin sending it to your loved ones');
+    expect(screen.getByRole('region', { name: 'The announcement is ready.' })).toHaveTextContent('helps you send the announcement to people you choose. Premium members get the app.');
   });
 });

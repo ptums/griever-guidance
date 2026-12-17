@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { fill, screenCopy } from '@griever/copy';
 import { Sheet } from '@griever/ui';
 import type { SheetProps } from '@griever/ui';
+import { JOURNEY_ENABLED } from '../lib/journeyFlag';
 
 const copy = screenCopy('cmsWelcome');
 const shell = screenCopy('cmsShell');
 const checklist = screenCopy('cmsChecklist');
+const journey = screenCopy('journey');
 
 // Section names come from their own screens, so a rename flows through.
 const names = {
@@ -18,13 +20,17 @@ const names = {
   sections: shell.navLandmark,
   checklist: checklist.panelTitle,
   account: shell.navAccount,
+  next: journey.next,
+  skip: journey.skip,
+  allSteps: journey.allSteps,
 };
 
-// Step 3 is titled with the checklist panel name itself.
+// Step 3 is titled with the checklist panel name itself. The journey has no side list or Sections
+// landmark, so its guide describes the one-page-at-a-time flow instead.
 const STEPS = [
   { heading: copy.step1Heading, body: copy.step1Body, hint: null },
-  { heading: fill(copy.step2Heading, names), body: fill(copy.step2Body, names), hint: null },
-  { heading: names.checklist, body: fill(copy.step3Body, names), hint: fill(copy.step3Hint, names) },
+  { heading: fill(copy.step2Heading, names), body: fill(JOURNEY_ENABLED ? copy.step2BodyJourney : copy.step2Body, names), hint: null },
+  { heading: names.checklist, body: fill(JOURNEY_ENABLED ? copy.step3BodyJourney : copy.step3Body, names), hint: fill(copy.step3Hint, names) },
 ];
 const LAST = STEPS.length - 1;
 

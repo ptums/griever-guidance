@@ -1,0 +1,110 @@
+{
+  "account": "Account",
+  "addMember": "Add contributor",
+  "addMemberTooltip": "Adding a contributor is part of a paid plan.",
+  "titleNamed": "Planning for {name}",
+  "titleUnnamed": "Planning",
+  "progressLabel": "Your progress",
+  "partStep": "{part}: {step}",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Done for today",
+  "completeTitle": "Your planning journey is complete",
+  "completeBody": "You went through every step. Everything is saved. You can come back at any time to read or change anything.",
+  "completeBack": "Back to the last step",
+  "barLabel": "Move between steps",
+  "checkOffTitle": "Check off",
+  "checkOffIntro": "Tick what is already done. There is no rush.",
+  "checkOnlyIntro": "Nothing to write here. Tick what is already done, and leave the rest for later.",
+  "tipButton": "About: {item}",
+  "flowersTitle": "Flowers, programs and music",
+  "flowersBody": "This page is coming soon. Here you will plan the flowers, the programs and the music. For now, your funeral home or a florist can help.",
+  "flowersBack": "Go back",
+  "stepGroupName": "Check off: {phase}",
+  "whoYouLost": "Who you've lost",
+  "lovedOnes": "Loved ones",
+  "lovedOnesMenuLabel": "Your loved ones",
+  "addLovedOne": "Add loved one +",
+  "menu": "Menu",
+  "menuLabel": "Site menu",
+  "partOf": "Part {n} of {total}: {name}",
+  "progressText": "Part {n} of {total}: {name}. Step {step} of {steps}: {stepName}.",
+  "partStart": "Getting started",
+  "partTelling": "Telling people",
+  "partService": "The service",
+  "partObituary": "The obituary",
+  "partAfter": "Afterwards",
+  "skip": "Skip for now",
+  "allSteps": "See all steps",
+  "hideSteps": "Hide steps",
+  "allStepsLabel": "All steps",
+  "youAreHere": "You are here",
+  "stepDone": "Done",
+  "stepStarted": "Started",
+  "savedNote": "Everything is saved as you type. You can stop at any time, and this page keeps your place.",
+  "todayLabel": "Today's visit",
+  "todayPlanBoth": "A short visit is enough. Today: {pages} to fill in, then {ticks} to tick off.",
+  "todayPlanPages": "A short visit is enough. Today: {pages} to fill in.",
+  "todayPlanTicks": "A short visit is enough. Today: {ticks} to tick off.",
+  "pageCountOne": "1 page",
+  "pageCountMany": "{n} pages",
+  "tickCountOne": "1 thing",
+  "tickCountMany": "{n} things",
+  "todayOf": "Step {n} of {total} today",
+  "ticksTitle": "Check off",
+  "ticksIntro": "Tick anything that is already taken care of. The rest can wait for another day.",
+  "restTitle": "That's enough for today",
+  "restBody": "You did what you set out to do. Everything is saved. The rest will keep until you are ready.",
+  "keepGoing": "Keep going",
+  "caughtUpTitle": "Nothing is waiting",
+  "caughtUpBody": "Everything has been filled in or ticked off. You can look anything over from See all steps.",
+  "backToToday": "Back to today",
+  "introListName": "What to expect",
+  "partIntros": {
+    "start": {
+      "body": "Start here. Tell us who you lost. Then check off the first urgent tasks. A funeral home will help with many of them.",
+      "items": [
+        "Write their name and dates.",
+        "Choose a funeral home.",
+        "Line up care for kids and pets.",
+        "Tick off the urgent first tasks."
+      ]
+    },
+    "telling": {
+      "body": "Now you let people know. You write one short note. We start it for you from what you typed. Nothing is sent from this site.",
+      "items": [
+        "Tell close family by phone first.",
+        "Read the note we started for you.",
+        "Change it until it sounds right.",
+        "Tick off who you have told."
+      ]
+    },
+    "service": {
+      "body": "This part plans the service. You fill in dates, times, and places. Fill in only the parts you plan to have. You can change it all later.",
+      "items": [
+        "Choose burial or cremation.",
+        "Set the visitation time and place.",
+        "Set the service time and place.",
+        "Tick off tasks like flowers and music."
+      ]
+    },
+    "obituary": {
+      "body": "Here you write the obituary. We take it step by step. You answer small questions about their life. The site turns your answers into one draft.",
+      "items": [
+        "Share facts about their life.",
+        "List the family they leave behind.",
+        "Name the funeral home.",
+        "Read the draft and make it yours."
+      ]
+    },
+    "after": {
+      "body": "This last part comes after the service. These tasks take weeks or months. There is no rush. Do them when you feel ready.",
+      "items": [
+        "Tell banks and government offices.",
+        "Send thank-you notes.",
+        "Close or hand off their accounts.",
+        "Settle the will and property."
+      ]
+    }
+  }
+}

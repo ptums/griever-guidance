@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Copy for the focused journey (experiment, behind VITE_FEATURE_JOURNEY)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "account",
+    "addMember",
+    "addMemberTooltip",
+    "titleNamed",
+    "titleUnnamed",
+    "progressLabel",
+    "partStep",
+    "back",
+    "next",
+    "finish",
+    "completeTitle",
+    "completeBody",
+    "completeBack",
+    "barLabel",
+    "checkOffTitle",
+    "checkOffIntro",
+    "checkOnlyIntro",
+    "tipButton",
+    "flowersTitle",
+    "flowersBody",
+    "flowersBack",
+    "stepGroupName",
+    "whoYouLost",
+    "lovedOnes",
+    "lovedOnesMenuLabel",
+    "addLovedOne",
+    "menu",
+    "menuLabel",
+    "partOf",
+    "progressText",
+    "partStart",
+    "partTelling",
+    "partService",
+    "partObituary",
+    "partAfter",
+    "skip",
+    "allSteps",
+    "hideSteps",
+    "allStepsLabel",
+    "youAreHere",
+    "stepDone",
+    "stepStarted",
+    "savedNote",
+    "todayLabel",
+    "todayPlanBoth",
+    "todayPlanPages",
+    "todayPlanTicks",
+    "pageCountOne",
+    "pageCountMany",
+    "tickCountOne",
+    "tickCountMany",
+    "todayOf",
+    "ticksTitle",
+    "ticksIntro",
+    "restTitle",
+    "restBody",
+    "keepGoing",
+    "caughtUpTitle",
+    "caughtUpBody",
+    "backToToday",
+    "introListName",
+    "partIntros"
+  ],
+  "properties": {
+    "account": {
+      "$ref": "#/$defs/text"
+    },
+    "addMember": {
+      "$ref": "#/$defs/text"
+    },
+    "addMemberTooltip": {
+      "$ref": "#/$defs/text"
+    },
+    "titleNamed": {
+      "$ref": "#/$defs/text"
+    },
+    "titleUnnamed": {
+      "$ref": "#/$defs/text"
+    },
+    "progressLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "partStep": {
+      "$ref": "#/$defs/text"
+    },
+    "back": {
+      "$ref": "#/$defs/text"
+    },
+    "next": {
+      "$ref": "#/$defs/text"
+    },
+    "finish": {
+      "$ref": "#/$defs/text"
+    },
+    "completeTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "completeBody": {
+      "$ref": "#/$defs/text"
+    },
+    "completeBack": {
+      "$ref": "#/$defs/text"
+    },
+    "barLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "checkOffTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "checkOffIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "checkOnlyIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "tipButton": {
+      "$ref": "#/$defs/text"
+    },
+    "flowersTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "flowersBody": {
+      "$ref": "#/$defs/text"
+    },
+    "flowersBack": {
+      "$ref": "#/$defs/text"
+    },
+    "stepGroupName": {
+      "$ref": "#/$defs/text"
+    },
+    "whoYouLost": {
+      "$ref": "#/$defs/text"
+    },
+    "lovedOnes": {
+      "$ref": "#/$defs/text"
+    },
+    "lovedOnesMenuLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "addLovedOne": {
+      "$ref": "#/$defs/text"
+    },
+    "menu": {
+      "$ref": "#/$defs/text"
+    },
+    "menuLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "partOf": {
+      "$ref": "#/$defs/text"
+    },
+    "progressText": {
+      "$ref": "#/$defs/text"
+    },
+    "partStart": {
+      "$ref": "#/$defs/text"
+    },
+    "partTelling": {
+      "$ref": "#/$defs/text"
+    },
+    "partService": {
+      "$ref": "#/$defs/text"
+    },
+    "partObituary": {
+      "$ref": "#/$defs/text"
+    },
+    "partAfter": {
+      "$ref": "#/$defs/text"
+    },
+    "skip": {
+      "$ref": "#/$defs/text"
+    },
+    "allSteps": {
+      "$ref": "#/$defs/text"
+    },
+    "hideSteps": {
+      "$ref": "#/$defs/text"
+    },
+    "allStepsLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "youAreHere": {
+      "$ref": "#/$defs/text"
+    },
+    "stepDone": {
+      "$ref": "#/$defs/text"
+    },
+    "stepStarted": {
+      "$ref": "#/$defs/text"
+    },
+    "savedNote": {
+      "$ref": "#/$defs/text"
+    },
+    "todayLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "todayPlanBoth": {
+      "$ref": "#/$defs/text"
+    },
+    "todayPlanPages": {
+      "$ref": "#/$defs/text"
+    },
+    "todayPlanTicks": {
+      "$ref": "#/$defs/text"
+    },
+    "pageCountOne": {
+      "$ref": "#/$defs/text"
+    },
+    "pageCountMany": {
+      "$ref": "#/$defs/text"
+    },
+    "tickCountOne": {
+      "$ref": "#/$defs/text"
+    },
+    "tickCountMany": {
+      "$ref": "#/$defs/text"
+    },
+    "todayOf": {
+      "$ref": "#/$defs/text"
+    },
+    "ticksTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "ticksIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "restTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "restBody": {
+      "$ref": "#/$defs/text"
+    },
+    "keepGoing": {
+      "$ref": "#/$defs/text"
+    },
+    "caughtUpTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "caughtUpBody": {
+      "$ref": "#/$defs/text"
+    },
+    "backToToday": {
+      "$ref": "#/$defs/text"
+    },
+    "introListName": {
+      "$ref": "#/$defs/text"
+    },
+    "partIntros": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "telling",
+        "service",
+        "obituary",
+        "after"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "telling": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "service": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "obituary": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "after": {
+          "$ref": "#/$defs/partIntro"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "partIntro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "body",
+        "items"
+      ],
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/text"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  }
+}

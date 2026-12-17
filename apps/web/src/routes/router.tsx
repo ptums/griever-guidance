@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import type { Location, RouteObject } from 'react-router';
 import App from '../app/app';
 import { captureJoinLink } from '../lib/joinLink';
+import { FlowerArrangement } from './FlowerArrangement';
 import { NotFound } from './NotFound';
 import { SECTIONS } from './paths';
 
@@ -34,7 +35,7 @@ function RouteShell() {
  * Data-mode routes, no loaders. `/`, `/sign-in`, `/sign-up`, `/join` and the editor's person pages
  * all render today's App (one layout route, so moving between them does not remount it); the App
  * reads the editor's spot from the URL (person pages, `/people`, `/account`, `/start` and checklist items). With the editor off, App shows NotFound for the person
- * pages. Anything else is NotFound. `app` is the App's element, so tests can render the real table
+ * pages. `/flower-arrangement` is its own page, outside the App. Anything else is NotFound. `app` is the App's element, so tests can render the real table
  * around the App they set up.
  */
 export function routesWith(app: ReactElement): RouteObject[] {
@@ -63,6 +64,7 @@ export function routesWith(app: ReactElement): RouteObject[] {
             { path: 'start/guide/:itemId', element: null },
           ],
         },
+        { path: 'flower-arrangement', element: <FlowerArrangement /> },
         { path: '*', element: <NotFound /> },
       ],
     },

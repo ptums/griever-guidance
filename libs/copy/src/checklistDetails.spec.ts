@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { checklistDetail, mergeChecklistDetails } from './checklistDetails';
 import type { ChecklistDetail } from './checklistDetails';
+import { screenCopy } from './index';
 
 const DIR = join(import.meta.dirname, '..', 'checklist');
 const readJson = (name: string): unknown => JSON.parse(readFileSync(join(DIR, name), 'utf8'));
@@ -18,7 +19,7 @@ function allStrings(value: unknown): string[] {
   return [];
 }
 
-const entry: ChecklistDetail = { whatItIs: 'a', whyItMatters: 'b' };
+const entry: ChecklistDetail = { whatItIs: 'a', whyItMatters: 'b', tip: ['c'] };
 
 describe('checklistDetail', () => {
   it('returns null for an unknown id', () => {
@@ -50,7 +51,21 @@ describe('checklist detail files', () => {
   });
 
   it('the schema rejects an entry with no whatItIs', () => {
-    expect(validate({ a: { whyItMatters: 'b' } })).toBe(false);
+    expect(validate({ a: { whyItMatters: 'b', tip: ['c'] } })).toBe(false);
+  });
+
+  it('the schema rejects an entry with no tip, and a tip of more than 3 paragraphs', () => {
+    expect(validate({ a: { whatItIs: 'a', whyItMatters: 'b' } })).toBe(false);
+    expect(validate({ a: { ...entry, tip: ['1', '2', '3', '4'] } })).toBe(false);
+  });
+
+  // The tip is read by a tired person in a small box: short sentences in plain words (4th grade reading level).
+  it.each(Object.keys(screenCopy('cmsChecklist').items))('%s has a tip of short sentences', (id) => {
+    const tip = checklistDetail(id)?.tip ?? [];
+    expect(tip.length).toBeGreaterThan(0);
+    for (const sentence of tip.join(' ').split(/(?<=[.?])\s+/)) {
+      expect(sentence.split(/\s+/).length, sentence).toBeLessThanOrEqual(20);
+    }
   });
 
   it.each(files)('%s has no exclamation points', (file) => {
@@ -67,8 +82,8 @@ describe('production behaviour and file overlap', () => {
 
   it('keeps the early entry on a duplicate in production', () => {
     vi.stubEnv('NODE_ENV', 'production');
-    const early: ChecklistDetail = { whatItIs: 'early', whyItMatters: 'b' };
-    const later: ChecklistDetail = { whatItIs: 'later', whyItMatters: 'b' };
+    const early: ChecklistDetail = { ...entry, whatItIs: 'early' };
+    const later: ChecklistDetail = { ...entry, whatItIs: 'later' };
     expect(mergeChecklistDetails({ a: early }, { a: later }).a).toBe(early);
   });
 

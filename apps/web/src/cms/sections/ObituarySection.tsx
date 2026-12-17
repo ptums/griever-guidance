@@ -50,10 +50,12 @@ interface Props {
   onNext?: () => void;
   /** Gets only the date that changed (birth, passing). The person shows the same values. */
   onPersonChange: (patch: PersonSharedPatch) => void;
+  /** Journey mode: the wizard step to show. The journey owns the progress and the Back and Next buttons. */
+  journeyStep?: string;
 }
 
 /** The obituary template fields, and the obituary text. The text follows the fields until edited. */
-export function ObituarySection({ personId, values, onChange, onServiceChange, onReadyChange, nextSection, onNext, onPersonChange }: Props) {
+export function ObituarySection({ personId, values, onChange, onServiceChange, onReadyChange, nextSection, onNext, onPersonChange, journeyStep }: Props) {
   const prefill = buildObituaryDraft(
     { ...values, dateOfPassing: values.dateOfPassing ?? undefined },
     draftCopy,
@@ -87,6 +89,7 @@ export function ObituarySection({ personId, values, onChange, onServiceChange, o
         onServiceChange={onServiceChange}
         onPersonChange={onPersonChange}
         review={review}
+        journeyStep={journeyStep}
         intro={<p className="m-0">{copy.intro}</p>}
       />
     </div>

@@ -238,7 +238,7 @@ test('Announcement phone nudge: shows when Ready with focus on it, Got it keeps 
   await page.getByLabel('Their name').fill('Margaret Hayes');
   await openSection(page, 'Announcement', 'Announcement');
   const nudge = page.getByRole('region', { name: 'The announcement is ready.' });
-  const line = page.getByText('Open the Grievers Guidance phone app to begin sending it to your loved ones.');
+  const line = page.getByText('When you are ready, the Grievers Guidance phone app helps you send the announcement to people you choose.');
   await expect(nudge).toHaveCount(0);
   const toggle = page.getByRole('button', { name: "I'm comfortable sharing this" });
   await toggle.click();
