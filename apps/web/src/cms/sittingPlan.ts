@@ -1,6 +1,6 @@
 import type { ChecklistItemId } from '@griever/shared';
 import type { Session } from '@griever/hooks';
-import { stepDone } from './journeySteps';
+import { partOf, stepDone } from './journeySteps';
 import type { JourneyStep } from './journeySteps';
 
 /**
@@ -15,8 +15,10 @@ export const TICKS_PER_SITTING = 5;
 /** Fewer ticks than this left means the visit leans on pages instead. */
 const FEW_TICKS = 4;
 
-/** Today's plan: the pages to fill in, then the ticks. Both can be empty (all caught up). */
+/** Today's plan: a part's starter screen when its part is new, the pages to fill in, then the ticks. */
 export interface Sitting {
+  /** The starter screen of the first page's part, the first time that part comes up. */
+  intro: JourneyStep | null;
   pages: JourneyStep[];
   ticks: ChecklistItemId[];
 }
@@ -70,7 +72,13 @@ export function buildSitting(steps: readonly JourneyStep[], person: Session, han
     step.kind === 'check' ? step.items.filter((id) => person.checklist?.[id] === undefined) : [],
   );
   const pages = openPages.slice(0, openTicks.length < FEW_TICKS ? PAGES_WHEN_FEW_TICKS : PAGES_PER_SITTING);
-  return { pages, ticks: openTicks.slice(0, TICKS_PER_SITTING) };
+  // A new part opens with its starter screen, once: pressing Next on it puts it in handled.
+  const first = pages[0];
+  const intro =
+    first === undefined
+      ? null
+      : (steps.find((step) => step.kind === 'intro' && partOf(step) === partOf(first) && !handled.includes(step.key)) ?? null);
+  return { intro, pages, ticks: openTicks.slice(0, TICKS_PER_SITTING) };
 }
 
 /** A date like 2026-12-16, in this device's own time: a visit belongs to the person's day, not UTC's. */
@@ -82,6 +90,7 @@ export function localDay(now: Date = new Date()): string {
 
 interface StoredPlan {
   day: string;
+  introKey: string | null;
   pageKeys: string[];
   ticks: ChecklistItemId[];
   index: number;
@@ -97,6 +106,10 @@ function parsePlan(raw: string | null): StoredPlan | null {
   }
   const plan = parsed as Partial<StoredPlan>;
   if (typeof plan.day !== 'string' || !Array.isArray(plan.pageKeys) || !Array.isArray(plan.ticks) || typeof plan.index !== 'number') {
+    return null;
+  }
+  // A plan saved before starter screens existed has no introKey; it reads as stale and is rebuilt.
+  if (typeof plan.introKey !== 'string' && plan.introKey !== null) {
     return null;
   }
   return plan as StoredPlan;
@@ -116,8 +129,12 @@ export function readPlan(personId: string, steps: readonly JourneyStep[], day: s
     if (pages.some((page) => page === undefined || page.kind !== 'section')) {
       return null;
     }
-    const sitting = { pages: pages as JourneyStep[], ticks: plan.ticks };
-    const units = sitting.pages.length + (sitting.ticks.length > 0 ? 1 : 0);
+    const intro = plan.introKey === null ? null : steps.find((s) => s.key === plan.introKey);
+    if (intro !== null && (intro === undefined || intro.kind !== 'intro')) {
+      return null;
+    }
+    const sitting = { intro: intro ?? null, pages: pages as JourneyStep[], ticks: plan.ticks };
+    const units = (sitting.intro === null ? 0 : 1) + sitting.pages.length + (sitting.ticks.length > 0 ? 1 : 0);
     return { sitting, index: Math.min(Math.max(plan.index, 0), units) };
   } catch {
     return null;
@@ -127,7 +144,13 @@ export function readPlan(personId: string, steps: readonly JourneyStep[], day: s
 /** Saves today's plan and the place in it. A failure is ignored: tomorrow simply starts fresh. */
 export function writePlan(personId: string, day: string, sitting: Sitting, index: number): void {
   try {
-    const plan: StoredPlan = { day, pageKeys: sitting.pages.map((p) => p.key), ticks: [...sitting.ticks], index };
+    const plan: StoredPlan = {
+      day,
+      introKey: sitting.intro === null ? null : sitting.intro.key,
+      pageKeys: sitting.pages.map((p) => p.key),
+      ticks: [...sitting.ticks],
+      index,
+    };
     window.localStorage.setItem(planKey(personId), JSON.stringify(plan));
   } catch {
     // Blocked or full storage: the visit still works, it just starts over next time.

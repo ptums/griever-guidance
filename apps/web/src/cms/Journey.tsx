@@ -73,7 +73,7 @@ function StepList({ id, steps, index, person, onJump }: { id: string; steps: rea
                       aria-current={here ? 'step' : undefined}
                       onClick={() => onJump(at)}
                     >
-                      <span>{step.kind === 'section' ? step.pageName : step.name}</span>
+                      <span>{step.kind === 'section' ? step.pageName : step.kind === 'intro' ? copy.introListName : step.name}</span>
                       {here ? <span className="jr-steplist-here">{copy.youAreHere}</span> : <DoneMark state={stepDone(step, person)} />}
                     </button>
                   </li>
@@ -230,6 +230,24 @@ type Props = JourneyHandlers;
 
 /** One page of the journey: the current part (or wizard step) and nothing else. */
 export function StepBody({ step, person, onSectionChange, onReadyChange, onChecklistChange }: Props & { step: JourneyStep }) {
+  if (step.kind === 'intro') {
+    const intro = copy.partIntros[step.partKey];
+    return (
+      <section className="flex flex-col gap-4">
+        <h2 data-journey-heading="" tabIndex={-1} className="m-0">
+          {step.name}
+        </h2>
+        <p className="m-0">{intro.body}</p>
+        <ul className="m-0 flex list-disc flex-col gap-1 pl-5">
+          {intro.items.map((item) => (
+            <li key={item} className="m-0">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   if (step.kind === 'check') {
     return (
       <section className="flex flex-col gap-4">

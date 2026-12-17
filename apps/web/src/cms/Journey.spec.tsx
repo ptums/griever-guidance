@@ -29,27 +29,34 @@ beforeEach(() => {
 });
 
 describe('Journey', () => {
-  it('opens on The person with a progress bar and no Back', () => {
+  it('opens on the Getting started starter screen with a progress bar and no Back', () => {
     setup();
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Getting started');
+    expect(screen.getByText('Write their name and dates.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     expect(screen.getByText('Part 1 of 5: Getting started')).toBeInTheDocument();
     expect(bar()).toHaveAttribute('aria-valuemin', '1');
     expect(bar()).toHaveAttribute('aria-valuemax', String(steps.length));
     expect(bar()).toHaveAttribute('aria-valuenow', '1');
-    expect(bar()).toHaveAttribute('aria-valuetext', `Part 1 of 5: Getting started. Step 1 of ${steps.length}: The person.`);
+    expect(bar()).toHaveAttribute('aria-valuetext', `Part 1 of 5: Getting started. Step 1 of ${steps.length}: Getting started.`);
   });
 
   it('moves between parts with Next and Back, and keeps the progress in step', async () => {
     setup();
     await userEvent.click(next());
     expect(bar()).toHaveAttribute('aria-valuenow', '2');
-    // The second page is the first check-off page; nothing from another part shows.
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
+    // The next page is the first check-off page; nothing from another part shows.
+    await userEvent.click(next());
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+    // The next part opens with its own starter screen before its first page.
+    await userEvent.click(next());
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Telling people');
     await userEvent.click(next());
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Announcement');
     await userEvent.click(back());
-    expect(bar()).toHaveAttribute('aria-valuenow', '2');
+    expect(bar()).toHaveAttribute('aria-valuenow', '4');
+    await userEvent.click(back());
     await userEvent.click(back());
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
   });
@@ -70,7 +77,7 @@ describe('Journey', () => {
     const list = screen.getByRole('navigation', { name: 'All steps' });
     const current = list.querySelectorAll('[aria-current="step"]');
     expect(current).toHaveLength(1);
-    expect(current[0]).toHaveTextContent('The person');
+    expect(current[0]).toHaveTextContent('What to expect');
     await userEvent.click(within(list).getByRole('button', { name: 'Announcement' }));
     expect(screen.queryByRole('navigation', { name: 'All steps' })).toBeNull();
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Announcement');
@@ -85,7 +92,8 @@ describe('Journey', () => {
     expect(within(list).getByRole('button', { name: 'Announcement Done' })).toBeInTheDocument();
     expect(within(list).getByRole('button', { name: /Right away.*Started$/ })).toBeInTheDocument();
     // The current step shows You are here, never a mark; an untouched step shows nothing.
-    expect(within(list).getByRole('button', { name: 'The person You are here' })).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: 'What to expect You are here' })).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: 'The person Done' })).toBeInTheDocument();
     expect(within(list).getByRole('button', { name: 'Thank-yous' })).toBeInTheDocument();
   });
 
@@ -184,7 +192,7 @@ describe('Journey', () => {
 describe('JourneyEmpty', () => {
   it('opens on the first step; an owner can start, a member has no create path (C11)', () => {
     const { unmount } = render(<JourneyEmpty canCreate holding={false} onCreate={vi.fn()} />);
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Getting started');
     expect(bar()).toHaveAttribute('aria-valuenow', '1');
     expect(screen.getByRole('button', { name: /someone I've lost/i })).toBeInTheDocument();
     unmount();

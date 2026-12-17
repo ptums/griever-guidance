@@ -13,6 +13,13 @@ const checklistCopy = screenCopy('cmsChecklist');
 /** One page of the journey. A part is a section; the Service and Obituary parts have several pages (their wizard steps). */
 export type JourneyStep =
   | {
+      /** The starter screen that opens a part: what it is for, in a few short sentences and bullets. */
+      kind: 'intro';
+      key: string;
+      partKey: JourneyPartKey;
+      name: string;
+    }
+  | {
       kind: 'section';
       key: string;
       section: SectionKey;
@@ -99,7 +106,18 @@ export function buildJourney(): JourneyStep[] {
     }
   });
   slots.sort((a, b) => a.phase - b.phase || a.rank - b.rank);
-  return slots.flatMap((slot) => slot.steps);
+  // Every part opens with a starter screen: what the part is for, before its first ask.
+  const out: JourneyStep[] = [];
+  const opened = new Set<JourneyPartKey>();
+  slots.flatMap((slot) => slot.steps).forEach((step) => {
+    const part = partOf(step);
+    if (!opened.has(part)) {
+      opened.add(part);
+      out.push({ kind: 'intro', key: `intro:${part}`, partKey: part, name: PART_NAMES[part] });
+    }
+    out.push(step);
+  });
+  return out;
 }
 
 /** The values the progress bar and its text use. n is 1-based. */
@@ -139,6 +157,9 @@ const PHASE_PART: Partial<Record<ChecklistPhaseKey, JourneyPartKey>> = {
 
 /** The part a step belongs to. Anything not named above falls into the last part. */
 export function partOf(step: JourneyStep): JourneyPartKey {
+  if (step.kind === 'intro') {
+    return step.partKey;
+  }
   if (step.kind === 'section') {
     return SECTION_PART[step.section] ?? 'after';
   }
@@ -173,6 +194,10 @@ export type StepDoneState = 'done' | 'started' | 'none';
  * follows its items (all ticked = done, some = started). Never from the position in the journey.
  */
 export function stepDone(step: JourneyStep, person: DoneFields): StepDoneState {
+  // A starter screen asks for nothing, so it is never marked.
+  if (step.kind === 'intro') {
+    return 'none';
+  }
   if (step.kind === 'check') {
     const states = step.items.filter((id) => person.checklist?.[id] !== undefined);
     if (states.length === step.items.length) {

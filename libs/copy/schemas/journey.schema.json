@@ -58,7 +58,9 @@
     "keepGoing",
     "caughtUpTitle",
     "caughtUpBody",
-    "backToToday"
+    "backToToday",
+    "introListName",
+    "partIntros"
   ],
   "properties": {
     "account": {
@@ -225,12 +227,63 @@
     },
     "backToToday": {
       "$ref": "#/$defs/text"
+    },
+    "introListName": {
+      "$ref": "#/$defs/text"
+    },
+    "partIntros": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "telling",
+        "service",
+        "obituary",
+        "after"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "telling": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "service": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "obituary": {
+          "$ref": "#/$defs/partIntro"
+        },
+        "after": {
+          "$ref": "#/$defs/partIntro"
+        }
+      }
     }
   },
   "$defs": {
     "text": {
       "type": "string",
       "minLength": 1
+    },
+    "partIntro": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "body",
+        "items"
+      ],
+      "properties": {
+        "body": {
+          "$ref": "#/$defs/text"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
     }
   }
 }

@@ -26,21 +26,26 @@ beforeEach(() => {
 });
 
 describe('SittingView', () => {
-  it('opens on a day-sized plan: the first page, the plan in words, and the place in today', () => {
+  it('opens on the part\'s starter screen: the plan in words, and the place in today', () => {
     setup();
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Getting started');
+    expect(screen.getByText('Start here. Tell us who you lost. Then check off the first urgent tasks. A funeral home will help with many of them.')).toBeInTheDocument();
+    expect(screen.getByText('Write their name and dates.')).toBeInTheDocument();
     expect(screen.getByText('A short visit is enough. Today: 2 pages to fill in, then 5 things to tick off.')).toBeInTheDocument();
-    expect(screen.getByText('1 of 3 today')).toBeInTheDocument();
+    expect(screen.getByText('1 of 4 today')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
   });
 
-  it('walks pages first, then the quick ticks, then rests with everything saved', async () => {
+  it('walks the starter screen, the pages, then the quick ticks, then rests with everything saved', async () => {
     const props = setup();
+    await userEvent.click(next());
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The person');
     await userEvent.click(next());
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Announcement');
     await userEvent.click(next());
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Check off');
-    expect(screen.getByText('3 of 3 today')).toBeInTheDocument();
+    expect(screen.getByText('4 of 4 today')).toBeInTheDocument();
     // The urgent right-away items are today's ticks, one tap each.
     const first = screen.getAllByRole('button', { pressed: false })[0];
     await userEvent.click(first);
@@ -61,13 +66,17 @@ describe('SittingView', () => {
     await userEvent.click(next());
     await userEvent.click(next());
     await userEvent.click(next());
+    await userEvent.click(next());
     await userEvent.click(screen.getByRole('button', { name: 'Keep going' }));
-    // The person and Announcement pages were pressed Next on, so the service pages are up.
+    // The person and Announcement were pressed Next on, so the service part opens with its starter screen.
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('The service');
+    await userEvent.click(next());
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Visitation');
   });
 
   it('skipping a page leaves it for another day: it stays in the next batch', async () => {
     setup();
+    await userEvent.click(next());
     await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
     await userEvent.click(next());
     await userEvent.click(next());
@@ -80,10 +89,11 @@ describe('SittingView', () => {
       <SittingView person={person} onSectionChange={vi.fn()} onReadyChange={vi.fn()} onChecklistChange={vi.fn()} onAllSteps={vi.fn()} />,
     );
     await userEvent.click(next());
+    await userEvent.click(next());
     unmount();
     setup();
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Announcement');
-    expect(screen.getByText('2 of 3 today')).toBeInTheDocument();
+    expect(screen.getByText('3 of 4 today')).toBeInTheDocument();
   });
 
   it('says so, calmly, when nothing at all is waiting', () => {
@@ -106,13 +116,13 @@ describe('SittingView', () => {
 describe('JourneyHome', () => {
   it('opens on the day visit, switches to the full journey, and comes back to today', async () => {
     render(<JourneyHome person={person} onSectionChange={vi.fn()} onReadyChange={vi.fn()} onChecklistChange={vi.fn()} />);
-    expect(screen.getByText('1 of 3 today')).toBeInTheDocument();
+    expect(screen.getByText('1 of 4 today')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'See all steps' }));
     // The full journey arrives with its step list already open: the button promised a list.
     expect(screen.getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Hide steps' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'All steps' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Back to today' }));
-    expect(screen.getByText('1 of 3 today')).toBeInTheDocument();
+    expect(screen.getByText('1 of 4 today')).toBeInTheDocument();
   });
 });

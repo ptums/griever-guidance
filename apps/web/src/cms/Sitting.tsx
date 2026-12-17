@@ -24,9 +24,9 @@ function planText(sitting: Sitting): string {
   return fill(copy.todayPlanTicks, { ticks: tickCount(ticks) });
 }
 
-/** How many units today holds: each page, plus one quick-ticks page when there are ticks. */
+/** How many units today holds: a part's starter screen when one is due, each page, plus one tick page when there are ticks. */
 function unitCount(sitting: Sitting): number {
-  return sitting.pages.length + (sitting.ticks.length > 0 ? 1 : 0);
+  return (sitting.intro === null ? 0 : 1) + sitting.pages.length + (sitting.ticks.length > 0 ? 1 : 0);
 }
 
 interface Props extends JourneyHandlers {
@@ -55,7 +55,10 @@ export function SittingView(props: Props) {
 
   const units = unitCount(sitting);
   const resting = index >= units;
-  const onTicks = !resting && index >= sitting.pages.length;
+  // The starter screen comes first; the page indexes shift past it.
+  const offset = sitting.intro === null ? 0 : 1;
+  const onIntro = !resting && sitting.intro !== null && index === 0;
+  const onTicks = !resting && index >= offset + sitting.pages.length;
   // Caught up: the day opened, or Keep going arrived, with nothing left at all.
   const caughtUp = units === 0;
 
@@ -80,7 +83,15 @@ export function SittingView(props: Props) {
   /** Next on a page: taken care of, not offered again. Skip leaves it for another day. */
   function nextFromPage(taken: boolean) {
     if (taken) {
-      writeHandled(person.id, sitting.pages[index].key);
+      writeHandled(person.id, sitting.pages[index - offset].key);
+    }
+    go(index + 1);
+  }
+
+  /** Next on a starter screen: read once, never shown again. */
+  function nextFromIntro() {
+    if (sitting.intro !== null) {
+      writeHandled(person.id, sitting.intro.key);
     }
     go(index + 1);
   }
@@ -108,6 +119,8 @@ export function SittingView(props: Props) {
       </h2>
       <p className="m-0">{copy.restBody}</p>
     </section>
+  ) : onIntro && sitting.intro !== null ? (
+    <StepBody {...props} step={sitting.intro} />
   ) : onTicks ? (
     <section className="flex flex-col gap-4">
       <h2 data-journey-heading="" tabIndex={-1} className="m-0">
@@ -117,7 +130,7 @@ export function SittingView(props: Props) {
       <CheckOffList items={sitting.ticks} checklist={person.checklist} onChange={onChecklistChange} />
     </section>
   ) : (
-    <StepBody {...props} step={sitting.pages[index]} />
+    <StepBody {...props} step={sitting.pages[index - offset]} />
   );
 
   return (
@@ -137,7 +150,7 @@ export function SittingView(props: Props) {
       <div className="jr-card flex flex-col gap-6">
         {/* The card keeps its height so nothing jumps; on the quiet screens the message sits in its middle, not lost at the top. */}
         <div
-          key={caughtUp ? 'caught-up' : resting ? 'rest' : onTicks ? 'ticks' : sitting.pages[index].key}
+          key={caughtUp ? 'caught-up' : resting ? 'rest' : onIntro ? 'intro' : onTicks ? 'ticks' : sitting.pages[index - offset].key}
           className={`gg-enter min-h-[min(50vh,30rem)]${caughtUp || resting ? ' flex flex-col justify-center' : ''}`}
         >
           {body}
@@ -152,6 +165,11 @@ export function SittingView(props: Props) {
             {resting ? (
               <button type="button" className="gg-btn-tertiary ml-auto min-h-[44px]" onClick={keepGoing}>
                 {copy.keepGoing}
+              </button>
+            ) : onIntro ? (
+              // A starter screen asks for nothing, so there is nothing to skip: only Next.
+              <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={nextFromIntro}>
+                {copy.next}
               </button>
             ) : onTicks ? (
               <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={() => go(index + 1)}>

@@ -13,7 +13,16 @@ describe('buildJourney', () => {
     const parts = steps.flatMap((s) => (s.kind === 'section' ? [s.section] : []));
     const collapsed = parts.filter((p, i) => parts[i - 1] !== p);
     expect(collapsed).toEqual([...SECTION_ORDER]);
-    expect(steps[0]).toMatchObject({ kind: 'section', section: 'person' });
+    expect(steps[0]).toMatchObject({ kind: 'intro', partKey: 'start' });
+    expect(steps[1]).toMatchObject({ kind: 'section', section: 'person' });
+  });
+
+  it('opens every part with exactly one starter screen, as its first step', () => {
+    const parts = journeyParts(steps);
+    expect(steps.filter((s) => s.kind === 'intro')).toHaveLength(parts.length);
+    for (const part of parts) {
+      expect(steps[part.start]).toMatchObject({ kind: 'intro', partKey: part.key });
+    }
   });
 
   it('marks exactly one last page per part', () => {
@@ -45,6 +54,10 @@ describe('buildJourney', () => {
     expect(rightAway).toBeLessThan(service);
   });
 
+  it('a starter screen is never marked done or started', () => {
+    expect(stepDone(steps[0], { personName: 'Ann', checklist: {} } as Session)).toBe('none');
+  });
+
   it('keeps the service-planning check-off with the service part, right after its pages, not in Afterwards', () => {
     const planning = steps.findIndex((s) => s.key === 'check:planning-service');
     const lastService = steps.map((s) => s.kind === 'section' && s.section === 'service').lastIndexOf(true);
@@ -71,8 +84,12 @@ describe('stepDone', () => {
   });
 
   it('follows a section page: its saved status, and the person page follows the saved name', () => {
-    expect(stepDone(steps[0], asPerson({ personName: '' }))).toBe('none');
-    expect(stepDone(steps[0], asPerson({ personName: 'Ann' }))).toBe('done');
+    const person = steps.find((s) => s.kind === 'section' && s.section === 'person');
+    if (person === undefined) {
+      throw new Error('no person page');
+    }
+    expect(stepDone(person, asPerson({ personName: '' }))).toBe('none');
+    expect(stepDone(person, asPerson({ personName: 'Ann' }))).toBe('done');
     const announcement = steps.find((s) => s.kind === 'section' && s.section === 'announcement');
     if (announcement === undefined) {
       throw new Error('no announcement page');
@@ -90,7 +107,7 @@ describe('journeyProgress', () => {
     const first = journeyProgress(steps, 0);
     expect(first.n).toBe(1);
     expect(first.total).toBe(steps.length);
-    expect(first.text).toBe(`Step 1 of ${steps.length}: The person`);
+    expect(first.text).toBe(`Step 1 of ${steps.length}: Getting started`);
     expect(journeyProgress(steps, steps.length - 1).percent).toBe(100);
   });
 });
@@ -122,7 +139,7 @@ describe('partProgress', () => {
   it('names the part on the first step, and gives screen readers the step count too', () => {
     const first = partProgress(steps, 0);
     expect(first.text).toBe('Part 1 of 5: Getting started');
-    expect(first.valueText).toBe(`Part 1 of 5: Getting started. Step 1 of ${steps.length}: The person.`);
+    expect(first.valueText).toBe(`Part 1 of 5: Getting started. Step 1 of ${steps.length}: Getting started.`);
   });
 
   it('reaches the last part on the last step', () => {

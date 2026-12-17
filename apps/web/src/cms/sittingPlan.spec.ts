@@ -19,10 +19,19 @@ describe('buildSitting', () => {
     expect(sitting.ticks).toHaveLength(TICKS_PER_SITTING);
     // The first ticks are the urgent right-away items no section covers.
     expect(sitting.ticks[0]).toBe('pronouncement');
+    // A part not seen before opens with its starter screen.
+    expect(sitting.intro).toMatchObject({ kind: 'intro', partKey: 'start' });
+  });
+
+  it('shows a part\'s starter screen once: pressed Next on, it never comes back', () => {
+    const again = buildSitting(steps, fresh, ['intro:start']);
+    expect(again.intro).toBeNull();
+    expect(again.pages[0]).toMatchObject({ kind: 'section', section: 'person' });
   });
 
   it('never offers a page taken care of, a ready section, or a ticked item again', () => {
-    const handledFirst = buildSitting(steps, fresh, [steps[0].key]);
+    const personPage = steps.find((s) => s.kind === 'section' && s.section === 'person');
+    const handledFirst = buildSitting(steps, fresh, [personPage?.key ?? '']);
     expect(handledFirst.pages[0]).toMatchObject({ section: 'announcement' });
     const ready = buildSitting(steps, asPerson({ id: 'p1', personName: 'Ann', checklist: {} }), []);
     expect(ready.pages[0]).toMatchObject({ section: 'announcement' });

@@ -31,7 +31,7 @@ describe('CmsShell in journey mode', () => {
     expect(h1).toHaveLength(1);
     expect(h1[0]).toHaveTextContent('Planning for Ann');
     const h2 = screen.getByRole('heading', { level: 2 });
-    expect(h2).toHaveTextContent('The person');
+    expect(h2).toHaveTextContent('Getting started');
     expect(h2).toHaveAttribute('data-journey-heading');
     expect(h2).toHaveAttribute('tabindex', '-1');
     const levels = screen.getAllByRole('heading').map((h) => Number(h.tagName.slice(1)));
