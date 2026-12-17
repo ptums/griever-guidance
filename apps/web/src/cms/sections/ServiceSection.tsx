@@ -24,10 +24,10 @@ const WIZARD_COPY = {
   progressLabel: copy.progressLabel,
 };
 
-type StepKey = 'visitation' | 'funeral' | 'burial' | 'reception' | 'notes' | 'review';
+export type StepKey = 'visitation' | 'funeral' | 'burial' | 'reception' | 'notes' | 'review';
 
 /** In the order the family goes through them. Review is last. */
-const STEPS: { key: StepKey; name: string }[] = [
+export const SERVICE_STEPS: { key: StepKey; name: string }[] = [
   { key: 'visitation', name: copy.stepVisitation },
   { key: 'funeral', name: copy.stepFuneral },
   { key: 'burial', name: copy.stepBurial },
@@ -55,6 +55,8 @@ interface Props {
   /** The next section still to do, or null when none is left. */
   nextSection?: SectionKey | null;
   onNext?: () => void;
+  /** Journey mode: the wizard step to show. The journey owns the progress and the Back and Next buttons. */
+  journeyStep?: string;
 }
 
 /** A text field named "legend label" like the base fields of an event group. */
@@ -99,7 +101,7 @@ const sameAs = (serviceValue: string | undefined, label: string, use: (v: string
   serviceValue ? { label, onUse: () => use(serviceValue) } : undefined;
 
 /** Service events, notes and the message, one step at a time. The message follows the details until the family edits it. */
-export function ServiceSection({ personId, values, onChange, onReadyChange, nextSection, onNext }: Props) {
+export function ServiceSection({ personId, values, onChange, onReadyChange, nextSection, onNext, journeyStep }: Props) {
   const id = useId();
   const prefill = defaultServiceEventsMessage({
     personName: values.personName ?? '',
@@ -153,17 +155,13 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
       onChange={onChange}
       dateOfPassing={values.dateOfPassing}
       placeTypes={SERVICE_PLACE_TYPES}
+      // This step has a street address field too, so the place field says it wants the name.
+      placeLabel={copy.placeNameLabel}
       addressKey="serviceAddress"
+      placeSuggestion={sameAs(values.visitationPlace, copy.sameAsVisitation, (servicePlace) => onChange({ servicePlace }))}
       extra={(legendId) => (
         <>
-          <GroupText
-            id={`${id}-type`}
-            legendId={legendId}
-            label={copy.typeLabel}
-            placeholder={copy.typePlaceholder}
-            value={values.serviceType}
-            onChange={(serviceType) => onChange({ serviceType })}
-          />
+          {/* The street address sits right under the name of the place: the two say where. */}
           <GroupText
             id={`${id}-address`}
             legendId={legendId}
@@ -171,6 +169,14 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
             autoComplete="street-address"
             value={values.serviceAddress}
             onChange={(serviceAddress) => onChange({ serviceAddress })}
+          />
+          <GroupText
+            id={`${id}-type`}
+            legendId={legendId}
+            label={copy.typeLabel}
+            placeholder={copy.typePlaceholder}
+            value={values.serviceType}
+            onChange={(serviceType) => onChange({ serviceType })}
           />
           <GroupText
             id={`${id}-officiant`}
@@ -332,7 +338,7 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
     notes,
     review,
   };
-  const steps: WizardStep[] = STEPS.map((step) => ({ ...step, body: () => bodies[step.key] }));
+  const steps: WizardStep[] = SERVICE_STEPS.map((step) => ({ ...step, body: () => bodies[step.key] }));
 
   return (
     <SectionWizard
@@ -341,6 +347,7 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
       personId={personId}
       storageKeyPrefix={STORAGE_PREFIX}
       intro={<p>{copy.intro}</p>}
+      activeKey={journeyStep}
     />
   );
 }

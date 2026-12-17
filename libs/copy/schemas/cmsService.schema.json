@@ -9,6 +9,7 @@
     "dateLabel",
     "timeLabel",
     "placeLabel",
+    "placeNameLabel",
     "addressLabel",
     "notesLabel",
     "messageLabel",
@@ -29,6 +30,7 @@
     "intro",
     "sameDay",
     "samePlace",
+    "sameAsVisitation",
     "dateUnreadable",
     "beforePassing",
     "placesListLabel",
@@ -62,6 +64,9 @@
       "$ref": "#/$defs/text"
     },
     "placeLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "placeNameLabel": {
       "$ref": "#/$defs/text"
     },
     "addressLabel": {
@@ -122,6 +127,9 @@
       "$ref": "#/$defs/text"
     },
     "samePlace": {
+      "$ref": "#/$defs/text"
+    },
+    "sameAsVisitation": {
       "$ref": "#/$defs/text"
     },
     "dateUnreadable": {

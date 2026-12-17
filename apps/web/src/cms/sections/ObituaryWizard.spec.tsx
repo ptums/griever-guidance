@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ObituaryWizard } from './ObituaryWizard';
+import { OBITUARY_JOURNEY_STEPS, ObituaryWizard } from './ObituaryWizard';
 
 type Values = Parameters<typeof ObituaryWizard>[0]['values'];
 
@@ -49,6 +49,38 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('ObituaryWizard in the journey', () => {
+  const noop = () => undefined;
+  const at = (journeyStep: string) =>
+    render(<ObituaryWizard personId="p1" values={{}} onChange={noop} onServiceChange={noop} onPersonChange={noop} review={<p>Review body</p>} journeyStep={journeyStep} />);
+
+  it('gives each part of Their life its own page, and leaves out the page Service already asked', () => {
+    expect(OBITUARY_JOURNEY_STEPS.map((step) => step.name)).toEqual([
+      "The person's name",
+      'Personal',
+      'Education',
+      'Career',
+      'Interests',
+      'Their family',
+      'Survived by',
+      'Preceded by',
+      'Funeral home and place of worship',
+      'Review',
+    ]);
+  });
+
+  it('shows one part of Their life: its fields only, under one heading', () => {
+    at('life:education');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Education');
+    // The page title names the part, so the part has no second heading of its own.
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+    expect(screen.getByLabelText(/High school/)).toBeInTheDocument();
+    expect(screen.getAllByRole('textbox')).toHaveLength(4);
+    expect(screen.queryByLabelText(/Job title/)).toBeNull();
+    expect(screen.queryByLabelText(/Age/)).toBeNull();
+  });
 });
 
 describe('ObituaryWizard', () => {

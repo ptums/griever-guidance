@@ -39,8 +39,9 @@ describe('the obituary builder reads ages as ageFrom does', () => {
   const copy = screenCopy('obituaryDraft');
 
   it.each(PAIRS)('%j to %j', (birthDate, dateOfPassing) => {
-    const expected = ageFrom(birthDate, dateOfPassing) || '[AGE]';
+    const age = ageFrom(birthDate, dateOfPassing);
     const first = buildObituaryDraft({ birthDate, dateOfPassing, obituaryGivenName: 'A', obituarySurname: 'B' }, copy).split('\n\n')[0];
-    expect(first.startsWith(`A B, ${expected}, of `), first).toBe(true);
+    // An age that cannot be worked out is left out of the sentence.
+    expect(first.startsWith(age === '' ? 'A B passed away' : `A B, ${age}, passed away`), first).toBe(true);
   });
 });

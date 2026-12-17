@@ -14,7 +14,9 @@
     "step1Body",
     "step2Heading",
     "step2Body",
+    "step2BodyJourney",
     "step3Body",
+    "step3BodyJourney",
     "step3Hint"
   ],
   "properties": {
@@ -28,7 +30,9 @@
     "step1Body": { "type": "string", "minLength": 1 },
     "step2Heading": { "type": "string", "minLength": 1 },
     "step2Body": { "type": "string", "minLength": 1 },
+    "step2BodyJourney": { "type": "string", "minLength": 1 },
     "step3Body": { "type": "string", "minLength": 1 },
+    "step3BodyJourney": { "type": "string", "minLength": 1 },
     "step3Hint": { "type": "string", "minLength": 1 }
   }
 }

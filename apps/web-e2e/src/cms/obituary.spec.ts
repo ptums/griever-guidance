@@ -85,7 +85,7 @@ async function onEveryStep(page: Page, check: (step: string) => Promise<string[]
   return found;
 }
 
-/** Fills the name, life and survivor fields and adds the memorial, leaving placeholders in both boxes. */
+/** Fills the name, life and survivor fields and adds the memorial, which keeps its placeholders. */
 async function fillFieldsAndAddMemorial(page: Page) {
   await goToStep(page, 'Their life');
   await page.getByLabel('Age (optional)').fill('87');
@@ -117,9 +117,9 @@ test.describe('Obituary section (WEB-6)', () => {
   test('fields fill the text, the memorial is added, and the ready toggle works with placeholders left', async ({ page }) => {
     await openObituary(page);
 
-    // Nothing typed yet: the name from The person is in paragraph 1, the rest are placeholders. The text is on Review.
+    // Nothing typed yet: the draft is one sentence with the name from The person, and asks for nothing. The text is on Review.
     await goToStep(page, 'Review');
-    await expect(obituary(page)).toHaveValue(/^Margaret Hayes, \[AGE\], of \[CITY\], \[STATE\], passed away on/);
+    await expect(obituary(page)).toHaveValue('Margaret Hayes passed away.');
 
     await goToStep(page, "The person's name");
     // The name parts show The person's name split, with no button to press.
@@ -134,10 +134,9 @@ test.describe('Obituary section (WEB-6)', () => {
     await page.getByLabel('City where they lived (optional)').fill('Springfield');
     await page.getByLabel('State where they lived (optional)').fill('Illinois');
     await goToStep(page, 'Review');
-    await expect(obituary(page)).toHaveValue(/^Margaret Hayes, 87, of Springfield, Illinois, passed away on/);
+    await expect(obituary(page)).toHaveValue('Margaret Hayes, 87, of Springfield, Illinois, passed away.');
 
-    // No survivor yet: paragraph 4 keeps its placeholder. One row changes it.
-    await expect(obituary(page)).toHaveValue(/Margaret is survived by \[his\/her\] \[RELATION\], \[SURVIVOR NAME\] of \[SURVIVOR CITY\]\./);
+    // No survivor yet: there is no family paragraph. One row adds it.
     await goToStep(page, 'Survived by');
     const survivors = page.getByRole('region', { name: 'Survived by', exact: true });
     await survivors.getByRole('button', { name: 'Add a person' }).click();
@@ -145,7 +144,7 @@ test.describe('Obituary section (WEB-6)', () => {
     await survivors.getByLabel('Name, person 1', { exact: true }).fill('John Hayes');
     await survivors.getByLabel('City, person 1', { exact: true }).fill('Austin');
     await goToStep(page, 'Review');
-    await expect(obituary(page)).toHaveValue(/Margaret is survived by \[his\/her\] spouse, John Hayes of Austin\./);
+    await expect(obituary(page)).toHaveValue(/\n\nMargaret is survived by spouse, John Hayes of Austin\.$/);
 
     // The memorial is its own box, switched on by request.
     await expect(memorial(page)).toHaveCount(0);
@@ -156,7 +155,7 @@ test.describe('Obituary section (WEB-6)', () => {
     await expect(memorial(page)).toBeFocused();
     await expect(memorial(page)).toHaveValue(/^Memorial donations may be made to \[ORGANIZATION NAME\]/);
 
-    // Placeholders are left in both boxes: the ready toggle still works, and says nothing about brackets.
+    // Placeholders are left in the memorial: the ready toggle still works, and says nothing about brackets.
     const toggle = markReady(page);
     await expect(page.getByText(BLOCKED)).toHaveCount(0);
     await expect(toggle).not.toHaveAttribute('aria-disabled');

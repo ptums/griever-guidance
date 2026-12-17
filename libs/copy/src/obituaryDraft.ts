@@ -213,19 +213,22 @@ function joinGroups(groups: string[]): string {
 
 /**
  * Text for one list: rows of one relation are grouped (in the order each relation first appears), as
- * "<their> <relation>, <name> of <city>". A row without a city leaves out "of". Groups are joined with
+ * "<their> <relation>, <name> of <city>". A row without a city leaves out "of"; a row without a name is not
+ * written; with no pronoun chosen (`their` is '') the relation stands alone. Groups are joined with
  * semicolons; people in a group with a city are joined with ", and", so a city never runs into the next one.
  * The relation word is "spouse", because we do not know the spouse's gender.
  */
 function peopleText(rows: Person[], copy: DraftCopy, their: string): string {
   const groups = new Map<string, Person[]>();
   for (const row of rows) {
-    groups.set(row.relation, [...(groups.get(row.relation) ?? []), row]);
+    if (row.name.trim() !== '') {
+      groups.set(row.relation, [...(groups.get(row.relation) ?? []), row]);
+    }
   }
   const parts = [...groups].map(([relation, members]) => {
     const words = copy.relations[relation as keyof DraftCopy['relations']];
     const people = members.map((member) => {
-      const personName = member.name.trim() || copy.blanks.personName;
+      const personName = member.name.trim();
       const personCity = member.city.trim();
       return personCity === '' ? personName : fillSlots(copy.personWithCity, { personName, personCity });
     });
@@ -233,151 +236,151 @@ function peopleText(rows: Person[], copy: DraftCopy, their: string): string {
       their,
       relation: members.length === 1 ? words.one : words.many,
       person: joinList(people, members.some((member) => member.city.trim() !== '')),
-    });
+    }).trim();
   });
   return joinGroups(parts);
 }
 
 /** "30" reads "30 years" ("1" reads "1 year"). Text that has no "year" word gets " years"; "thirty years" is kept. */
-function yearsPhrase(value: string, blank: string): string {
-  if (value === '') {
-    return blank;
+function yearsPhrase(value: string): string {
+  if (value === '' || /\byears?\b/i.test(value)) {
+    return value;
   }
   if (/^\d+$/.test(value)) {
     return `${value} ${Number(value) === 1 ? 'year' : 'years'}`;
   }
-  return /\byears?\b/i.test(value) ? value : `${value} years`;
+  return `${value} years`;
 }
 
 /**
- * Fill the obituary template (four paragraphs, separated by a blank line).
+ * Fill a sentence. A `<part>` is left out, with its joining words, when a slot inside it is empty; a part can
+ * hold another part. One full stop typed at the end of the last value is dropped, so there is no "..".
+ */
+function fillParts(template: string, values: Record<string, string>): string {
+  const innerPart = /<([^<>]*)>/;
+  let text = template;
+  while (innerPart.test(text)) {
+    text = text.replace(innerPart, (_whole, part: string) =>
+      [...part.matchAll(/\{(\w+)\}/g)].some((slot) => values[slot[1]] === '') ? '' : part,
+    );
+  }
+  return fillSlots(text, values).replace(/\.\.$/, '.');
+}
+
+/** The words that stand for the person in a sentence: the name or a pronoun, with the verbs that agree. */
+type Who = Record<string, string>;
+
+/**
+ * Build the obituary draft from what the family gave: up to four paragraphs, separated by a blank line.
  *
- * Core parts (names, age, city, state, dates, service, burial, visitation, birth, parents, school, job)
- * keep their own [BRACKET] when empty, so the family sees what is missing. Optional parts (middle name,
- * place of death, funeral home, degree and college, hobbies, awards, organizations) drop out when empty.
- * A value in the middle of a sentence is trimmed only ("2:00 p.m." keeps its stop). A value the template
- * follows with a full stop loses one typed full stop, so there is no "..".
+ * The draft never asks for anything. A detail that is empty leaves the text with its joining words, and a
+ * sentence with no details is not written, so a family that skipped a page reads a shorter obituary, not a
+ * form to fill in. With no pronoun chosen, the name stands in every sentence. A value in the middle of a
+ * sentence is trimmed only ("2:00 p.m." keeps its stop).
  */
 export function buildObituaryDraft(fields: ObituaryDraftFields, copy: DraftCopy): string {
-  const { blanks } = copy;
-  const mid = (value: string | undefined, blank: string): string => value?.trim() || blank;
-  const last = (value: string | undefined, blank: string): string => cleanEnd(value) || blank;
-  const pronoun = copy.pronouns[pronounOf(fields.obituaryPronoun)];
+  const mid = (value: string | undefined): string => value?.trim() ?? '';
+  /** One sentence, or '' when the family gave none of its details. */
+  const say = (template: string, details: Record<string, string>, who: Who = {}): string =>
+    Object.values(details).every((detail) => detail === '') ? '' : fillParts(template, { ...who, ...details });
 
-  const given = fields.obituaryGivenName?.trim() ?? '';
-  const middle = fields.obituaryMiddleName?.trim() ?? '';
-  const surname = fields.obituarySurname?.trim() ?? '';
-  const personName = fields.personName?.trim() ?? '';
-  const fullName =
-    given === '' && middle === '' && surname === '' && personName !== ''
-      ? personName
-      : [given || blanks.givenName, middle, surname || blanks.surname].filter(Boolean).join(' ');
-  const name = given || personName || blanks.name;
+  const given = mid(fields.obituaryGivenName);
+  const personName = mid(fields.personName);
+  const typedName = [given, mid(fields.obituaryMiddleName), mid(fields.obituarySurname)].filter(Boolean).join(' ');
+  const fullName = typedName || personName || copy.noName;
+  const name = given || personName || copy.noName;
 
-  const church = cleanEnd(fields.obituaryChurch);
-  const deathPlace = cleanEnd(fields.obituaryDeathPlace);
-  const funeralHome = cleanEnd(fields.obituaryFuneralHome);
+  // A name takes "is" and "was". With no pronoun chosen the name is the subject each time, and no "his" or "her" is written.
+  const byName: Who = { ...copy.pronouns.unset, They: name };
+  const chosen = pronounOf(fields.obituaryPronoun);
+  const pronoun: Who = chosen === 'unset' ? byName : copy.pronouns[chosen];
+  const named: Who = { ...byName, their: pronoun.their };
+  /** The sentences that have something to say, in order. The first names the person; the rest use the pronoun. */
+  const paragraph = (sentences: ((who: Who) => string)[]): string => {
+    const written: string[] = [];
+    for (const sentence of sentences) {
+      const text = sentence(written.length === 0 ? named : pronoun);
+      if (text !== '') {
+        written.push(text);
+      }
+    }
+    return written.join(' ');
+  };
+
+  const home = [cleanEnd(fields.obituaryCity), cleanEnd(fields.obituaryState)].filter(Boolean).join(', ');
+  const age = mid(fields.obituaryAge) || ageBetween(fields.birthDate, fields.dateOfPassing);
+  const passed = fillParts(copy.passedSentence, {
+    fullName,
+    about: [age, fillParts(copy.homeClause, { home })].filter(Boolean).join(', '),
+    dateOfPassing: mid(fields.dateOfPassing),
+    deathPlace: cleanEnd(fields.obituaryDeathPlace),
+  });
+
+  const officiant = mid(fields.serviceOfficiant);
+  const service = say(copy.serviceSentence, {
+    servicePlace: mid(fields.servicePlace),
+    serviceDate: mid(fields.serviceDate),
+    serviceTime: mid(fields.serviceTime),
+    officiant,
+    // The place of worship is written after the officiant's name, so it has no place without one.
+    church: officiant === '' ? '' : cleanEnd(fields.obituaryChurch),
+  });
   const burial = fields.burialPrivate
     ? copy.burialPrivate
-    : fillSlots(copy.burialSentence, {
-        burialPlace: mid(fields.burialPlace, blanks.burialPlace),
-        cemeteryLocation: last(fields.obituaryCemeteryLocation, blanks.cemeteryLocation),
+    : say(copy.burialSentence, {
+        burialPlace: [mid(fields.burialPlace), cleanEnd(fields.obituaryCemeteryLocation)].filter(Boolean).join(', '),
       });
+  const visitation = say(copy.visitationSentence, {
+    visitationPlace: mid(fields.visitationPlace),
+    visitationDate: mid(fields.visitationDate),
+    visitationTime: cleanEnd(fields.visitationTime),
+  });
+  const funeralHome = say(copy.funeralHomeSentence, { funeralHome: cleanEnd(fields.obituaryFuneralHome) });
 
+  const born = {
+    birthPlace: mid(fields.obituaryBirthPlace),
+    parents: joinList([mid(fields.obituaryMotherName), mid(fields.obituaryFatherName)].filter(Boolean)),
+    birthDate: cleanEnd(fields.birthDate),
+  };
+  const school = { highSchool: mid(fields.obituaryHighSchool), gradYear: cleanEnd(fields.obituaryGradYear) };
   const degree = cleanEnd(fields.obituaryDegree);
   const college = cleanEnd(fields.obituaryCollege);
-  const degreePhrase = degree === '' ? `a ${blanks.degree}` : withArticle(degree);
-  const collegeSentence =
-    degree === '' && college === ''
-      ? ''
-      : fillSlots(copy.collegeSentence, { ...pronoun, degree: degreePhrase, college: college || blanks.college });
-
   const jobTitle = cleanEnd(fields.obituaryJobTitle);
-  const company = cleanEnd(fields.obituaryCompany);
-  const jobYears = cleanEnd(fields.obituaryJobYears);
-  const oldCareer = cleanEnd(fields.obituaryCareer);
-  let jobSentence: string;
-  if (jobTitle === '' && company === '' && jobYears === '' && oldCareer !== '') {
-    jobSentence = fillSlots(copy.jobFallbackSentence, { ...pronoun, career: oldCareer });
-  } else {
-    jobSentence = fillSlots(copy.jobSentence, {
-      ...pronoun,
-      jobTitle: jobTitle === '' ? `a ${blanks.jobTitle}` : withArticle(jobTitle),
-      company: company || blanks.company,
-      jobYears: yearsPhrase(jobYears, blanks.jobYears),
-    });
-  }
-
-  const hobbies = cleanEnd(fields.obituaryHobbies);
+  const job = {
+    jobTitle: jobTitle === '' ? '' : withArticle(jobTitle),
+    company: cleanEnd(fields.obituaryCompany),
+    jobYears: yearsPhrase(cleanEnd(fields.obituaryJobYears)),
+  };
   const awards = cleanEnd(fields.obituaryAwards);
   const organizations = cleanEnd(fields.obituaryOrganizations);
-  let awardsSentence = '';
-  if (awards !== '' && organizations !== '') {
-    awardsSentence = fillSlots(copy.awardsAndInvolvedSentence, { ...pronoun, awards, organizations });
-  } else if (awards !== '') {
-    awardsSentence = fillSlots(copy.awardsSentence, { ...pronoun, awards });
-  } else if (organizations !== '') {
-    awardsSentence = fillSlots(copy.involvedSentence, { ...pronoun, organizations });
+  let awardsCopy = copy.involvedSentence;
+  if (awards !== '') {
+    awardsCopy = organizations === '' ? copy.awardsSentence : copy.awardsAndInvolvedSentence;
   }
+  const life = paragraph([
+    (who) => say(copy.bornSentence, born, who),
+    (who) => say(copy.highSchoolSentence, school, who),
+    (who) =>
+      degree === ''
+        ? say(copy.collegeOnlySentence, { college }, who)
+        : say(copy.collegeSentence, { degree: withArticle(degree), college }, who),
+    // The older career text is used only when no job field has a value.
+    (who) => say(copy.jobSentence, job, who) || say(copy.jobFallbackSentence, { career: cleanEnd(fields.obituaryCareer) }, who),
+    (who) => say(copy.hobbiesSentence, { hobbies: cleanEnd(fields.obituaryHobbies) }, who),
+    (who) => say(awardsCopy, { awards, organizations }, who),
+  ]);
 
   const survivorRows = parsePeopleRows(fields.obituarySurvivorList, SURVIVOR_RELATIONS);
   const precededRows = parsePeopleRows(fields.obituaryPrecededList, PRECEDED_RELATIONS);
-  const oldSurvivors = cleanEnd(fields.obituarySurvivors);
-  let survivors: string;
-  if (survivorRows.length > 0) {
-    survivors = peopleText(survivorRows, copy, pronoun.their);
-  } else if (oldSurvivors !== '') {
-    survivors = oldSurvivors;
-  } else {
-    survivors = fillSlots(copy.personRow, {
-      their: pronoun.their,
-      relation: blanks.relation,
-      person: fillSlots(copy.personWithCity, { personName: blanks.personName, personCity: blanks.personCity }),
-    });
-  }
+  const family = paragraph([
+    // The older free text is used only when there are no survivor rows.
+    (who) => say(copy.survivedSentence, { survivors: peopleText(survivorRows, copy, who.their) || cleanEnd(fields.obituarySurvivors) }, who),
+    (who) => say(copy.precededSentence, { preceded: peopleText(precededRows, copy, who.their) }, who),
+  ]);
 
-  const values: Record<string, string> = {
-    ...pronoun,
-    fullName,
-    name,
-    age: fields.obituaryAge?.trim() || ageBetween(fields.birthDate, fields.dateOfPassing) || blanks.age,
-    city: last(fields.obituaryCity, blanks.city),
-    state: last(fields.obituaryState, blanks.state),
-    dateOfPassing: mid(fields.dateOfPassing, blanks.dateOfPassing),
-    deathClause: deathPlace === '' ? '' : fillSlots(copy.deathClause, { deathPlace }),
-    servicePlace: mid(fields.servicePlace, blanks.servicePlace),
-    serviceDate: mid(fields.serviceDate, blanks.serviceDate),
-    serviceTime: mid(fields.serviceTime, blanks.serviceTime),
-    officiant: mid(fields.serviceOfficiant, blanks.officiant),
-    churchClause: church === '' ? '' : fillSlots(copy.churchClause, { church }),
-    burial,
-    visitationPlace: mid(fields.visitationPlace, blanks.visitationPlace),
-    visitationDate: mid(fields.visitationDate, blanks.visitationDate),
-    visitationTime: last(fields.visitationTime, blanks.visitationTime),
-    funeralHomeSentence: funeralHome === '' ? '' : fillSlots(copy.funeralHomeSentence, { funeralHome }),
-    birthPlace: mid(fields.obituaryBirthPlace, blanks.birthPlace),
-    mother: mid(fields.obituaryMotherName, blanks.mother),
-    father: mid(fields.obituaryFatherName, blanks.father),
-    birthDate: last(fields.birthDate, blanks.birthDate),
-    highSchool: mid(fields.obituaryHighSchool, blanks.highSchool),
-    gradYear: last(fields.obituaryGradYear, blanks.gradYear),
-    collegeSentence,
-    jobSentence,
-    hobbiesSentence: hobbies === '' ? '' : fillSlots(copy.hobbiesSentence, { ...pronoun, hobbies }),
-    awardsSentence,
-    survivors,
-    precededSentence:
-      precededRows.length === 0
-        ? ''
-        : fillSlots(copy.precededSentence, { ...pronoun, preceded: peopleText(precededRows, copy, pronoun.their) }),
-  };
-
-  const body = [copy.paragraph1, copy.paragraph2, copy.paragraph3, copy.paragraph4].map((paragraph) =>
-    fillSlots(paragraph, values),
-  );
   // An older note stays as the last paragraph, so no existing note disappears.
-  const oldNote = fields.obituaryNote?.trim() ?? '';
-  return (oldNote === '' ? body : [...body, oldNote]).join('\n\n');
+  const paragraphs = [passed, [service, burial, visitation, funeralHome].filter(Boolean).join(' '), life, family, mid(fields.obituaryNote)];
+  return paragraphs.filter(Boolean).join('\n\n');
 }
 
 /** The draft with the memorial as its last paragraph. A blank memorial (trimmed) adds nothing. */
@@ -388,7 +391,7 @@ export function obituaryShareText(draft: string, memorial: string): string {
 
 const BRACKET_WORD = /\[[^\]]*\]/g;
 
-/** Every [BRACKET] word the template can leave in a text: the current copy and the Step 1 words. */
+/** Every [BRACKET] word a saved text can still hold: the memorial's own, and the words older drafts wrote. */
 const bracketWordCache = new WeakMap<object, Set<string>>();
 
 function templateBracketWords(copy: DraftCopy): Set<string> {
@@ -396,13 +399,8 @@ function templateBracketWords(copy: DraftCopy): Set<string> {
   if (cached) {
     return cached;
   }
-  const { pronouns, blanks, legacyBlanks, relations, ...sentences } = copy;
-  const sources = [
-    ...Object.values(sentences),
-    ...Object.values(blanks),
-    ...Object.values(pronouns).flatMap((forms) => Object.values(forms)),
-  ];
-  const words = new Set([...sources.flatMap((source) => source.match(BRACKET_WORD) ?? []), ...legacyBlanks]);
+  const { pronouns: _pronouns, legacyBlanks, relations: _relations, ...sentences } = copy;
+  const words = new Set([...Object.values(sentences).flatMap((source) => source.match(BRACKET_WORD) ?? []), ...legacyBlanks]);
   bracketWordCache.set(copy, words);
   return words;
 }

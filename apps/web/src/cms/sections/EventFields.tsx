@@ -80,7 +80,7 @@ function SuggestionButton({
       type="button"
       id={buttonId}
       aria-labelledby={`${legendId} ${buttonId}`}
-      className="gg-btn gg-btn-tertiary self-start !px-0"
+      className="gg-btn gg-btn-tertiary self-start !px-0 text-sm"
       onClick={() => {
         suggestion.onUse();
         document.getElementById(fieldId)?.focus();

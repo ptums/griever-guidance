@@ -4,6 +4,10 @@
     "whyItMatters": "These small choices help the service feel like the person. The funeral home has to give you a written price list, and you can buy goods and services separately.",
     "whoToCall": "The funeral home, a florist, or the place where the service will be held.",
     "doesNotApplyWhen": "There is no service, or the family wants to keep it plain.",
+    "tip": [
+      "Flowers, printed programs and music help the service feel like your person.",
+      "Ask the funeral home, a florist or the place of the service. The funeral home must give you a written price list. You can buy each thing on its own."
+    ],
     "sources": [
       "https://consumer.ftc.gov/articles/shopping-funeral-services"
     ]
@@ -12,37 +16,61 @@
     "whatItIs": "A book where guests sign their names and leave a short note.",
     "whyItMatters": "It shows you later who came. Some people find comfort in reading it in the months after.",
     "whoToCall": "The funeral home may have one. A plain notebook also works.",
-    "doesNotApplyWhen": "There is no gathering."
+    "doesNotApplyWhen": "There is no gathering.",
+    "tip": [
+      "Guests sign their names in the book and leave a short note. Later it shows you who came.",
+      "Ask the funeral home if it has one. A plain notebook also works."
+    ]
   },
   "reception": {
     "whatItIs": "A gathering after the service, sometimes called a repast. You choose the place, the food and who hosts.",
     "whyItMatters": "It gives people time to talk and share memories. It can be small.",
     "whoToCall": "A friend, family member or faith community who can host. They can also help with the food.",
-    "doesNotApplyWhen": "The family does not want a gathering after the service."
+    "doesNotApplyWhen": "The family does not want a gathering after the service.",
+    "tip": [
+      "A reception is a gathering after the service. People talk and share memories. It can be small.",
+      "You choose the place, the food and the host. Ask a friend, a family member or a faith community to help."
+    ]
   },
   "eulogy": {
     "whatItIs": "A short talk about the person's life, given at the service.",
     "whyItMatters": "It helps people remember who the person was. Someone close to them can give it, or you can.",
     "whoToCall": "A family member, a close friend, or the person leading the service.",
-    "doesNotApplyWhen": "There is no service, or the person leading it will speak for the family."
+    "doesNotApplyWhen": "There is no service, or the person leading it will speak for the family.",
+    "tip": [
+      "A eulogy is a short talk about your person's life. Someone gives it at the service.",
+      "Ask a family member, a close friend or the person who leads the service. You can also give it yourself."
+    ]
   },
   "family-transport": {
     "whatItIs": "Getting close family to the service, the burial and the reception.",
     "whyItMatters": "On the day, people may be too tired or upset to drive. A plan takes one worry away.",
     "whoToCall": "The funeral home, or friends who offer to drive.",
-    "doesNotApplyWhen": "Everyone can get there on their own."
+    "doesNotApplyWhen": "Everyone can get there on their own.",
+    "tip": [
+      "On the day, people may be too tired or upset to drive. A plan takes one worry away.",
+      "Ask the funeral home about cars. Friends who offer to drive can help too."
+    ]
   },
   "notify-community": {
     "whatItIs": "Telling the person's employer, clergy, and any clubs or groups they belonged to.",
     "whyItMatters": "These people may want to come to the service or help the family.",
     "whoToCall": "The employer's human resources office, the person's place of worship, and group leaders.",
-    "doesNotApplyWhen": "The person had no employer or groups to tell."
+    "doesNotApplyWhen": "The person had no employer or groups to tell.",
+    "tip": [
+      "Their employer, clergy and groups may want to come to the service or help the family.",
+      "Call the human resources office at their work. Tell their place of worship and the leaders of their groups."
+    ]
   },
   "notify-ssa": {
     "whatItIs": "Letting Social Security know about the death.",
     "whyItMatters": "Social Security benefits stop at death, and Social Security tells Medicare. A payment for the month of death goes back to Social Security.",
     "whoToCall": "Often the funeral director reports the death for you. Give them the person's Social Security number, and ask them if they did it. If not, call Social Security at 1-800-772-1213 (TTY 1-800-325-0778) or visit a local office. They take death reports only by phone or in person.",
     "whatToBring": "The person's Social Security number. You can start without the death certificate, but they will need it later.",
+    "tip": [
+      "Social Security stops the benefits and tells Medicare. The payment for the month of death goes back.",
+      "The funeral director often reports the death. Ask them if they did. If not, call Social Security at 1-800-772-1213. Have the Social Security number ready."
+    ],
     "sources": [
       "https://www.usa.gov/social-security-report-a-death",
       "https://www.usa.gov/report-a-death"
@@ -54,6 +82,10 @@
     "whoToCall": "Each bank and card company, and the credit bureaus.",
     "whatToBring": "Certified copies of the death certificate.",
     "doesNotApplyWhen": "The person had no accounts or cards.",
+    "tip": [
+      "Banks, card companies and credit bureaus need to know about the death.",
+      "Call each one. They ask for a certified copy of the death certificate. Did Social Security pay into the account? Then ask the bank to send back the payment for the month of death."
+    ],
     "sources": [
       "https://www.usa.gov/report-a-death",
       "https://www.usa.gov/social-security-report-a-death",
@@ -66,6 +98,10 @@
     "whoToCall": "Each insurance company. Look at the policy, or ask the person's employer if they had insurance through work. If the person was a veteran, the VA can tell you about veterans life insurance.",
     "whatToBring": "A certified copy of the death certificate, and the policy number if you have it.",
     "doesNotApplyWhen": "The person had no life insurance.",
+    "tip": [
+      "Life insurance money can help with funeral costs and bills. Someone must ask each company for it.",
+      "Find the policy, or ask their employer about insurance from work. Call each company. Have a certified copy of the death certificate and the policy number."
+    ],
     "sources": [
       "https://www.usa.gov/death-certificate",
       "https://www.usa.gov/report-a-death"
@@ -77,6 +113,10 @@
     "whoToCall": "The plan's office or the former employer. For a military retiree, contact the Defense Finance and Accounting Service (DFAS). For a VA pension, contact the VA.",
     "whatToBring": "A certified copy of the death certificate.",
     "doesNotApplyWhen": "The person had no pension or retirement plan.",
+    "tip": [
+      "A pension or retirement plan needs to know about the death. Payments to your person stop.",
+      "Call the plan office or the old employer. For a military retiree, contact the Defense Finance and Accounting Service (DFAS). Have a certified copy of the death certificate."
+    ],
     "sources": [
       "https://www.usa.gov/report-a-death",
       "https://www.usa.gov/death-certificate"
@@ -86,13 +126,21 @@
     "whatItIs": "Telling the power, water, gas and phone companies, and the landlord or mortgage holder.",
     "whyItMatters": "Bills keep coming until someone tells them. Rules for leases and mortgages vary by state.",
     "whoToCall": "Each utility company, the landlord, and the mortgage company.",
-    "doesNotApplyWhen": "Someone else in the home already pays these bills in their own name."
+    "doesNotApplyWhen": "Someone else in the home already pays these bills in their own name.",
+    "tip": [
+      "Bills keep coming until someone tells the companies.",
+      "Call the power, water, gas and phone companies. Tell the landlord or the mortgage company too. Rules for leases and mortgages change from state to state."
+    ]
   },
   "cancel-subscriptions": {
     "whatItIs": "Stopping memberships, streaming services, gym plans and other things that charge every month.",
     "whyItMatters": "These charges keep going until someone stops them.",
     "whoToCall": "Each company. Bank and card statements show what charges each month.",
-    "doesNotApplyWhen": "The person had no recurring charges."
+    "doesNotApplyWhen": "The person had no recurring charges.",
+    "tip": [
+      "Some things charge every month, like streaming and gym plans. The charges go on until someone stops them.",
+      "Look at bank and card statements to find them. Then call or write to each company."
+    ]
   },
   "forward-mail": {
     "whatItIs": "Having the person's mail sent to the person who handles their affairs.",
@@ -100,6 +148,10 @@
     "whoToCall": "The post office. To forward all of their mail, the executor or administrator goes to a post office in person.",
     "whatToBring": "Proof that you are the appointed executor or administrator. A death certificate alone is not enough.",
     "doesNotApplyWhen": "You lived with the person. You can open and manage their mail at that address.",
+    "tip": [
+      "Their mail shows bills, accounts and benefits you may not know about.",
+      "The person in charge of their affairs goes to a post office. This is the executor or administrator. Bring proof that it is you. A death certificate alone is not enough."
+    ],
     "sources": [
       "https://www.usps.com/manage/mail-for-deceased.htm"
     ]
@@ -107,13 +159,21 @@
   "thank-you-notes": {
     "whatItIs": "Short notes to people who sent flowers, gave to a cause, brought food or helped.",
     "whyItMatters": "They let people know their kindness reached you. There is no deadline, and a few words are enough.",
-    "doesNotApplyWhen": "You do not feel ready. A friend or family member can help write them."
+    "doesNotApplyWhen": "You do not feel ready. A friend or family member can help write them.",
+    "tip": [
+      "Short notes tell people that their kindness reached you. They can be for flowers, food, gifts or help.",
+      "There is no deadline. A few words are enough."
+    ]
   },
   "will-and-probate": {
     "whatItIs": "Finding out what to do with the will, and whether the estate needs to go through probate.",
     "whyItMatters": "The executor settles the person's debts from the estate. Family members usually do not pay those debts from their own money.",
     "whoToCall": "A probate lawyer, the county court or a tax preparer can tell you what applies.",
     "whatToBring": "The will if there is one, a certified copy of the death certificate, and a list of what the person owned and owed.",
+    "tip": [
+      "The will says what your person wanted. Some estates must go through a court. This is called probate.",
+      "A probate lawyer, the county court or a tax preparer can tell you what applies. Bring the will, a certified copy of the death certificate, and a list of what they owned and owed."
+    ],
     "sources": [
       "https://consumer.ftc.gov/articles/debts-and-deceased-relatives"
     ]
@@ -124,6 +184,10 @@
     "whoToCall": "A probate lawyer, the county court or a tax preparer can tell you what applies.",
     "whatToBring": "Certified copies of the death certificate, and the title or account papers.",
     "doesNotApplyWhen": "The person owned nothing in their own name.",
+    "tip": [
+      "Homes, cars and accounts stay in your person's name until someone moves them to a living person.",
+      "A probate lawyer or the county court can tell you what applies. For a car, go to the state motor vehicles office. Bring certified copies of the death certificate and the title papers."
+    ],
     "sources": [
       "https://www.usa.gov/report-a-death"
     ]
@@ -132,13 +196,21 @@
     "whatItIs": "Closing or saving the person's email, social media and other online accounts.",
     "whyItMatters": "Some families keep a social media page as a place to remember. Others close the accounts.",
     "whoToCall": "Each company. Look in its help pages for what to do when an account holder dies.",
-    "doesNotApplyWhen": "The person had no online accounts."
+    "doesNotApplyWhen": "The person had no online accounts.",
+    "tip": [
+      "Your person may have email and social media accounts. Some families keep a page to remember them. Others close the accounts.",
+      "Go to the help pages of each company. Look for what to do when an account holder dies."
+    ]
   },
   "final-tax-return": {
     "whatItIs": "The person's last income tax return. It reports all income up to the date of death.",
     "whyItMatters": "The usual tax deadlines apply. If a refund is due, someone has to claim it. If the person did not file for earlier years, those returns may be needed too.",
     "whoToCall": "A probate lawyer, the county court or a tax preparer can tell you what applies. The IRS calls the person who files the personal representative: an executor, an administrator, or anyone else in charge of the person's property. A surviving spouse can file a joint return.",
     "whatToBring": "The person's tax papers and income records. The IRS does not need a copy of the death certificate.",
+    "tip": [
+      "This is your person's last income tax return. It reports their income up to the date of death. The usual deadlines apply.",
+      "The executor or a surviving spouse can file it. A tax preparer can help. Gather their tax papers and income records."
+    ],
     "sources": [
       "https://www.irs.gov/newsroom/filing-a-final-federal-tax-return-for-someone-who-has-died",
       "https://www.irs.gov/taxtopics/tc356",
@@ -152,6 +224,10 @@
     "whoToCall": "The cemetery, or a monument maker. If the person was a veteran, the VA may provide a headstone or marker. Call the VA at 800-697-6947.",
     "whatToBring": "For a VA headstone: VA Form 40-1330 and a copy of the veteran's discharge papers. Do not send original papers.",
     "doesNotApplyWhen": "The person was cremated and the family is not using a grave or niche marker.",
+    "tip": [
+      "A headstone or marker shows where your person rests. Family can find it when they visit.",
+      "Ask the cemetery or a monument maker. If your person was a veteran, the VA may give one. Call the VA at 800-697-6947."
+    ],
     "sources": [
       "https://www.va.gov/burials-memorials/memorial-items/headstones-markers-medallions/"
     ]
@@ -162,6 +238,10 @@
     "whoToCall": "Each insurance company, Social Security at 1-800-772-1213, and the VA at 800-827-1000 if the person was a veteran.",
     "whatToBring": "Claim numbers, letters you received, and a certified copy of the death certificate.",
     "doesNotApplyWhen": "All claims are paid or closed.",
+    "tip": [
+      "Some claims have time limits. Check on the ones that are still open.",
+      "Call each insurance company. For Social Security, call 1-800-772-1213. For a veteran, call the VA at 800-827-1000. Have your claim numbers and letters ready."
+    ],
     "sources": [
       "https://www.usa.gov/social-security-report-a-death",
       "https://www.va.gov/burials-memorials/veterans-burial-allowance/",

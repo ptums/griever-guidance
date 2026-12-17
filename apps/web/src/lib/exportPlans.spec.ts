@@ -72,8 +72,7 @@ describe('buildPlansText', () => {
     );
     expect(text).toContain('Obituary\n--------\n');
     expect(text.split('Obituary\n--------\n')[1]).toContain('Sam Reed');
-    expect(text).toContain('Sam Reed, [AGE], of Reno, [STATE], passed away on 2026-05-29');
-    expect(text).toContain('worked as a teacher.');
+    expect(text).toContain('Sam Reed, of Reno, passed away on 2026-05-29.\n\nSam Reed worked as a teacher.');
     expect(text).not.toContain('undefined');
   });
 
@@ -122,7 +121,7 @@ describe('buildPlansText', () => {
   it('builds the draft from the new fields', () => {
     const text = buildPlansText([{ personName: 'Samuel Reed', obituaryGivenName: 'Sam', obituarySurname: 'Reed' }], copy);
     expect(text.split('Obituary\n--------\n')[1]).toContain('Sam Reed');
-    expect(text).not.toContain('[GIVEN NAME]');
+    expect(text).not.toContain('[');
   });
 
   it('writes the service message the editor shows when it was never edited', () => {

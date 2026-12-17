@@ -115,6 +115,8 @@ interface Props {
   onPersonChange: (patch: PersonSharedPatch) => void;
   /** Set: show only this group, with no accordion and no heading. The caller (a wizard step) shows the heading. */
   only?: ObituaryLifeGroup;
+  /** Set with only="life": show only this part of Their life, with no heading of its own (the journey gives each part a page). */
+  lifePart?: string;
 }
 
 interface FieldSpec {
@@ -137,7 +139,7 @@ const nameFields: FieldSpec[] = [
 ];
 
 // Listed row by row: the DOM order is the visual order, so Tab follows what the user sees.
-const lifeParts: { key: string; heading: string; fields: FieldSpec[] }[] = [
+export const lifeParts: { key: string; heading: string; fields: FieldSpec[] }[] = [
   {
     key: 'personal',
     heading: copy.partPersonalHeading,
@@ -202,7 +204,7 @@ const pronounChoices = [
 ];
 
 /** The name parts, age, places, school, work, interests and pronoun of the obituary. Controlled; it does not save. */
-export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange, onPersonChange, only }: Props) {
+export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange, onPersonChange, only, lifePart }: Props) {
   const id = useId();
   const [ageFocused, setAgeFocused] = useState(false);
   // The address the last cemetery pick wrote, so a later pick may replace it but never a typed one.
@@ -446,7 +448,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
       >
         {lead}
         {parts ? (
-          parts.map((part, index) => (
+          (lifePart ? parts.filter((part) => part.key === lifePart) : parts).map((part, index) => (
             <div
               key={part.key}
               data-part={part.key}
@@ -456,7 +458,7 @@ export function ObituaryLifeFields({ values, nameEdit, onChange, onServiceChange
                   : 'flex flex-col gap-4 border-0 border-t border-solid border-t-[var(--color-v2-divider)] pt-6'
               }
             >
-              <h3 className="m-0">{part.heading}</h3>
+              {lifePart ? null : <h3 className="m-0">{part.heading}</h3>}
               <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">{part.fields.map(renderField)}</div>
             </div>
           ))

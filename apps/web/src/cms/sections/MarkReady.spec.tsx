@@ -117,7 +117,7 @@ describe('MarkReady', () => {
   });
 
   describe('phone nudge', () => {
-    const line = 'Open the Grievers Guidance phone app to begin sending it to your loved ones. Sign in with this same account to find it there.';
+    const line = 'When you are ready, the Grievers Guidance phone app helps you send the announcement to people you choose. Premium members get the app. Sign in there with this account. It will be waiting.';
     function Harness({ phoneNudge = 'announcement', start = false, onNext }: { phoneNudge?: 'service' | 'announcement'; start?: boolean; onNext?: () => void }) {
       const [ready, setReady] = useState(start);
       return <MarkReady ready={ready} onChange={setReady} phoneNudge={phoneNudge} onNext={onNext} />;
@@ -237,7 +237,7 @@ describe('MarkReady', () => {
       expect(screen.queryByRole('region')).toBeNull();
       unmount();
       render(<Harness phoneNudge="service" start />);
-      expect(screen.getByRole('region')).toHaveTextContent('begin sharing them with your loved ones');
+      expect(screen.getByRole('region')).toHaveTextContent('helps you share the service details with people you choose. Premium members get the app.');
     });
 
     it('still shows the nudge and lasts the visit when storage throws', async () => {

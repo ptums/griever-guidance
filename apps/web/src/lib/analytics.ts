@@ -62,6 +62,8 @@ function patternForRoute(route: Route): string {
       return `/start/${route.section}`;
     case 'startGuide':
       return '/start/guide/:itemId';
+    case 'flowers':
+      return '/flower-arrangement';
     case 'account':
       return '/account';
     case 'join':

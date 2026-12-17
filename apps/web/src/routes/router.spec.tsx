@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { routes, scrollKey } from './router';
 
@@ -31,6 +32,23 @@ describe('routes', () => {
     visit(path);
     expect(screen.getByRole('heading', { level: 1, name: "We couldn't find that page." })).toBeInTheDocument();
     expect(screen.queryByText('the app')).not.toBeInTheDocument();
+  });
+});
+
+describe('/flower-arrangement', () => {
+  it('is a coming-soon page outside the App, with focus on its heading and its own tab title', () => {
+    visit('/flower-arrangement');
+    const heading = screen.getByRole('heading', { level: 1, name: 'Flowers, programs and music' });
+    expect(heading).toHaveFocus();
+    expect(screen.getByText(/This page is coming soon\./)).toBeInTheDocument();
+    expect(document.title).toBe('Flowers, programs and music · Grievers Guidance');
+    expect(screen.queryByText('the app')).not.toBeInTheDocument();
+  });
+
+  it('Go back opens the start page when nothing is behind it', async () => {
+    visit('/flower-arrangement');
+    await userEvent.click(screen.getByRole('button', { name: 'Go back' }));
+    expect(screen.getByText('the app')).toBeInTheDocument();
   });
 });
 

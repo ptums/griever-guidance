@@ -3,7 +3,8 @@ import { PRECEDED_RELATIONS, SURVIVOR_RELATIONS, parsePeople } from './obituaryP
 
 // The obituary builder (libs/copy) reads the two people lists itself, because copy cannot import shared.
 // This keeps it equal to parsePeople: a list that parses gives the same rows, any other list gives none.
-// Names are Pn (unique per row), so a row the builder drops or invents shows in paragraph 4.
+// Names are Pn (unique per row), so a row the builder drops or invents shows in the family paragraph.
+// With no rows the builder writes no family paragraph.
 const row = (relation: string, n: number, city = 'Boston'): object => ({ name: `P${n}`, city, relation });
 const many = (count: number, relation = 'child'): object[] => Array.from({ length: count }, (_, i) => row(relation, i + 1));
 
@@ -36,14 +37,14 @@ const TEXTS: string[] = [
 describe('the obituary builder reads people lists as parsePeople does', () => {
   const copy = screenCopy('obituaryDraft');
   const fields = { obituaryGivenName: 'A', obituarySurname: 'B', obituaryPronoun: 'he' };
-  const paragraph4 = (extra: object): string => buildObituaryDraft({ ...fields, ...extra }, copy).split('\n\n')[3];
+  const paragraph4 = (extra: object): string => buildObituaryDraft({ ...fields, ...extra }, copy).split('\n\n')[1] ?? '';
   const namesIn = (text: string): string[] => text.match(/\bP\d+\b/g) ?? [];
 
   it.each(TEXTS)('survivors %j', (text) => {
     const rows = parsePeople(text, SURVIVOR_RELATIONS) ?? [];
     const p4 = paragraph4({ obituarySurvivorList: text });
     if (rows.length === 0) {
-      expect(p4).toBe('A is survived by his [RELATION], [SURVIVOR NAME] of [SURVIVOR CITY].');
+      expect(p4).toBe('');
       return;
     }
     expect(namesIn(p4)).toHaveLength(rows.length);
@@ -56,7 +57,7 @@ describe('the obituary builder reads people lists as parsePeople does', () => {
     const rows = parsePeople(text, PRECEDED_RELATIONS) ?? [];
     const p4 = paragraph4({ obituaryPrecededList: text });
     if (rows.length === 0) {
-      expect(p4).toBe('A is survived by his [RELATION], [SURVIVOR NAME] of [SURVIVOR CITY].');
+      expect(p4).toBe('');
       return;
     }
     expect(p4).toContain('preceded in death by');
