@@ -1,6 +1,8 @@
 import { fill, screenCopy } from '@griever/copy';
 import { CHECKLIST_ITEM_SECTIONS, CHECKLIST_PHASES, SECTION_ORDER } from '@griever/shared';
-import type { ChecklistItemId, ChecklistPhaseKey, SectionKey } from '@griever/shared';
+import type { ChecklistFields, ChecklistItemId, ChecklistPhaseKey, SectionKey } from '@griever/shared';
+import { sectionStatuses } from '@griever/hooks';
+import type { Session } from '@griever/hooks';
 import { navTitle } from './SideNav';
 import { OBITUARY_STEPS } from './sections/ObituaryWizard';
 import { SERVICE_STEPS } from './sections/ServiceSection';
@@ -53,6 +55,15 @@ export function itemsForSection(section: SectionKey): ChecklistItemId[] {
 }
 
 /**
+ * Check-off pages that belong with one section's part: the page follows that section's pages, whatever
+ * its phase's place in the checklist. Planning the service is about the service, so it sits with it,
+ * not after the obituary (where its phase falls).
+ */
+const CHECK_PHASE_SECTION: Partial<Record<ChecklistPhaseKey, SectionKey>> = {
+  'planning-service': 'service',
+};
+
+/**
  * The whole journey in the real-world order (SECTION_ORDER), as a flat list. Checklist items no section covers
  * become simple check-off pages, each placed before the first part that belongs to the same phase or a later one.
  */
@@ -78,9 +89,11 @@ export function buildJourney(): JourneyStep[] {
   CHECKLIST_PHASES.forEach((phase, i) => {
     const items = phase.itemIds.filter((id) => CHECKLIST_ITEM_SECTIONS[id] === undefined);
     if (items.length > 0) {
+      // A phase tied to a section slots in right after that section's pages; the rest go by their phase.
+      const section = CHECK_PHASE_SECTION[phase.key];
+      const slot = section === undefined ? { phase: i, rank: 0 } : { phase: sectionPhase(section), rank: 1.5 + SECTION_ORDER.indexOf(section) };
       slots.push({
-        phase: i,
-        rank: 0,
+        ...slot,
         steps: [{ kind: 'check', key: `check:${phase.key}`, phase: phase.key, name: fill(copy.stepGroupName, { phase: checklistCopy.phases[phase.key] }), items }],
       });
     }
@@ -120,6 +133,7 @@ const SECTION_PART: Partial<Record<SectionKey, JourneyPartKey>> = {
 const PHASE_PART: Partial<Record<ChecklistPhaseKey, JourneyPartKey>> = {
   'right-away': 'start',
   'first-days': 'telling',
+  'planning-service': 'service',
   obituary: 'obituary',
 };
 
@@ -146,6 +160,31 @@ export function journeyParts(steps: readonly JourneyStep[]): JourneyPart[] {
     }
   });
   return parts;
+}
+
+/** What is saved for one person, as far as done-ness needs it. */
+type DoneFields = Pick<Session, 'personName'> & ChecklistFields & { sectionStatus?: Session['sectionStatus'] };
+
+export type StepDoneState = 'done' | 'started' | 'none';
+
+/**
+ * How far one step is, from what is saved, so a returning person can see what is left without opening
+ * every page. A section page follows its section (ready = done, in progress = started); a check page
+ * follows its items (all ticked = done, some = started). Never from the position in the journey.
+ */
+export function stepDone(step: JourneyStep, person: DoneFields): StepDoneState {
+  if (step.kind === 'check') {
+    const states = step.items.filter((id) => person.checklist?.[id] !== undefined);
+    if (states.length === step.items.length) {
+      return 'done';
+    }
+    return states.length > 0 ? 'started' : 'none';
+  }
+  const status = sectionStatuses(person)[step.section];
+  if (status === 'ready') {
+    return 'done';
+  }
+  return status === 'in_progress' ? 'started' : 'none';
 }
 
 /** The part view of the progress: which part, how far through it, and the texts. */

@@ -78,6 +78,29 @@ describe('Journey', () => {
     expect(screen.getByText('Part 2 of 5: Telling people')).toBeInTheDocument();
   });
 
+  it('marks saved work in the step list, so a returning person can see what is left at a glance', async () => {
+    setup({ sectionStatus: { announcement: 'ready' }, checklist: { pronouncement: 'done' } } as Partial<Session>);
+    await userEvent.click(screen.getByRole('button', { name: 'See all steps' }));
+    const list = screen.getByRole('navigation', { name: 'All steps' });
+    expect(within(list).getByRole('button', { name: 'Announcement Done' })).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: /Right away.*Started$/ })).toBeInTheDocument();
+    // The current step shows You are here, never a mark; an untouched step shows nothing.
+    expect(within(list).getByRole('button', { name: 'The person You are here' })).toBeInTheDocument();
+    expect(within(list).getByRole('button', { name: 'Thank-yous' })).toBeInTheDocument();
+  });
+
+  it('shows the parts behind you as position, never as done', () => {
+    window.localStorage.setItem(KEY, steps.at(-1)!.key);
+    setup();
+    expect(bar().querySelectorAll('[data-state="behind"]')).toHaveLength(4);
+    expect(bar().querySelectorAll('[data-state="done"]')).toHaveLength(0);
+  });
+
+  it('gives permission to stop on every page: the saved note is always there', () => {
+    setup();
+    expect(screen.getByText('Everything is saved as you type. You can stop at any time, and this page keeps your place.')).toBeInTheDocument();
+  });
+
   it('offers Skip for now, which moves on like Next, and drops it on the last step', async () => {
     setup();
     await userEvent.click(screen.getByRole('button', { name: 'Skip for now' }));

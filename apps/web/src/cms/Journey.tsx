@@ -6,7 +6,7 @@ import type { Session, SessionPatch } from '@griever/hooks';
 import { useJourneyTopSlot } from './CmsShell';
 import { EmptySection } from './EmptySection';
 import { ItemStateToggles } from './checklist/ItemStateToggles';
-import { buildJourney, itemsForSection, journeyParts, partProgress } from './journeySteps';
+import { buildJourney, itemsForSection, journeyParts, partProgress, stepDone } from './journeySteps';
 import type { JourneyPart, JourneyStep } from './journeySteps';
 import { readStep, writeStep } from './sectionStepStorage';
 import { AnnouncementSection } from './sections/AnnouncementSection';
@@ -21,10 +21,13 @@ const checklistCopy = screenCopy('cmsChecklist');
 /** The step is kept under this key prefix, per person on this device. It is never synced. */
 export const JOURNEY_STORAGE_PREFIX = 'gg.journeyStep.v1';
 
-/** How full one part's segment is: a done part is full, the current part fills as its steps go by, a later part is empty. */
-function segmentFill(part: JourneyPart, index: number): { state: 'done' | 'current' | 'todo'; percent: number } {
+/**
+ * How full one part's segment is. The bar shows where you are, never what is finished (the step list
+ * carries that), so a part you moved past is "behind", not done.
+ */
+function segmentFill(part: JourneyPart, index: number): { state: 'behind' | 'current' | 'todo'; percent: number } {
   if (index > part.end) {
-    return { state: 'done', percent: 100 };
+    return { state: 'behind', percent: 100 };
   }
   if (index < part.start) {
     return { state: 'todo', percent: 0 };
@@ -33,8 +36,23 @@ function segmentFill(part: JourneyPart, index: number): { state: 'done' | 'curre
   return { state: 'current', percent: ((index - part.start + 1) / count) * 100 };
 }
 
-/** Every step, grouped by part, as buttons that jump straight there. The current step is marked. */
-function StepList({ id, steps, index, onJump }: { id: string; steps: readonly JourneyStep[]; index: number; onJump: (next: number) => void }) {
+/** The quiet mark after a step's name: done, started, or nothing. Never colour alone; the text is read out. */
+function DoneMark({ state }: { state: 'done' | 'started' | 'none' }) {
+  if (state === 'none') {
+    return null;
+  }
+  return (
+    <span className="jr-steplist-state" data-state={state}>
+      {state === 'done' ? copy.stepDone : copy.stepStarted}
+    </span>
+  );
+}
+
+/**
+ * Every step, grouped by part, as buttons that jump straight there. The current step is marked, and each
+ * step shows how far it is from what is saved, so a returning person can find what is left at a glance.
+ */
+function StepList({ id, steps, index, person, onJump }: { id: string; steps: readonly JourneyStep[]; index: number; person: Session; onJump: (next: number) => void }) {
   const parts = journeyParts(steps);
   return (
     <nav id={id} aria-label={copy.allStepsLabel} className="jr-steplist">
@@ -55,7 +73,7 @@ function StepList({ id, steps, index, onJump }: { id: string; steps: readonly Jo
                       onClick={() => onJump(at)}
                     >
                       <span>{step.kind === 'section' ? step.pageName : step.name}</span>
-                      {here ? <span className="jr-steplist-here">{copy.youAreHere}</span> : null}
+                      {here ? <span className="jr-steplist-here">{copy.youAreHere}</span> : <DoneMark state={stepDone(step, person)} />}
                     </button>
                   </li>
                 );
@@ -72,7 +90,7 @@ function StepList({ id, steps, index, onJump }: { id: string; steps: readonly Jo
  * The one progress bar for the whole journey: one segment per part, then "Part n of 5" below it. With onJump,
  * a "See all steps" toggle opens the full list so a person can go straight to what is on their mind.
  */
-export function JourneyProgress({ steps, index, onJump }: { steps: readonly JourneyStep[]; index: number; onJump?: (next: number) => void }) {
+export function JourneyProgress({ steps, index, person, onJump }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void }) {
   const { parts, text, valueText } = partProgress(steps, index);
   const [open, setOpen] = useState(false);
   const listId = useId();
@@ -110,11 +128,12 @@ export function JourneyProgress({ steps, index, onJump }: { steps: readonly Jour
           </button>
         ) : null}
       </div>
-      {onJump && open ? (
+      {onJump && person && open ? (
         <StepList
           id={listId}
           steps={steps}
           index={index}
+          person={person}
           onJump={(next) => {
             setOpen(false);
             onJump(next);
@@ -126,9 +145,9 @@ export function JourneyProgress({ steps, index, onJump }: { steps: readonly Jour
 }
 
 /** Draws the progress in the shell's slot above the h1 when there is one; otherwise in place (the journey on its own). */
-function ProgressAtTop({ steps, index, onJump }: { steps: readonly JourneyStep[]; index: number; onJump?: (next: number) => void }) {
+function ProgressAtTop({ steps, index, person, onJump }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void }) {
   const slot = useJourneyTopSlot();
-  const progress = <JourneyProgress steps={steps} index={index} onJump={onJump} />;
+  const progress = <JourneyProgress steps={steps} index={index} person={person} onJump={onJump} />;
   return slot ? createPortal(progress, slot) : progress;
 }
 
@@ -281,7 +300,7 @@ export function Journey(props: Props) {
   const bodyKey = step.kind === 'section' ? step.section : step.key;
   return (
     <div ref={container} className="flex flex-col gap-6">
-      <ProgressAtTop steps={steps} index={index} onJump={go} />
+      <ProgressAtTop steps={steps} index={index} person={person} onJump={go} />
       {/* The step and its Back / Next share one card. */}
       <div className="jr-card flex flex-col gap-6">
         {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
@@ -316,6 +335,8 @@ export function Journey(props: Props) {
             </>
           )}
         </div>
+        {/* On every page, not only the last: permission to stop is part of the design, so it is never out of reach. */}
+        <p className="gg-hint m-0 gg-print-hide">{copy.savedNote}</p>
       </div>
     </div>
   );

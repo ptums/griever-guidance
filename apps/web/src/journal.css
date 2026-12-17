@@ -235,11 +235,13 @@ html[data-look='journal'] body {
 }
 html[data-look='journal'] { --j-sage: #e6f0e0; --j-sage-deep: #557f4b; }
 
-/* The progress in five parts: done parts are full sage-deep, the current part fills in terracotta, later parts
-   are the empty track (done 3.31 on the track, current 3.06). The text below names the part, so colour is never the only signal. */
+/* The progress in five parts: the bar shows where you are, never what is finished (the step list carries
+   done-ness), so parts behind you fill in quiet ink, not a success green, and the current part fills in
+   terracotta (ink 7.78 on paper, current 3.06 on the track). The text below names the part, so colour is
+   never the only signal. */
 html[data-look='journal'] .jr-parts { height: auto; overflow: visible; background: none; border-radius: 0; }
 html[data-look='journal'] .jr-parts > .jr-part { height: 8px; background: var(--j-track); border-radius: 999px; }
-html[data-look='journal'] .jr-parts > .jr-part[data-state='done'] > .jr-part-fill { background: var(--j-sage-deep); }
+html[data-look='journal'] .jr-parts > .jr-part[data-state='behind'] > .jr-part-fill { background: var(--j-ink); opacity: 0.55; }
 html[data-look='journal'] .jr-parts > .jr-part[data-state='current'] > .jr-part-fill { background: var(--j-accent); }
 
 /* All steps: a quiet list under the progress. Each row is a 44px button; the current one carries a wash and a label. */
@@ -275,6 +277,9 @@ html[data-look='journal'] .jr-steplist-item {
 html[data-look='journal'] .jr-steplist-item:hover { background: var(--j-wash); }
 html[data-look='journal'] .jr-steplist-item[aria-current='step'] { background: var(--j-sage); font-weight: 600; }
 html[data-look='journal'] .jr-steplist-here { font-size: 13px; font-weight: 400; color: var(--j-label); white-space: nowrap; }
+/* Done / Started after a step's name: words, not colour alone (label 8.75, sage-deep 4.65 on paper). */
+html[data-look='journal'] .jr-steplist-state { font-size: 13px; font-weight: 400; color: var(--j-label); white-space: nowrap; }
+html[data-look='journal'] .jr-steplist-state[data-state='done'] { color: var(--j-sage-deep); font-weight: 600; }
 
 /* Back / Skip / Next. On a phone the bar sticks to the bottom of the screen and Next takes the rest of the row. */
 html[data-look='journal'] .jr-navbar { flex-wrap: nowrap; }

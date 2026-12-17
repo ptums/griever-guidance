@@ -1,5 +1,6 @@
 import { CHECKLIST_PHASES, SECTION_ORDER } from '@griever/shared';
-import { buildJourney, itemsForSection, journeyParts, journeyProgress, partOf, partProgress } from './journeySteps';
+import type { Session } from '@griever/hooks';
+import { buildJourney, itemsForSection, journeyParts, journeyProgress, partOf, partProgress, stepDone } from './journeySteps';
 
 describe('buildJourney', () => {
   const steps = buildJourney();
@@ -42,6 +43,43 @@ describe('buildJourney', () => {
     const service = steps.findIndex((s) => s.key.startsWith('service'));
     expect(rightAway).toBeGreaterThan(0);
     expect(rightAway).toBeLessThan(service);
+  });
+
+  it('keeps the service-planning check-off with the service part, right after its pages, not in Afterwards', () => {
+    const planning = steps.findIndex((s) => s.key === 'check:planning-service');
+    const lastService = steps.map((s) => s.kind === 'section' && s.section === 'service').lastIndexOf(true);
+    const firstObituary = steps.findIndex((s) => s.kind === 'section' && s.section === 'obituary');
+    expect(planning).toBe(lastService + 1);
+    expect(planning).toBeLessThan(firstObituary);
+    expect(partOf(steps[planning])).toBe('service');
+  });
+});
+
+describe('stepDone', () => {
+  const steps = buildJourney();
+  const asPerson = (fields: object) => fields as Session;
+
+  it('follows a check page: none, started with one tick, done with all (not applicable counts)', () => {
+    const check = steps.find((s) => s.kind === 'check' && s.phase === 'right-away');
+    if (check?.kind !== 'check') {
+      throw new Error('no right-away check page');
+    }
+    expect(stepDone(check, asPerson({ personName: '', checklist: {} }))).toBe('none');
+    expect(stepDone(check, asPerson({ personName: '', checklist: { [check.items[0]]: 'done' } }))).toBe('started');
+    const all = Object.fromEntries(check.items.map((id, i) => [id, i === 0 ? 'not_applicable' : 'done']));
+    expect(stepDone(check, asPerson({ personName: '', checklist: all }))).toBe('done');
+  });
+
+  it('follows a section page: its saved status, and the person page follows the saved name', () => {
+    expect(stepDone(steps[0], asPerson({ personName: '' }))).toBe('none');
+    expect(stepDone(steps[0], asPerson({ personName: 'Ann' }))).toBe('done');
+    const announcement = steps.find((s) => s.kind === 'section' && s.section === 'announcement');
+    if (announcement === undefined) {
+      throw new Error('no announcement page');
+    }
+    expect(stepDone(announcement, asPerson({ personName: 'Ann' }))).toBe('none');
+    expect(stepDone(announcement, asPerson({ personName: 'Ann', sectionStatus: { announcement: 'in_progress' } }))).toBe('started');
+    expect(stepDone(announcement, asPerson({ personName: 'Ann', sectionStatus: { announcement: 'ready' } }))).toBe('done');
   });
 });
 

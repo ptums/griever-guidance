@@ -33,5 +33,8 @@
   "allSteps": "See all steps",
   "hideSteps": "Hide steps",
   "allStepsLabel": "All steps",
-  "youAreHere": "You are here"
+  "youAreHere": "You are here",
+  "stepDone": "Done",
+  "stepStarted": "Started",
+  "savedNote": "Everything is saved as you type. You can stop at any time, and this page keeps your place."
 }

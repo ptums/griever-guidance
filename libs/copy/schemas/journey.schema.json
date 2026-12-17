@@ -38,7 +38,10 @@
     "allSteps",
     "hideSteps",
     "allStepsLabel",
-    "youAreHere"
+    "youAreHere",
+    "stepDone",
+    "stepStarted",
+    "savedNote"
   ],
   "properties": {
     "account": {
@@ -144,6 +147,15 @@
       "$ref": "#/$defs/text"
     },
     "youAreHere": {
+      "$ref": "#/$defs/text"
+    },
+    "stepDone": {
+      "$ref": "#/$defs/text"
+    },
+    "stepStarted": {
+      "$ref": "#/$defs/text"
+    },
+    "savedNote": {
       "$ref": "#/$defs/text"
     }
   },
