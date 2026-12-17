@@ -78,7 +78,9 @@ export function CmsShell({ personName, section, onSelect, onPeople, onAccount, n
           gap after it, so empty slots add nothing and a message (which carries its own mb-4) has 16px above and below.
           The regions stay rendered: no display:none, no hidden. */}
       <div data-testid="notice-slot" className="-mb-4 gg-print-hide">{notice}</div>
-      <div key={`${section}:${title ?? ''}`} className="gg-enter flex flex-col gap-4">
+      {/* Journey mode's title tracks the person's name as it is typed; keying on it would unmount the
+          field under the typist's cursor on every letter. The journey animates its own page changes. */}
+      <div key={JOURNEY_ENABLED ? section : `${section}:${title ?? ''}`} className="gg-enter flex flex-col gap-4">
         {children}
       </div>
     </main>

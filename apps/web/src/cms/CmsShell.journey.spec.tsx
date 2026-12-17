@@ -62,4 +62,15 @@ describe('CmsShell in journey mode', () => {
     expect(screen.getByRole('button', { name: 'Add contributor' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.queryByRole('button', { name: 'Add member' })).toBeNull();
   });
+
+  it('keeps the page mounted while the title changes, so a name being typed never steals focus', () => {
+    const props = { personName: 'Ann', onSelect: vi.fn(), onPeople: vi.fn(), onAccount: vi.fn() };
+    const { rerender } = render(
+      <CmsShell {...props} section="overview" title="Planning"><h2>Body</h2></CmsShell>,
+    );
+    const first = screen.getByRole('heading', { name: 'Body' }).parentElement;
+    rerender(<CmsShell {...props} section="overview" title="Planning for A"><h2>Body</h2></CmsShell>);
+    const second = screen.getByRole('heading', { name: 'Body' }).parentElement;
+    expect(second).toBe(first);
+  });
 });
