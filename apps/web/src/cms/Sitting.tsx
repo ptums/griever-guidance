@@ -125,7 +125,8 @@ export function SittingView(props: Props) {
       <AtTopSlot>
         <div className="flex flex-col gap-2 gg-print-hide">
           <div className="flex flex-wrap items-center justify-between gap-x-3">
-            <p className="gg-hint m-0">{caughtUp ? copy.todayLabel : planText(sitting)}</p>
+            {/* Once the day is over, the plan line would contradict the rest screen, so the quiet label takes its place. */}
+            <p className="gg-hint m-0">{caughtUp || resting ? copy.todayLabel : planText(sitting)}</p>
             <button type="button" className="gg-btn-tertiary min-h-[44px]" onClick={onAllSteps}>
               {copy.allSteps}
             </button>
@@ -134,12 +135,16 @@ export function SittingView(props: Props) {
         </div>
       </AtTopSlot>
       <div className="jr-card flex flex-col gap-6">
-        <div key={caughtUp ? 'caught-up' : resting ? 'rest' : onTicks ? 'ticks' : sitting.pages[index].key} className="gg-enter min-h-[min(50vh,30rem)]">
+        {/* The card keeps its height so nothing jumps; on the quiet screens the message sits in its middle, not lost at the top. */}
+        <div
+          key={caughtUp ? 'caught-up' : resting ? 'rest' : onTicks ? 'ticks' : sitting.pages[index].key}
+          className={`gg-enter min-h-[min(50vh,30rem)]${caughtUp || resting ? ' flex flex-col justify-center' : ''}`}
+        >
           {body}
         </div>
         {caughtUp ? null : (
           <div role="group" aria-label={copy.barLabel} className="jr-navbar flex items-center gap-3 gg-print-hide">
-            {first || resting ? null : (
+            {first ? null : (
               <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
                 {copy.back}
               </button>
@@ -178,7 +183,8 @@ export function SittingView(props: Props) {
 export function JourneyHome(props: JourneyHandlers) {
   const [mode, setMode] = useState<'today' | 'all'>('today');
   if (mode === 'all') {
-    return <Journey {...props} onToday={() => setMode('today')} />;
+    // "See all steps" promised a list, so the journey arrives with its step list already open.
+    return <Journey {...props} startWithList onToday={() => setMode('today')} />;
   }
   return <SittingView {...props} onAllSteps={() => setMode('all')} />;
 }

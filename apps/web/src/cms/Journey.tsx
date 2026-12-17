@@ -91,9 +91,9 @@ function StepList({ id, steps, index, person, onJump }: { id: string; steps: rea
  * The one progress bar for the whole journey: one segment per part, then "Part n of 5" below it. With onJump,
  * a "See all steps" toggle opens the full list so a person can go straight to what is on their mind.
  */
-export function JourneyProgress({ steps, index, person, onJump, onToday }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void; onToday?: () => void }) {
+export function JourneyProgress({ steps, index, person, onJump, onToday, startWithList }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void; onToday?: () => void; startWithList?: boolean }) {
   const { parts, text, valueText } = partProgress(steps, index);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startWithList ?? false);
   const listId = useId();
   return (
     <div className="flex flex-col gap-2 gg-print-hide">
@@ -159,10 +159,10 @@ export function AtTopSlot({ children }: { children: ReactNode }) {
 }
 
 /** Draws the progress in the shell's slot above the h1 when there is one; otherwise in place (the journey on its own). */
-function ProgressAtTop({ steps, index, person, onJump, onToday }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void; onToday?: () => void }) {
+function ProgressAtTop({ steps, index, person, onJump, onToday, startWithList }: { steps: readonly JourneyStep[]; index: number; person?: Session; onJump?: (next: number) => void; onToday?: () => void; startWithList?: boolean }) {
   return (
     <AtTopSlot>
-      <JourneyProgress steps={steps} index={index} person={person} onJump={onJump} onToday={onToday} />
+      <JourneyProgress steps={steps} index={index} person={person} onJump={onJump} onToday={onToday} startWithList={startWithList} />
     </AtTopSlot>
   );
 }
@@ -284,7 +284,7 @@ export function StepBody({ step, person, onSectionChange, onReadyChange, onCheck
  * The editor as one linear journey for one person, one page at a time. It draws the one progress bar and
  * the one Back/Next bar; the Service and Obituary wizards run in controlled mode inside it.
  */
-export function Journey({ onToday, ...props }: Props & { onToday?: () => void }) {
+export function Journey({ onToday, startWithList, ...props }: Props & { onToday?: () => void; startWithList?: boolean }) {
   const { person } = props;
   const steps = useMemo(() => buildJourney(), []);
   const keys = useMemo(() => steps.map((s) => s.key), [steps]);
@@ -317,7 +317,7 @@ export function Journey({ onToday, ...props }: Props & { onToday?: () => void })
   const bodyKey = step.kind === 'section' ? step.section : step.key;
   return (
     <div ref={container} className="flex flex-col gap-6">
-      <ProgressAtTop steps={steps} index={index} person={person} onJump={go} onToday={onToday} />
+      <ProgressAtTop steps={steps} index={index} person={person} onJump={go} onToday={onToday} startWithList={startWithList} />
       {/* The step and its Back / Next share one card. */}
       <div className="jr-card flex flex-col gap-6">
         {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
