@@ -9,6 +9,7 @@
     "dateLabel",
     "timeLabel",
     "placeLabel",
+    "placeNameLabel",
     "addressLabel",
     "notesLabel",
     "messageLabel",
@@ -63,6 +64,9 @@
       "$ref": "#/$defs/text"
     },
     "placeLabel": {
+      "$ref": "#/$defs/text"
+    },
+    "placeNameLabel": {
       "$ref": "#/$defs/text"
     },
     "addressLabel": {

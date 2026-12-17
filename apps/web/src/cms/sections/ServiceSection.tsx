@@ -155,6 +155,8 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
       onChange={onChange}
       dateOfPassing={values.dateOfPassing}
       placeTypes={SERVICE_PLACE_TYPES}
+      // This step has a street address field too, so the place field says it wants the name.
+      placeLabel={copy.placeNameLabel}
       addressKey="serviceAddress"
       placeSuggestion={sameAs(values.visitationPlace, copy.sameAsVisitation, (servicePlace) => onChange({ servicePlace }))}
       extra={(legendId) => (

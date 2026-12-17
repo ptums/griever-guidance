@@ -143,7 +143,7 @@ describe('ServiceSection', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Visitation or calling hours Place' }), 'H');
     expect(patches.at(-1)).toEqual({ visitationPlace: 'H' });
     await goTo('Funeral or memorial service');
-    await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Place' }), 'C');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Name of the place' }), 'C');
     expect(patches.at(-1)).toEqual({ servicePlace: 'C' });
     await goTo('Burial');
     await userEvent.type(screen.getByRole('textbox', { name: 'Burial Cemetery' }), 'R');
@@ -158,7 +158,7 @@ describe('ServiceSection', () => {
     await goTo('Funeral or memorial service');
     await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Type of service (optional)' }), 'F');
     expect(patches.at(-1)).toEqual({ serviceType: 'F' });
-    await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Address' }), 'A');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Street address' }), 'A');
     expect(patches.at(-1)).toEqual({ serviceAddress: 'A' });
     await userEvent.type(
       screen.getByRole('textbox', { name: 'Funeral or memorial service Who will lead it (officiant)' }),
@@ -220,9 +220,9 @@ describe('ServiceSection', () => {
     await goTo('Funeral or memorial service');
     const group = screen.getByRole('group', { name: 'Funeral or memorial service' });
     const order = Array.from(group.querySelectorAll('label')).map((l) => l.textContent);
-    expect(order.indexOf('Place')).toBeGreaterThan(-1);
-    expect(order.indexOf('Type of service (optional)')).toBeGreaterThan(order.indexOf('Place'));
-    expect(order.indexOf('Date')).toBeLessThan(order.indexOf('Place'));
+    expect(order.indexOf('Name of the place')).toBeGreaterThan(-1);
+    expect(order.indexOf('Type of service (optional)')).toBeGreaterThan(order.indexOf('Name of the place'));
+    expect(order.indexOf('Date')).toBeLessThan(order.indexOf('Name of the place'));
   });
 
   it('the step legends are for screen readers only, since the step heading says the same', async () => {
@@ -418,8 +418,8 @@ describe('ServiceSection', () => {
       await goTo('Funeral or memorial service');
       await userEvent.click(screen.getByRole('button', { name: 'Funeral or memorial service Same as visitation or calling hours?' }));
       expect(patches.at(-1)).toEqual({ servicePlace: 'Oak Hall' });
-      expect(screen.getByRole('textbox', { name: 'Funeral or memorial service Place' })).toHaveValue('Oak Hall');
-      expect(screen.getByRole('textbox', { name: 'Funeral or memorial service Place' })).toHaveFocus();
+      expect(screen.getByRole('textbox', { name: 'Funeral or memorial service Name of the place' })).toHaveValue('Oak Hall');
+      expect(screen.getByRole('textbox', { name: 'Funeral or memorial service Name of the place' })).toHaveFocus();
       expect(screen.queryByRole('button', { name: /Same as visitation/ })).toBeNull();
     });
 
@@ -432,7 +432,7 @@ describe('ServiceSection', () => {
     it('offers the values the family just typed on the funeral step', async () => {
       setup();
       await goTo('Funeral or memorial service');
-      await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Place' }), 'Chapel');
+      await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Name of the place' }), 'Chapel');
       await userEvent.type(screen.getByRole('textbox', { name: 'Funeral or memorial service Date' }), 'May 29');
       await goTo('Visitation or calling hours');
       await userEvent.click(screen.getByRole('button', { name: 'Visitation or calling hours Same place as the service' }));
@@ -502,7 +502,7 @@ describe('ServiceSection place suggestions', () => {
     }
     render(<Harness />);
     await goTo('Funeral or memorial service');
-    await userEvent.type(screen.getByRole('combobox', { name: 'Funeral or memorial service Place' }), 'oak');
+    await userEvent.type(screen.getByRole('combobox', { name: 'Funeral or memorial service Name of the place' }), 'oak');
     await screen.findByRole('listbox');
     expect(suggest).toHaveBeenLastCalledWith('oak', ['funeral_home', 'church', 'synagogue', 'mosque', 'hindu_temple'], expect.any(Object));
 
@@ -549,20 +549,20 @@ describe('ServiceSection pick fills the address', () => {
     }
     render(<Harness />);
     await goTo('Funeral or memorial service');
-    await userEvent.type(screen.getByRole('combobox', { name: 'Funeral or memorial service Place' }), 'oak');
+    await userEvent.type(screen.getByRole('combobox', { name: 'Funeral or memorial service Name of the place' }), 'oak');
     await userEvent.click(await screen.findByRole('option', { name: /Oak Funeral Home/ }));
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Funeral or memorial service Place' })).toHaveValue('Oak Funeral Home'));
-    await waitFor(() => expect(screen.getByRole('textbox', { name: /Address/ })).toHaveValue('1 Main St, Springfield, MO 65801'));
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Funeral or memorial service Name of the place' })).toHaveValue('Oak Funeral Home'));
+    await waitFor(() => expect(screen.getByRole('textbox', { name: /Street address/ })).toHaveValue('1 Main St, Springfield, MO 65801'));
   });
 
   const pickInto = async (typed: string) => {
-    const place = screen.getByRole('combobox', { name: 'Funeral or memorial service Place' });
+    const place = screen.getByRole('combobox', { name: 'Funeral or memorial service Name of the place' });
     await userEvent.clear(place);
     await userEvent.type(place, typed);
     await userEvent.click(await screen.findByRole('option', { name: /Oak Funeral Home/ }));
     await waitFor(() => expect(place).toHaveValue('Oak Funeral Home'));
   };
-  const addressField = () => screen.getByRole('textbox', { name: /Address/ });
+  const addressField = () => screen.getByRole('textbox', { name: /Street address/ });
 
   const suggestMock = vi.fn<PlacesClient['suggest']>();
   const detailsMock = vi.fn<PlacesClient['details']>();
@@ -589,7 +589,7 @@ describe('ServiceSection pick fills the address', () => {
     await userEvent.type(addressField(), '9 My Road');
     await pickInto('oak');
     expect(addressField()).toHaveValue('9 My Road');
-    expect(screen.getByRole('combobox', { name: 'Funeral or memorial service Place' })).toHaveValue('Oak Funeral Home');
+    expect(screen.getByRole('combobox', { name: 'Funeral or memorial service Name of the place' })).toHaveValue('Oak Funeral Home');
   });
 
   it('replaces the address an earlier pick filled, and says so in the status', async () => {
