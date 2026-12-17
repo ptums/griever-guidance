@@ -6,6 +6,8 @@ name: Merge gate
 on:
   pull_request:
     types: [opened, reopened, synchronize, labeled, unlabeled]
+    # Only PRs into main. A PR into `preview` (experiments, never deployed) needs no label.
+    branches: [main]
 
 permissions:
   contents: read

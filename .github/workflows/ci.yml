@@ -123,6 +123,8 @@ jobs:
 
   e2e:
     name: Playwright e2e (desktop)
+    # Not for a PR into `preview` (experiments, never deployed). Main and PRs into main always run it.
+    if: github.event_name != 'pull_request' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     # Official Playwright image: browsers and system packages are baked in (#689). Keep the tag
     # equal to the @playwright/test version in pnpm-lock.yaml; a step below enforces it.
