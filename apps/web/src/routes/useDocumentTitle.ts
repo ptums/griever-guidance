@@ -48,6 +48,8 @@ export function titleForPath(pathname: string): string {
     case 'personGuide':
     case 'startGuide':
       return titles.guide;
+    case 'flowers':
+      return titles.flowers;
     case 'account':
       return titles.account;
     case 'join':

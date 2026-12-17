@@ -56,6 +56,7 @@ describe('titleForPath', () => {
     ['/start', 'Overview · Grievers Guidance'],
     ['/start/service', 'Service · Grievers Guidance'],
     ['/start/guide/officiant', 'Checklist · Grievers Guidance'],
+    ['/flower-arrangement', 'Flowers, programs and music · Grievers Guidance'],
     ['/account', 'Your account · Grievers Guidance'],
     ['/join', 'Invitation · Grievers Guidance'],
     ['/nope', 'Page not found · Grievers Guidance'],

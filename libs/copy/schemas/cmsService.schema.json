@@ -29,6 +29,7 @@
     "intro",
     "sameDay",
     "samePlace",
+    "sameAsVisitation",
     "dateUnreadable",
     "beforePassing",
     "placesListLabel",
@@ -122,6 +123,9 @@
       "$ref": "#/$defs/text"
     },
     "samePlace": {
+      "$ref": "#/$defs/text"
+    },
+    "sameAsVisitation": {
       "$ref": "#/$defs/text"
     },
     "dateUnreadable": {

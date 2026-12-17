@@ -156,6 +156,7 @@ export function ServiceSection({ personId, values, onChange, onReadyChange, next
       dateOfPassing={values.dateOfPassing}
       placeTypes={SERVICE_PLACE_TYPES}
       addressKey="serviceAddress"
+      placeSuggestion={sameAs(values.visitationPlace, copy.sameAsVisitation, (servicePlace) => onChange({ servicePlace }))}
       extra={(legendId) => (
         <>
           <GroupText

@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { screenCopy } from '@griever/copy';
 import type { Session } from '@griever/hooks';
-import { Journey, JourneyEmpty, JOURNEY_STORAGE_PREFIX } from './Journey';
+import { CheckOffList, Journey, JourneyEmpty, JOURNEY_STORAGE_PREFIX } from './Journey';
 import { buildJourney } from './journeySteps';
 
 const steps = buildJourney();
@@ -185,13 +185,78 @@ describe('Journey', () => {
     expect(bar()).toHaveAttribute('aria-valuenow', '2');
   });
 
-  it('replaces Next on the last step with a calm finish', async () => {
+  it('opens the complete screen from Done for today on the last step, and comes back from it', async () => {
     window.localStorage.setItem(KEY, steps.at(-1)!.key);
     setup();
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
+    const lastHeading = screen.getByRole('heading', { level: 2 }).textContent;
     await userEvent.click(screen.getByRole('button', { name: 'Done for today' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Everything is saved');
+    const heading = screen.getByRole('heading', { level: 2, name: 'Your planning journey is complete' });
+    expect(heading).toHaveFocus();
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+    expect(screen.getByText(/You went through every step\. Everything is saved\./)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Done for today' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the last step' }));
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(lastHeading ?? '');
+    expect(screen.getByRole('button', { name: 'Done for today' })).toBeInTheDocument();
+  });
+});
+
+describe('CheckOffList tips and links', () => {
+  const items = ['flowers-programs-music', 'guest-book', 'thank-you-notes'] as const;
+  const labels = screenCopy('cmsChecklist').items;
+  const GUEST_TIP = 'A plain notebook also works.';
+  const FLOWERS_TIP = 'Flowers, printed programs and music help the service feel like your person.';
+  const about = (id: (typeof items)[number]) => screen.getByRole('button', { name: `About: ${labels[id]}` });
+  beforeEach(() => {
+    render(<CheckOffList items={items} checklist={{}} onChange={vi.fn()} />);
+  });
+
+  it('keeps every tip closed until it is asked for', () => {
+    expect(screen.getByText(GUEST_TIP, { exact: false })).not.toBeVisible();
+    expect(about('guest-book')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('pins a tip from its About button, one at a time, and Escape puts it away', async () => {
+    await userEvent.click(about('guest-book'));
+    expect(about('guest-book')).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(GUEST_TIP, { exact: false })).toBeVisible();
+    await userEvent.click(about('flowers-programs-music'));
+    expect(screen.getByText(FLOWERS_TIP)).toBeVisible();
+    expect(screen.getByText(GUEST_TIP, { exact: false })).not.toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByText(FLOWERS_TIP)).not.toBeVisible();
+    expect(about('flowers-programs-music')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes a pinned tip when its About button is pressed again', async () => {
+    await userEvent.click(about('guest-book'));
+    await userEvent.click(about('guest-book'));
+    expect(screen.getByText(GUEST_TIP, { exact: false })).not.toBeVisible();
+  });
+
+  it('peeks at a tip under a mouse, and never under a finger', async () => {
+    const label = screen.getByText(labels['guest-book']);
+    await userEvent.pointer([{ keys: '[TouchA>]', target: label }, { keys: '[/TouchA]' }]);
+    expect(screen.getByText(GUEST_TIP, { exact: false })).not.toBeVisible();
+    await userEvent.hover(label);
+    expect(screen.getByText(GUEST_TIP, { exact: false })).toBeVisible();
+    expect(about('guest-book')).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.unhover(label);
+    expect(screen.getByText(GUEST_TIP, { exact: false })).not.toBeVisible();
+  });
+
+  it('links the flowers item and the thank-you notes item to the flower page, and no other item', () => {
+    expect(screen.getByRole('link', { name: labels['flowers-programs-music'] })).toHaveAttribute('href', '/flower-arrangement');
+    expect(screen.getByRole('link', { name: labels['thank-you-notes'] })).toHaveAttribute('href', '/flower-arrangement');
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('keeps the tick working next to the tip', async () => {
+    const guestBook = screen.getByRole('group', { name: labels['guest-book'] });
+    expect(within(guestBook).getByRole('button', { name: 'Done' })).toHaveAttribute('aria-pressed', 'false');
   });
 });
 

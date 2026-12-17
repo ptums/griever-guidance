@@ -8,6 +8,7 @@ const cases: Array<[string, Route, string]> = [
   ['people', { name: 'people' }, paths.people()],
   ['person', { name: 'person', flowId: 'abc-123_X' }, paths.person('abc-123_X')],
   ['start', { name: 'start' }, paths.start()],
+  ['flowers', { name: 'flowers' }, paths.flowers()],
   ['account', { name: 'account' }, paths.account()],
   ['join', { name: 'join' }, paths.join()],
 ];

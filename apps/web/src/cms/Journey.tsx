@@ -1,7 +1,8 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { screenCopy } from '@griever/copy';
+import { Info } from '@phosphor-icons/react/Info';
+import { checklistDetail, fill, screenCopy } from '@griever/copy';
 import type { ChecklistItemId, ChecklistItemState, SectionKey } from '@griever/shared';
 import type { Session, SessionPatch } from '@griever/hooks';
 import { useJourneyTopSlot } from './CmsShell';
@@ -10,6 +11,7 @@ import { ItemStateToggles } from './checklist/ItemStateToggles';
 import { buildJourney, itemsForSection, journeyParts, partProgress, stepDone } from './journeySteps';
 import type { JourneyPart, JourneyStep } from './journeySteps';
 import { readStep, writeStep } from './sectionStepStorage';
+import { paths } from '../routes/paths';
 import { AnnouncementSection } from './sections/AnnouncementSection';
 import { ObituarySection } from './sections/ObituarySection';
 import { PersonSection } from './sections/PersonSection';
@@ -167,7 +169,20 @@ function ProgressAtTop({ steps, index, person, onJump, onToday, startWithList }:
   );
 }
 
-/** A list of checklist items with their saved ticks. The labels are plain text: nothing here leads away. */
+/** The items whose label leads to a page of its own. */
+const ITEM_LINKS: Partial<Record<ChecklistItemId, string>> = {
+  'flowers-programs-music': paths.flowers(),
+  'thank-you-notes': paths.flowers(),
+};
+
+const TIP = 'ml-12 flex flex-col gap-2 border border-v2-field-edge bg-v2-wash p-3';
+
+/**
+ * A list of checklist items with their saved ticks. Each item has a short tip: what it is for and how to get
+ * it done. A mouse over the row peeks at it (the tip floats after a short wait, and the pointer passes through
+ * it to the rows below). The About button pins it into the page, where a phone and a screen reader can read
+ * it. One tip at a time; Escape puts it away.
+ */
 export function CheckOffList({
   items,
   checklist,
@@ -178,23 +193,83 @@ export function CheckOffList({
   onChange: (id: ChecklistItemId, state: ChecklistItemState | null) => void;
 }) {
   const prefix = useId();
+  const [pinned, setPinned] = useState<ChecklistItemId | null>(null);
+  const [peeked, setPeeked] = useState<ChecklistItemId | null>(null);
   return (
-    <ul className="m-0 flex list-none flex-col gap-1 p-0">
+    <ul
+      className="m-0 flex list-none flex-col gap-1 p-0"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setPinned(null);
+          setPeeked(null);
+        }
+      }}
+    >
       {items.map((id) => {
         const labelId = `${prefix}-${id}`;
+        const tipId = `${labelId}-tip`;
+        const label = checklistCopy.items[id];
+        const href = ITEM_LINKS[id];
+        const tip = checklistDetail(id)?.tip;
+        const open = pinned === id;
         return (
-          <li key={id} className="m-0">
+          <li
+            key={id}
+            className="relative m-0"
+            // A finger also fires hover events; only a real mouse peeks.
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') {
+                setPeeked(id);
+              }
+            }}
+            onPointerLeave={() => setPeeked(null)}
+          >
             <ItemStateToggles
               variant="row"
-              groupLabel={checklistCopy.items[id]}
+              groupLabel={label}
               labelId={labelId}
               state={checklist?.[id] ?? null}
               onChange={(state) => onChange(id, state)}
             >
               <span id={labelId} className="min-w-0 flex-1 py-2">
-                {checklistCopy.items[id]}
+                {href ? (
+                  <a href={href} className="text-v2-link underline">
+                    {label}
+                  </a>
+                ) : (
+                  label
+                )}
               </span>
+              {tip ? (
+                <button
+                  type="button"
+                  className="gg-btn-tertiary flex size-11 shrink-0 items-center justify-center"
+                  aria-label={fill(copy.tipButton, { item: label })}
+                  aria-expanded={open}
+                  aria-controls={tipId}
+                  onClick={() => {
+                    setPinned(open ? null : id);
+                    // A mouse is over the row at this moment: without this, a tip just closed would stay up as a peek.
+                    setPeeked(null);
+                  }}
+                >
+                  <Info size={22} aria-hidden="true" />
+                </button>
+              ) : null}
             </ItemStateToggles>
+            {tip ? (
+              <div
+                id={tipId}
+                hidden={!open && peeked !== id}
+                className={open ? TIP : `${TIP} gg-enter pointer-events-none absolute left-0 right-0 top-full z-10 shadow-md [animation-delay:250ms]`}
+              >
+                {tip.map((paragraph) => (
+                  <p key={paragraph} className="m-0">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            ) : null}
           </li>
         );
       })}
@@ -319,7 +394,13 @@ export function Journey({ onToday, startWithList, ...props }: Props & { onToday?
     heading?.focus({ preventScroll: true });
     // Every page opens at the same place, the top, whatever its length, so nothing jumps between steps.
     window.scrollTo?.({ top: 0 });
-  }, [index]);
+  }, [index, finished]);
+
+  /** The complete screen and the way back from it. Focus follows, as it does between steps. */
+  function finish(done: boolean) {
+    moved.current = true;
+    setFinished(done);
+  }
 
   function go(next: number) {
     moved.current = true;
@@ -338,43 +419,58 @@ export function Journey({ onToday, startWithList, ...props }: Props & { onToday?
       <ProgressAtTop steps={steps} index={index} person={person} onJump={go} onToday={onToday} startWithList={startWithList} />
       {/* The step and its Back / Next share one card. */}
       <div className="jr-card flex flex-col gap-6">
-        {/* A floor on the page height keeps Back and Next in the same place on short pages. */}
-        <div key={bodyKey} className="gg-enter min-h-[min(50vh,30rem)]">
-          <StepBody {...props} step={step} />
-        </div>
         {finished ? (
-          <p role="status" className="m-0">
-            {copy.finishedNote}
-          </p>
-        ) : null}
+          // The last step's "Done for today" opens this screen in place of the step.
+          <div className="gg-enter flex min-h-[min(50vh,30rem)] flex-col justify-center">
+            <section className="flex flex-col gap-4">
+              <h2 data-journey-heading="" tabIndex={-1} className="m-0">
+                {copy.completeTitle}
+              </h2>
+              <p className="m-0">{copy.completeBody}</p>
+            </section>
+          </div>
+        ) : (
+          // A floor on the page height keeps Back and Next in the same place on short pages.
+          <div key={bodyKey} className="gg-enter min-h-[min(50vh,30rem)]">
+            <StepBody {...props} step={step} />
+          </div>
+        )}
         {/* On a phone this bar stays at the bottom of the screen, in thumb reach, and Next fills the row. */}
         <div role="group" aria-label={copy.barLabel} className="jr-navbar flex items-center gap-3 gg-print-hide">
-          {first ? null : (
-            <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
-              {copy.back}
-            </button>
-          )}
-          {last ? (
-            <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={() => setFinished(true)}>
-              {copy.finish}
+          {finished ? (
+            <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => finish(false)}>
+              {copy.completeBack}
             </button>
           ) : (
             <>
-              {/* Everything saves as it is typed, so skipping loses nothing. Saying so out loud takes the pressure off.
-                  Only pages that ask for writing have it: on the rest, a second button that does the same is one choice too many. */}
-              {step.kind === 'section' ? (
-                <button type="button" className="gg-btn-tertiary jr-skip ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
-                  {copy.skip}
+              {first ? null : (
+                <button type="button" className="gg-btn gg-btn-secondary min-h-[44px]" onClick={() => go(index - 1)}>
+                  {copy.back}
                 </button>
-              ) : null}
-              <button type="button" className={`gg-btn gg-btn-primary jr-next min-h-[44px]${step.kind === 'section' ? '' : ' ml-auto'}`} onClick={() => go(index + 1)}>
-                {copy.next}
-              </button>
+              )}
+              {last ? (
+                <button type="button" className="gg-btn gg-btn-primary jr-next ml-auto min-h-[44px]" onClick={() => finish(true)}>
+                  {copy.finish}
+                </button>
+              ) : (
+                <>
+                  {/* Everything saves as it is typed, so skipping loses nothing. Saying so out loud takes the pressure off.
+                      Only pages that ask for writing have it: on the rest, a second button that does the same is one choice too many. */}
+                  {step.kind === 'section' ? (
+                    <button type="button" className="gg-btn-tertiary jr-skip ml-auto min-h-[44px]" onClick={() => go(index + 1)}>
+                      {copy.skip}
+                    </button>
+                  ) : null}
+                  <button type="button" className={`gg-btn gg-btn-primary jr-next min-h-[44px]${step.kind === 'section' ? '' : ' ml-auto'}`} onClick={() => go(index + 1)}>
+                    {copy.next}
+                  </button>
+                </>
+              )}
             </>
           )}
         </div>
         {/* On every page, not only the last: permission to stop is part of the design, so it is never out of reach. */}
-        <p className="gg-hint m-0 gg-print-hide">{copy.savedNote}</p>
+        {finished ? null : <p className="gg-hint m-0 gg-print-hide">{copy.savedNote}</p>}
       </div>
     </div>
   );

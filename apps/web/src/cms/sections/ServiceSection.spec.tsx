@@ -413,6 +413,22 @@ describe('ServiceSection', () => {
       expect(screen.getByRole('textbox', { name: 'Visitation or calling hours Place' })).toHaveFocus();
     });
 
+    it('on the funeral step, fills an empty place from the visitation place', async () => {
+      const { patches } = setup({ visitationPlace: 'Oak Hall' });
+      await goTo('Funeral or memorial service');
+      await userEvent.click(screen.getByRole('button', { name: 'Funeral or memorial service Same as visitation or calling hours?' }));
+      expect(patches.at(-1)).toEqual({ servicePlace: 'Oak Hall' });
+      expect(screen.getByRole('textbox', { name: 'Funeral or memorial service Place' })).toHaveValue('Oak Hall');
+      expect(screen.getByRole('textbox', { name: 'Funeral or memorial service Place' })).toHaveFocus();
+      expect(screen.queryByRole('button', { name: /Same as visitation/ })).toBeNull();
+    });
+
+    it('does not offer the visitation place when there is none, or when the place is filled', async () => {
+      setup({ visitationPlace: 'Oak Hall', servicePlace: 'Chapel' });
+      await goTo('Funeral or memorial service');
+      expect(screen.queryByRole('button', { name: /Same as visitation/ })).toBeNull();
+    });
+
     it('offers the values the family just typed on the funeral step', async () => {
       setup();
       await goTo('Funeral or memorial service');

@@ -14,11 +14,17 @@
     "back",
     "next",
     "finish",
-    "finishedNote",
+    "completeTitle",
+    "completeBody",
+    "completeBack",
     "barLabel",
     "checkOffTitle",
     "checkOffIntro",
     "checkOnlyIntro",
+    "tipButton",
+    "flowersTitle",
+    "flowersBody",
+    "flowersBack",
     "stepGroupName",
     "whoYouLost",
     "lovedOnes",
@@ -92,7 +98,13 @@
     "finish": {
       "$ref": "#/$defs/text"
     },
-    "finishedNote": {
+    "completeTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "completeBody": {
+      "$ref": "#/$defs/text"
+    },
+    "completeBack": {
       "$ref": "#/$defs/text"
     },
     "barLabel": {
@@ -105,6 +117,18 @@
       "$ref": "#/$defs/text"
     },
     "checkOnlyIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "tipButton": {
+      "$ref": "#/$defs/text"
+    },
+    "flowersTitle": {
+      "$ref": "#/$defs/text"
+    },
+    "flowersBody": {
+      "$ref": "#/$defs/text"
+    },
+    "flowersBack": {
       "$ref": "#/$defs/text"
     },
     "stepGroupName": {

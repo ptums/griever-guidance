@@ -47,6 +47,7 @@ describe('pagePattern', () => {
     ['/start', '/start'],
     ['/start/service', '/start/service'],
     ['/start/guide/item-9', '/start/guide/:itemId'],
+    ['/flower-arrangement', '/flower-arrangement'],
     ['/account', '/account'],
     ['/join', '/join'],
     ['/nope/flow_abc123', '/not-found'],
