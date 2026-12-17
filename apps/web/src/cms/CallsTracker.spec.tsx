@@ -168,3 +168,70 @@ describe('Follow up on claims', () => {
     expect(screen.queryByText(/Still open on your list/)).toBeNull();
   });
 });
+
+describe('Death certificate counter', () => {
+  const COPIES_KEY = 'gg.copies.v1.p1';
+  const box = (kind: keyof typeof copy.copiesKinds) => screen.getByRole('spinbutton', { name: copy.copiesKinds[kind] });
+  const total = () => screen.getByRole('status');
+
+  it('is only under the death certificates item, closed, and never asks for fewer than the usual 8', async () => {
+    show(['death-certificates', 'guest-book']);
+    const button = screen.getByRole('button', { name: copy.copiesOpen });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(button);
+    expect(screen.getByText(copy.copiesIntro)).toBeVisible();
+    expect(total()).toHaveTextContent('Your count is 0. Ask the funeral home for 8 certified copies.');
+  });
+
+  it('adds the kinds up, keeps the focus while typing, saves, and shows the number on the button', async () => {
+    show(['death-certificates']);
+    await userEvent.click(screen.getByRole('button', { name: copy.copiesOpen }));
+    await userEvent.type(box('banks'), '3');
+    expect(box('banks')).toHaveFocus();
+    await userEvent.type(box('agencies'), '2');
+    expect(total()).toHaveTextContent('Your count is 5. Ask the funeral home for 8 certified copies.');
+    await userEvent.type(box('other'), '12');
+    expect(total()).toHaveTextContent('Your count is 17. Ask the funeral home for 17 certified copies.');
+    expect(JSON.parse(window.localStorage.getItem(COPIES_KEY) ?? '{}')).toEqual({ banks: 3, agencies: 2, other: 12 });
+    expect(screen.getByRole('button', { name: 'Copies to ask for: 17' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('starts banks and insurance from the tracker lists, until the family writes its own number', async () => {
+    writeCalls('p1', {
+      'notify-banks': [
+        { id: '1', name: 'First Bank', status: 'todo' },
+        { id: '2', name: 'Card Co', status: 'todo' },
+      ],
+      'life-insurance-claims': [{ id: '1', name: 'Acme Life', status: 'todo' }],
+      'pension-retirement': [{ id: '1', name: 'City Pension', status: 'todo' }],
+    });
+    show(['death-certificates']);
+    await userEvent.click(screen.getByRole('button', { name: copy.copiesOpen }));
+    expect(box('banks')).toHaveValue(2);
+    expect(box('insurance')).toHaveValue(1);
+    expect(box('other')).toHaveValue(null);
+    await userEvent.clear(box('banks'));
+    expect(box('banks')).toHaveValue(null);
+    expect(total()).toHaveTextContent('Your count is 1.');
+  });
+
+  it('reads a saved count back, and drops a saved value that is not a sane number', async () => {
+    window.localStorage.setItem(COPIES_KEY, JSON.stringify({ banks: 4, insurance: 'many', agencies: -3, other: 500, extra: 9 }));
+    show(['death-certificates']);
+    await userEvent.click(screen.getByRole('button', { name: 'Copies to ask for: 103' }));
+    expect(box('banks')).toHaveValue(4);
+    expect(box('insurance')).toHaveValue(null);
+    expect(box('agencies')).toHaveValue(null);
+    expect(box('other')).toHaveValue(99);
+    window.localStorage.setItem(COPIES_KEY, 'not json');
+    expect(() => show(['death-certificates'])).not.toThrow();
+  });
+
+  it('closes when a tracker in the same list opens', async () => {
+    show(['death-certificates', 'notify-banks']);
+    const counter = screen.getByRole('button', { name: copy.copiesOpen });
+    await userEvent.click(counter);
+    await userEvent.click(screen.getByRole('button', { name: copy.trackOpen }));
+    expect(counter).toHaveAttribute('aria-expanded', 'false');
+  });
+});

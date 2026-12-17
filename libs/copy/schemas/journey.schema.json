@@ -47,6 +47,13 @@
     "trackClaimsOpen",
     "trackClaimsItem",
     "trackAsk",
+    "copiesOpen",
+    "copiesSummary",
+    "copiesIntro",
+    "copiesKinds",
+    "copiesTotal",
+    "copiesUsual",
+    "copiesHint",
     "flowersTitle",
     "flowersBody",
     "flowersBack",
@@ -254,6 +261,48 @@
           "$ref": "#/$defs/text"
         }
       }
+    },
+    "copiesOpen": {
+      "$ref": "#/$defs/text"
+    },
+    "copiesSummary": {
+      "$ref": "#/$defs/text"
+    },
+    "copiesIntro": {
+      "$ref": "#/$defs/text"
+    },
+    "copiesKinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "banks",
+        "insurance",
+        "agencies",
+        "other"
+      ],
+      "properties": {
+        "banks": {
+          "$ref": "#/$defs/text"
+        },
+        "insurance": {
+          "$ref": "#/$defs/text"
+        },
+        "agencies": {
+          "$ref": "#/$defs/text"
+        },
+        "other": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "copiesTotal": {
+      "$ref": "#/$defs/text"
+    },
+    "copiesUsual": {
+      "$ref": "#/$defs/text"
+    },
+    "copiesHint": {
+      "$ref": "#/$defs/text"
     },
     "flowersTitle": {
       "$ref": "#/$defs/text"

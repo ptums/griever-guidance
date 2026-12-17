@@ -73,6 +73,53 @@ export function writeCalls(personId: string, calls: Calls): void {
   }
 }
 
+/**
+ * The death certificate counter: how many places of each kind need a certified copy. The first two kinds
+ * start from the tracker's lists, when the family has made them.
+ */
+export const COPY_KINDS = ['banks', 'insurance', 'agencies', 'other'] as const;
+export type CopyKind = (typeof COPY_KINDS)[number];
+export type Copies = Partial<Record<CopyKind, number>>;
+export const COPY_KIND_LIST: Partial<Record<CopyKind, TrackedItem>> = { banks: 'notify-banks', insurance: 'life-insurance-claims' };
+/** The checklist's own advice is "8 to 10 certified copies" (details-early.json, death-certificates). */
+export const USUAL_COPIES = 8;
+export const MOST_COPIES = 99;
+
+const copiesKey = (personId: string) => `gg.copies.v1.${personId}`;
+
+/** A whole number from 0 to 99, whatever was typed or saved. */
+export function copyCount(value: unknown): number {
+  const count = Math.floor(Number(value));
+  return Number.isFinite(count) ? Math.min(MOST_COPIES, Math.max(0, count)) : 0;
+}
+
+export function readCopies(personId: string): Copies {
+  const copies: Copies = {};
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem(copiesKey(personId)) ?? '{}');
+    if (typeof saved !== 'object' || saved === null) {
+      return copies;
+    }
+    for (const kind of COPY_KINDS) {
+      const value = (saved as Record<string, unknown>)[kind];
+      if (typeof value === 'number') {
+        copies[kind] = copyCount(value);
+      }
+    }
+  } catch {
+    // Storage is off or the entry is not JSON: start empty.
+  }
+  return copies;
+}
+
+export function writeCopies(personId: string, copies: Copies): void {
+  try {
+    window.localStorage.setItem(copiesKey(personId), JSON.stringify(copies));
+  } catch {
+    // Storage is off or full: the count still works until the page closes.
+  }
+}
+
 /** A new empty row, with an id no row in the list has. */
 export function newRow(rows: readonly CallRow[]): CallRow {
   const highest = rows.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0);

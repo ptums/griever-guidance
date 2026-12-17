@@ -6,6 +6,7 @@ import { checklistDetail, fill, screenCopy } from '@griever/copy';
 import type { ChecklistItemId, ChecklistItemState, SectionKey } from '@griever/shared';
 import type { Session, SessionPatch } from '@griever/hooks';
 import { CallsTracker, OpenClaims } from './CallsTracker';
+import { CopiesCounter } from './CopiesCounter';
 import { isTracked, readCalls, writeCalls } from './callsStorage';
 import type { CallRow, TrackedItem } from './callsStorage';
 import { useJourneyTopSlot } from './CmsShell';
@@ -187,7 +188,8 @@ const TIP = 'jr-tip ml-12 flex flex-col gap-2 border border-v2-field-edge bg-v2-
  * it. One tip at a time; Escape puts it away.
  *
  * With a `person`, an item that means "tell several companies" also carries the calls tracker (words to say
- * and a list of names with a status each), and "Follow up on claims" lists the claims still open.
+ * and a list of names with a status each), "Follow up on claims" lists the claims still open, and the death
+ * certificates item carries a counter for how many certified copies to ask for.
  */
 export function CheckOffList({
   items,
@@ -303,6 +305,17 @@ export function CheckOffList({
               />
             ) : null}
             {person && id === 'follow-up-claims' ? <OpenClaims calls={calls} /> : null}
+            {person && id === 'death-certificates' ? (
+              <CopiesCounter
+                personId={person.id}
+                calls={calls}
+                open={tracking === id}
+                onToggle={() => {
+                  setTracking(tracking === id ? null : id);
+                  setPeeked(null);
+                }}
+              />
+            ) : null}
           </li>
         );
       })}

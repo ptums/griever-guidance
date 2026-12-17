@@ -50,6 +50,18 @@
     "cancel-subscriptions": "Ask them to cancel and to stop every charge. Ask for an email that says it is done.",
     "online-accounts": "Each service has its own form. Ask to close the account or to keep it as a memorial."
   },
+  "copiesOpen": "Count the copies you need",
+  "copiesSummary": "Copies to ask for: {ask}",
+  "copiesIntro": "Banks, insurers and Social Security ask for a certified copy. A photocopy is not enough for them. Write how many of each you need to tell.",
+  "copiesKinds": {
+    "banks": "Banks and card companies",
+    "insurance": "Insurance companies",
+    "agencies": "Social Security and other agencies",
+    "other": "Other places that ask for one"
+  },
+  "copiesTotal": "Your count is {count}. Ask the funeral home for {ask} certified copies.",
+  "copiesUsual": "The usual advice is 8 to 10 copies, so this page never goes below 8.",
+  "copiesHint": "This count stays on this device.",
   "flowersTitle": "Flowers, programs and music",
   "flowersBody": "This page is coming soon. Here you will plan the flowers, the programs and the music. For now, your funeral home or a florist can help.",
   "flowersBack": "Go back",
