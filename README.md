@@ -69,7 +69,7 @@ Other folders: `infra/aws/` (CloudFormation) and `infra/aws-local/` (local Dynam
 
 You need:
 
-- Node 22.
+- Node 24.
 - pnpm 10.34.1. The `packageManager` field in `package.json` pins it; run `corepack enable` once so Corepack uses that version.
 
 Then:

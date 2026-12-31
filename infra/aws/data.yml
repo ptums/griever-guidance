@@ -142,7 +142,7 @@ Resources:
       Tags:
       - Key: project
         Value: grievers-guidance
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       # The build writes libs/data-access/dist/lambda.mjs; the zip holds it at the root.
       Handler: lambda.handler

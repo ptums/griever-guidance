@@ -33,7 +33,7 @@
           "thirdParty": true,
           "main": "libs/data-access/src/lambda.ts",
           "tsConfig": "libs/data-access/tsconfig.lib.json",
-          "target": "node22",
+          "target": "node24",
           "outputFileName": "lambda",
           "esbuildOptions": {
             "conditions": [

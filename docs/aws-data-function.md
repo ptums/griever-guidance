@@ -9,7 +9,7 @@ a file, an issue, a PR or a chat.
 | Stack | Template | What |
 |---|---|---|
 | `gg-artifacts` | `infra/aws/artifacts.yml` | Private S3 bucket for the zipped Lambda code |
-| `gg-app-data` | `infra/aws/data.yml` | `gg-data` and `gg-content` tables (on demand, PITR, deletion protection), Lambda `gg-app-data` (Node 22, arm64), 14-day log group, execution role, function URL (`AWS_IAM`), IAM user `gg-app-data-worker` with one policy (invoke this function URL only) |
+| `gg-app-data` | `infra/aws/data.yml` | `gg-data` and `gg-content` tables (on demand, PITR, deletion protection), Lambda `gg-app-data` (Node 24, arm64), 14-day log group, execution role, function URL (`AWS_IAM`), IAM user `gg-app-data-worker` with one policy (invoke this function URL only) |
 
 Why by hand: the first deploy creates IAM roles and the deploy role `gg-github-deploy` cannot do that
 (and `gg-cfn-exec` has no permissions yet, see the PR notes). Run the first deploy with your own

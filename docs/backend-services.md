@@ -30,7 +30,7 @@ and the AWS Lambda data function. All other backend services are vendor services
 |---|---|---|---|---|
 | Gateway (`apps/gateway`) | Cloudflare Workers, `api.grieversguidance.com` | One Hono app. Checks the Clerk token, validates input (C8), calls the data function, Resend, Anthropic and Google Places | Web app, mobile app | **Live** |
 | Clerk | Clerk | Sign-up, sign-in, sign-in emails. Issues the session token. Sends the `user.deleted` webhook | Web and mobile apps (Clerk SDKs), gateway and data function (check tokens against Clerk's JWKS) | **Live** (`FEATURE_AUTH=true`) |
-| Data function `gg-app-data` | AWS Lambda (Node 22, arm64), `us-east-2`, function URL with `AWS_IAM` | `POST /v1 {action, args}` for the 12 `DATA_ACTIONS`, and the service path `POST /internal/delete-user`. Owns the access rules | Gateway only | **Live**. Deployed by hand (`docs/aws-data-function.md`) |
+| Data function `gg-app-data` | AWS Lambda (Node 24, arm64), `us-east-2`, function URL with `AWS_IAM` | `POST /v1 {action, args}` for the 12 `DATA_ACTIONS`, and the service path `POST /internal/delete-user`. Owns the access rules | Gateway only | **Live**. Deployed by hand (`docs/aws-data-function.md`) |
 | DynamoDB | AWS, `us-east-2` | `gg-data`: profiles, people, members, invites. `gg-content`: no user data, no reads yet | Data function only | **Live** |
 | Resend | Resend | Sends the invite email for `POST /invites` | Gateway | **Built**. Web sharing UI flag off (`FEATURE_SHARING` is not set) |
 | Google Places API (New) | Google | Place search for addresses | Gateway `POST /places/suggest`, `/places/details` | **Built**. Production key: not verified |
@@ -252,7 +252,7 @@ No contact, message or deceased-person data.
 
 | Item | Detail |
 |---|---|
-| Lambda | `gg-app-data`, Node 22, arm64, `us-east-2`, 14-day log group |
+| Lambda | `gg-app-data`, Node 24, arm64, `us-east-2`, 14-day log group |
 | Entry | Function URL with `AWS_IAM`. An unsigned call gets 403 from AWS |
 | `POST /v1` | Checks `x-gg-user-token` against Clerk's JWKS, then the envelope `{action, args}`, then the args. 401 on a bad token, 400 on a bad body, 500 `internal` with no detail on an unexpected error. Domain outcomes answer 200 with a `DataResult` |
 | `POST /internal/delete-user` | No user token. Needs SigV4 and `x-gg-service-secret` (constant-time compare). 404 when no secret is set |

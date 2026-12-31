@@ -30,7 +30,7 @@ Convex and Supabase held only test data and 3 to 4 test users, so no data was mo
    user data (REQUIREMENTS §6 "Database").
 2. **No RDS or Postgres.** The smallest RDS Postgres instance costs more than the whole $10 AWS
    budget (plan decision 2).
-3. **One data function owns the data.** The Lambda `gg-app-data` (Node 22, arm64) is the only code
+3. **One data function owns the data.** The Lambda `gg-app-data` (Node 24, arm64) is the only code
    that reads or writes the tables (`docs/aws-data-function.md`, plan point 2). It has one user
    endpoint, `POST /v1 {action, args}`, with exactly the actions in `DATA_ACTIONS`
    (`libs/shared/src/dataApi.ts`, DATA.md §5).
