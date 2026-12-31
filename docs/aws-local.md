@@ -134,7 +134,7 @@ The key list fetch times out after 3 seconds. If a refresh fails, cached keys st
 
 ### Lambda bundle
 
-`pnpm nx build data-access` writes one ESM file, `libs/data-access/dist/lambda.mjs`, for Node 22. The AWS SDK is bundled.
+`pnpm nx build data-access` writes one ESM file, `libs/data-access/dist/lambda.mjs`, for Node 24. The AWS SDK is bundled.
 The entry is `handler` (function URL, payload format 2.0, `hono/aws-lambda`). On Lambda, `loadLambdaConfig` leaves credentials and endpoints unset, so the function role applies.
 
 ## Tests
